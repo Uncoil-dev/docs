@@ -45,6 +45,17 @@ API keys issued before regional cloud belong to the original EU environment. Rot
 
 For another region, create an account there or contact Uncoil before moving production telemetry. Export and migration must be completed deliberately so records are not split across two clouds.
 
+Where each kind of data is stored for the EU cloud:
+
+| What | Where | Place | In the EU |
+| --- | --- | --- | --- |
+| Account and project data | Convex | Ireland (AWS eu-west-1) | Yes |
+| Traces and steps | Our own ClickHouse database | Frankfurt, Germany | Yes, on a server we run |
+| Cache and rate limits | Upstash Redis | Ireland (primary region) | Yes |
+| Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
+| Event queue | Inngest Cloud | United States (Ohio) | No, spans pass through after redaction |
+| Payments | Stripe | Stripe's own regions | No, billing only |
+
 ## Next steps
 
 - [Sign in from a terminal](/docs/cli) with `login --region eu` or `--region us`, so the saved key matches your region.
