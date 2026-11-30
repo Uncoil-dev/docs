@@ -35,11 +35,11 @@ If you set `sampleRate` (`sample_rate` in Python) below 1, only that share of ru
 
 ## Too much data (rate limits)
 
-When Uncoil answers 429, the SDK reports `Uncoil is receiving too much data from this app`, and the spans sent at that moment are lost. Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
+When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receiving too much data from this app`, and the spans sent at that moment are lost. Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
 
 ## SDK warning codes
 
-Every problem the SDK finds carries a short `code`. Problems found when the client is created are thrown as `UncoilError`, so the client does not start. Problems found while sending are reported once per code per client, as an `Uncoil Warning:` line or through `onError` (`on_error` in Python), and never break your agent. Read `error.code` in your handler to tell them apart.
+Every problem the SDK finds carries a short `code`. Problems found when the client is created are thrown as `UncoilError`, so the client does not start. A prompt that cannot be loaded makes `getPrompt` throw an `UncoilError` too. Problems found while sending are reported once per code per client, as an `Uncoil Warning:` line or through `onError` (`on_error` in Python), and never break your agent. Read `error.code` in your handler to tell them apart.
 
 | Code | What happened | Fix |
 | --- | --- | --- |
@@ -51,6 +51,13 @@ Every problem the SDK finds carries a short `code`. Problems found when the clie
 | `region_mismatch` | The key belongs to one region, but the client points at the other. Thrown. | Set `region` (or `UNCOIL_REGION`) to the key's region, or create a key in the other region. |
 | `bad_host` | The `host` is not a valid web address. Thrown. | Use a full address such as `https://eu.cloud.uncoil.dev`, or drop `host` and set `region` to `eu` or `us`. |
 | `network` | The SDK could not reach Uncoil. The spans from that moment are dropped. | Check your internet connection, firewall, proxy and the `host` setting. |
+| `plan_limit_reached` | The project used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan on the billing page. A lower `sampleRate` does not help here. |
+| `daily_limit_reached` | The project used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan on the billing page. |
+| `plan_limit` | TypeScript only: Uncoil answered 402 because the plan's limit was reached. | Check usage on the billing page and upgrade the plan, or wait for the limit to reset. |
+| `key_paused` | TypeScript only: the key was paused after repeated rate-limit errors (403). Python reports this as `forbidden`. | Create a new key on the API keys page and update `UNCOIL_API_KEY`. Lower the volume with `sampleRate` so the new key is not paused too. |
+| `queue_full` | Python only: too many spans are waiting to be sent, so new ones are dropped. | Check your network and the `host` setting, or lower the volume with `sample_rate`. |
+| `prompt_not_found` | TypeScript only: `getPrompt` found no version of that prompt deployed to the environment (404). Thrown. | Check the prompt name and the environment label on the Prompts page. |
+| `prompt_failed` | TypeScript only: `getPrompt` could not load the prompt for another reason. Thrown. | Try again shortly. If it keeps happening, check the status page. |
 | `server_error` | Uncoil had a problem on its side (5xx). Data from that moment may be missing. | Your app is not affected. Check the status page if it keeps happening. |
 | `rejected` | Uncoil did not accept a span for another reason (any other 4xx). | Update the SDK to the latest version. If it still happens, contact support. |
 | `bad_sample_rate` | `sampleRate` (`sample_rate`) is not a number from 0 to 1. Thrown. | Use 1 to record every run, or 0.1 to record about one in ten. |
