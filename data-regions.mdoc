@@ -1,14 +1,14 @@
 ---
 slug: data-regions
-title: Choose an Uncoil Cloud region
-description: Select the EU or US cloud, configure the matching SDK endpoint, and understand the regional data boundary.
+title: EU data region for LLM and agent observability
+description: Keep LLM and agent traces in the EU. Where Uncoil stores each kind of data in the EU and US clouds, how to pick a region, and what passes outside it.
 section: Deploy
 order: 8
 ---
 
-# Choose an Uncoil Cloud region
+# EU data region for LLM and agent observability
 
-Uncoil Cloud runs isolated EU and US environments. Select a region before creating an account so the application, account, projects, API keys, and telemetry use the same regional backend.
+Uncoil Cloud runs isolated EU and US environments, so you can keep LLM traces, prompts and tool output in the EU. Select a region before creating an account so the application, account, projects, API keys, and telemetry use the same regional backend.
 
 | Region | Application URL | Location | SDK value |
 | --- | --- | --- | --- |
@@ -55,6 +55,17 @@ Where each kind of data is stored for the EU cloud:
 | Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
 | Event queue | Inngest Cloud | United States (Ohio) | No, spans pass through after redaction |
 | Payments | Stripe | Stripe's own regions | No, billing only |
+
+## Keeping LLM traces in the EU
+
+What this means in practice for an EU project:
+
+- Traces, steps, prompts, model output and tool output are stored in Frankfurt, on a ClickHouse server we run. Account and project data stay in Ireland.
+- Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
+- Spans pass through the event queue in the United States on their way to storage, after redaction. They are not stored there.
+- Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
+
+If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/self-hosting).
 
 ## Next steps
 
