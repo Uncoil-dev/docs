@@ -1,0 +1,86 @@
+---
+slug: claude-code-observability
+title: Claude Code observability
+description: See what Claude Code did in every turn and what it cost. A Claude Code plugin sends each turn's model calls, tool calls, errors and tokens to Uncoil as one trace.
+section: Connect
+order: 18.2
+---
+
+# Claude Code observability
+
+The `uncoil-tracing` plugin sends every finished Claude Code turn to your Uncoil project as one trace. You see each model call with its tokens, each tool call with its input, output, duration and errors, and the answer Claude gave. Turns from one session group into one conversation, so you can replay a whole session step by step.
+
+Use it to answer questions a terminal scrollback cannot:
+
+- Which tool calls failed, and what did Claude do next?
+- Which sessions and tasks used the most tokens?
+- How long did Claude spend in tools compared with thinking?
+- What exactly did it run in the shell before it changed a file?
+
+## Install
+
+Add the Uncoil marketplace and install the tracing plugin:
+
+```text
+/plugin marketplace add Uncoil-dev/skill
+/plugin install uncoil-tracing@uncoil
+```
+
+Create a project for coding sessions in Uncoil and copy its key, so sessions do not mix with your app's traces. Set the key where Claude Code runs, then restart Claude Code:
+
+```bash
+export UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
+You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json`. Nothing is sent without a key.
+
+## What a trace shows
+
+| Step | What it holds |
+| --- | --- |
+| Model call | Model, input tokens (cached tokens included), output tokens, the cache split and the text Claude wrote |
+| Tool call | Tool name (`Bash`, `Edit`, `Read`, MCP tools), its input and output, how long it took, and an error when the tool failed |
+| Run end | The prompt you typed and Claude's final answer |
+
+Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
+
+Cost comes from the [model prices](/docs/costs) in your project settings. Cached tokens count as input tokens, so with long sessions that reuse the cache the cost shown is an upper bound.
+
+## Settings
+
+| Setting | Variable | Default |
+| --- | --- | --- |
+| API key | `UNCOIL_API_KEY` | none, so nothing is sent |
+| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
+| Environment | `UNCOIL_ENVIRONMENT` | none |
+| User | `UNCOIL_USER_ID` | none |
+| Extra tags | `UNCOIL_CLAUDE_CODE_TAGS` (comma separated) | none |
+| Switch off | `UNCOIL_CLAUDE_CODE_ENABLED=false` | on |
+
+Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.json`, with keys `api_key`, `region`, `environment`, `user_id`, `tags` and `enabled`. Environment variables win. Each prompt, answer and tool output is cut at 20,000 characters (`UNCOIL_CLAUDE_CODE_MAX_CHARS`).
+
+## Keys and data
+
+Prompts, answers and tool inputs and outputs are sent to Uncoil. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. To stop tracing in one repository, put `{ "enabled": false }` in its `.claude/uncoil.json`.
+
+The plugin never blocks Claude Code. It runs after each answer, and if Uncoil cannot be reached the turn is sent after the next one.
+
+## Common questions
+
+**Is this the same as the Uncoil skills plugin?**
+No. The [skills plugin](/docs/claude-plugin) (`uncoil@uncoil`) helps Claude add Uncoil to your own agent. The tracing plugin (`uncoil-tracing@uncoil`) traces Claude Code itself. Install either or both.
+
+**Do subagents show up?**
+Work a subagent does inside a turn is not sent as separate steps yet. The tool call that started the subagent and its result are.
+
+**Can I trace Codex or OpenCode too?**
+Yes. See [Plugins for Codex and OpenCode](/docs/coding-agent-plugins).
+
+**Where do I report a problem?**
+Open an issue at [Uncoil-dev/skill](https://github.com/Uncoil-dev/skill/issues).
