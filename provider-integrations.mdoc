@@ -45,6 +45,17 @@ For LangGraph, pass one reusable handler in the invocation config:
 await graph.invoke(input, { callbacks: [new UncoilLangGraphHandler()] });
 ```
 
+For the OpenAI Agents SDK (`@openai/agents`), register one tracing processor at startup. Each Agents SDK trace becomes one run, with its agents, function tools, handoffs and model calls as steps:
+
+```ts
+import { addTraceProcessor } from "@openai/agents";
+import { UncoilTracingProcessor } from "@uncoil.dev/sdk";
+
+addTraceProcessor(new UncoilTracingProcessor());
+```
+
+Do not combine it with `init()` or a provider wrapper for the same calls, or each model call is recorded twice.
+
 ## Python
 
 Install the extras for the providers you use:
