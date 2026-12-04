@@ -85,6 +85,16 @@ with anthropic.messages.stream(
 graph.invoke(inputs, config={"callbacks": [uncoil.langgraph_callback()]})
 ```
 
+For the Google Gen AI SDK (`google-genai`, installed with `pip install 'uncoil-sdk[google-genai]'`), wrap the client once. `client.models.generate_content` and `generate_content_stream` are traced, and so are the same calls on `client.aio.models`, with reasoning tokens counted as output:
+
+```python
+import uncoil
+from google import genai
+
+client = uncoil.wrap_google_genai(genai.Client())
+reply = client.models.generate_content(model="gemini-2.5-flash", contents="Hello")
+```
+
 ## What is recorded
 
 Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata.
