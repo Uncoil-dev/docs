@@ -1,14 +1,14 @@
 ---
 slug: cli
 title: CLI workflows
-description: Sign in from a terminal and check your Uncoil setup with the login and doctor commands.
+description: Sign in from a terminal and check your Uncoil setup with the login, doctor and status commands.
 section: Operate
 order: 17
 ---
 
 # CLI workflows
 
-The TypeScript SDK ships a small command line tool with two commands. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. Both need Node 18 or newer.
+The TypeScript SDK ships a small command line tool with a few commands. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. They need Node 18 or newer.
 
 Run them with `npx`:
 
@@ -84,10 +84,20 @@ The checks are runtime, API key, region and host, network, project and test trac
 
 The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Search for the run id in your dashboard. Use `--no-send` if you do not want it to appear.
 
+## Show the current setup with status
+
+`status` prints the project id (`UNCOIL_PROJECT_ID`), the start of the API key, the host and region, whether the host accepts the key, and whether traces arrived in the last 24 hours. The full key is never printed. It sends no trace.
+
+```bash
+npx @uncoil.dev/sdk status
+```
+
+It accepts `--key`, `--region`, `--host` and `--json`.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
-- `1`: `login` did not finish, or a `doctor` check failed.
+- `1`: `login` did not finish, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
 - `2`: the options were wrong, such as an unknown option, a missing value, or a region other than `eu` or `us`.
 
 ## Common errors
