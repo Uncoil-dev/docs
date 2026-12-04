@@ -37,6 +37,11 @@ Every option is optional. These are the ones you will use most:
 - `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then `"eu"`. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
 - `environment`, `release`, `deploymentId`: compare runs across deployments.
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
+- `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
+- `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
+- `enabled`: set `false` to make the client a no-op. Your code still runs, but nothing is sent and no warnings are printed.
+
+To turn tracing off without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. An explicit `enabled` option wins over the variable, and the variable is read when the client is created.
 
 A key belongs to one region. If the key and the configured region disagree, the client throws `Uncoil API key region mismatch` when it is created, instead of sending data to the wrong place.
 
