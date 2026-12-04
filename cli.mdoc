@@ -1,23 +1,50 @@
 ---
 slug: cli
 title: CLI workflows
-description: Sign in from a terminal and check your Uncoil setup with the login and doctor commands.
+description: Every uncoil command and option for the TypeScript and Python SDKs, with exit codes and common errors.
 section: Operate
 order: 17
 ---
 
 # CLI workflows
 
-The TypeScript SDK ships a small command line tool with two commands. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. Both need Node 18 or newer.
+The TypeScript SDK ships a command line tool with four commands. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `topics` lists what your traces are about. They need Node 18 or newer.
 
 Run them with `npx`:
 
 ```bash
+npx @uncoil.dev/sdk init
 npx @uncoil.dev/sdk login
 npx @uncoil.dev/sdk doctor
+npx @uncoil.dev/sdk topics
 ```
 
-If you give no command, `doctor` runs. Use `-h` or `--help` to print the usage text.
+After you install the package, the same tool is available as `uncoil` (also as `uncoil-doctor` and `sdk`). If you give no command, `doctor` runs. Use `-h` or `--help` to print the usage text, and `-v` or `--version` to print the SDK version.
+
+| Command | Options |
+| --- | --- |
+| `init` | `--json`, `-h` |
+| `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
+| `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
+| `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
+
+The Python SDK has two of these. See the Python section below.
+
+## Find where tracing goes with init
+
+`init` reads `package.json` and a few well-known files in the current folder and prints one line. It changes no files and sends nothing.
+
+```bash
+npx @uncoil.dev/sdk init
+```
+
+```text
+Found: TypeScript · Next.js · pnpm · OpenAI · tracing goes in src/instrumentation.ts (new file)
+```
+
+The line names the language, the framework (Next.js, Vite or Node), the package manager, the model libraries it found (OpenAI, Anthropic, Vercel AI SDK, LangChain) and the file where tracing should start. A file marked "new file" does not exist yet.
+
+With `--json`, the output is one object with `ok` and the same details. If there is no valid `package.json`, the command prints a message and exits with `1`.
 
 ## Sign in with login
 
@@ -84,11 +111,45 @@ The checks are runtime, API key, region and host, network, project and test trac
 
 The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Search for the run id in your dashboard. Use `--no-send` if you do not want it to appear.
 
+## List topics with topics
+
+`topics` shows what your traces are about: each topic name, how many traces it has, its error rate and a few sample trace ids. It reads `.env.local` and `.env` like `doctor` does.
+
+```bash
+npx @uncoil.dev/sdk topics
+```
+
+```text
+   42  Refund requests  (12% errors, e.g. run_a1, run_b2, run_c3)
+Only the newest traces were grouped.
+```
+
+If you have sent no traces yet, it prints `No topics yet. Send some traces first.` The last line shows when older traces were left out of the grouping.
+
+| Option | What it does |
+| --- | --- |
+| `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
+| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. |
+| `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
+| `--json` | Print the result as JSON with `total`, `sampled` and `topics`. |
+
+## Python
+
+The Python SDK installs an `uncoil` command with `doctor` and `topics`. These take the same `--key`, `--region`, `--host` and `--json` options as above, and `doctor` also takes `--no-send`.
+
+```bash
+uncoil doctor
+uncoil topics
+uncoil --version
+```
+
+`uncoil` with no command, `uncoil-doctor` and `python -m uncoil` all run `doctor`. `--version` and `-V` print the SDK version. Python has no `login` or `init` command. To save a key, run `login` from the TypeScript SDK or copy a key from the API keys page.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
-- `1`: `login` did not finish, or a `doctor` check failed.
-- `2`: the options were wrong, such as an unknown option, a missing value, or a region other than `eu` or `us`.
+- `1`: `login` did not finish, `init` or `topics` failed, or a `doctor` check failed.
+- `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
 ## Common errors
 
