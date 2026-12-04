@@ -84,7 +84,7 @@ Errors are JSON with an `error` message, and some include a `code`.
 | `401` | `Invalid API key`: the header is missing, the key is malformed, or it was deleted. | Send `Authorization: Bearer <key>` with a current key from the API keys page. |
 | `401` with code `wrong_region` | The key belongs to the other region. | Send to the `ingestUrl` in the response. |
 | `403` with code `key_paused` | The key was paused after repeated rate-limit errors. | Create a new key on the API keys page and slow down. |
-| `413` | The body is over 1 MB. | Send smaller inputs and outputs, or split the work into more spans. |
+| `413` with code `payload_too_large` | The body is over 1 MB. The response also has `maxBytes` (1048576). | Send smaller inputs and outputs, or split the work into more spans. |
 | `422` | The body is not valid JSON, or a field is missing or has the wrong type. | Fix the field named in `error`. Do not retry unchanged. |
 | `429` with code `rate_limit_exceeded` | Too many spans this minute. | Wait for the `Retry-After` seconds, then retry. |
 | `429` with code `daily_limit_reached` or `plan_limit_reached` | The project reached its daily or monthly span limit. | Wait for `Retry-After`, or upgrade from the `upgradeUrl` in the response. |

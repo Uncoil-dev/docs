@@ -27,6 +27,7 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/projects/me` | Show the id and name of the key's project. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
@@ -124,6 +125,21 @@ These resource attributes are copied onto every span of the resource as span met
 ```bash
 curl https://eu.cloud.uncoil.dev/api/v1
 ```
+
+## Show the key's project
+
+`GET /api/v1/projects/me` returns the project the key belongs to. It returns only the id and name.
+
+```bash
+curl https://eu.cloud.uncoil.dev/api/v1/projects/me \
+  -H "Authorization: Bearer uncoil_sk_live_..."
+```
+
+```json
+{ "project": { "id": "proj_123", "name": "Support bot" } }
+```
+
+A missing or unknown key returns `401`.
 
 ## List runs
 
