@@ -17,7 +17,18 @@ Use the Python SDK for agents built with plain functions, async code, or framewo
 pip install uncoil-sdk
 ```
 
-Set `UNCOIL_API_KEY` in the environment where your agent runs. Configure the rest on the decorator:
+Set `UNCOIL_API_KEY` in the environment where your agent runs:
+
+```bash
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+```powershell
+# Windows PowerShell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
+If the variable is unset, the client reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved there works without extra setup. There is no Python `login` command; `npx @uncoil.dev/sdk login` works from any folder with Node 18 or newer and writes the same `.env.local`. Configure the rest on the decorator:
 
 ```python
 from uncoil import trace_agent
@@ -59,7 +70,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. Python does not load `.env` files on its own, so if the key is only in `.env` or `.env.local`, the check says so. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
+The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
 
 For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
 
