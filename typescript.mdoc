@@ -108,6 +108,24 @@ export const answer = traceAgent(async (question: string) => {
 
 `step.set` records what the step measured: `model`, `inputTokens`, `outputTokens` and `costUsd`. Any other key you pass is stored as metadata on the span.
 
+## Stop runaway loops
+
+Pass `maxSteps` to `traceAgent` to cap how many steps one run may start. Nested steps count. When the next step would go over the limit, the SDK records a `loop_aborted` step with the reason, the limit and the step it tried to start, then throws a `StepLimitError` that fails the run, so the trace shows why it stopped. It is off unless you set it.
+
+```ts
+import { span, traceAgent, StepLimitError } from "@uncoil.dev/sdk";
+
+const agent = traceAgent(async () => {
+  while (true) await span("think", () => callModel());
+}, { maxSteps: 50 });
+
+try {
+  await agent();
+} catch (error) {
+  if (!(error instanceof StepLimitError)) throw error;
+}
+```
+
 ## Record finished calls directly
 
 When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it:

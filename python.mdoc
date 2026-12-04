@@ -93,6 +93,23 @@ def answer(question):
 
 `type` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. Exceptions are recorded with their type and message and then raised again. `observe` also accepts `name`, `capture_input=False` and `capture_output=False` when arguments or results should stay out of the trace.
 
+## Stop runaway loops
+
+Pass `max_steps` to `trace_agent` to cap how many steps one run may start. Nested steps count. When the next step would go over the limit, the SDK records a `loop_aborted` step with the reason, the limit and the step it tried to start, then raises `uncoil.StepLimitError`, which fails the run, so the trace shows why it stopped. It is off unless you set it.
+
+```python
+@uncoil.trace_agent(max_steps=50)
+def agent():
+    while True:
+        with uncoil.span("think"):
+            call_model()
+
+try:
+    agent()
+except uncoil.StepLimitError:
+    pass
+```
+
 ## Record finished calls directly
 
 ```python
