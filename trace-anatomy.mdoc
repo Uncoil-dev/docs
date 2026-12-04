@@ -38,6 +38,10 @@ Every span carries these fields. Only `spanType` is required.
 
 The `type` you pass to `span` or `observe` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. Use `agent` for a block that makes decisions, `llm` for a model call, `tool` for something outside the model, and `retrieval` for a lookup that feeds the model. The type decides the icon, the filters, and how the trace graph groups repeated work.
 
+## Fetching one span
+
+The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runId>/spans/<spanId>`. It needs a signed-in session with access to the project, and returns `{ "span": { ... } }` with the span fields above, optional values filled with defaults. It returns `401` when not signed in, `404` when the run or span is not found, and `503` when step data is temporarily unavailable.
+
 ## Reading a trace in the dashboard
 
 1. Start at the root and confirm the session, user, environment and release.

@@ -8,7 +8,7 @@ order: 17
 
 # CLI workflows
 
-The TypeScript SDK ships a command line tool with four commands. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `topics` lists what your traces are about. They need Node 18 or newer.
+The TypeScript SDK ships a command line tool. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
 
 Run them with `npx`:
 
@@ -145,10 +145,26 @@ uncoil --version
 
 `uncoil` with no command, `uncoil-doctor` and `python -m uncoil` all run `doctor`. `--version` and `-V` print the SDK version. Python has no `login` or `init` command. To save a key, run `login` from the TypeScript SDK or copy a key from the API keys page.
 
+## Show the current setup with status
+
+`status` prints the project id (`UNCOIL_PROJECT_ID`), the start of the API key, the host and region, whether the host accepts the key, and whether traces arrived in the last 24 hours. The full key is never printed. It sends no trace.
+
+```bash
+npx @uncoil.dev/sdk status
+```
+
+It accepts `--key`, `--region`, `--host` and `--json`.
+
+## Watch runs with tail
+
+`npx @uncoil.dev/sdk tail` prints the runs from the last hour, then each new run as it arrives. It polls every few seconds and prints oldest first. Each line shows the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. Press Ctrl+C to stop.
+
+It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
-- `1`: `login` did not finish, `init` or `topics` failed, or a `doctor` check failed.
+- `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
 ## Common errors
