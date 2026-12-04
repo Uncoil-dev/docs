@@ -27,10 +27,24 @@ pip install uncoil-sdk
 
 ## 2. Set your API key
 
-Keep the key in a server-side environment variable. The SDK reads `UNCOIL_API_KEY` automatically, so you do not need to pass it in code.
+The quickest way is to sign in from the terminal. It opens your browser, asks you to pick a project and confirm the code shown in the terminal, then saves the key to `.env.local` in the current folder. The key is never printed.
 
 ```bash
+npx @uncoil.dev/sdk login
+```
+
+On a remote machine or in CI, add `--no-browser` and open the printed address on any device. The command needs Node 18 or newer, also for Python projects. See [CLI workflows](/docs/cli) for every option.
+
+Or copy a key from the API keys page and keep it in a server-side environment variable. The SDK reads `UNCOIL_API_KEY` automatically, so you do not need to pass it in code. When the variable is unset, both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved by `login` works with plain `node` or `python`.
+
+```bash
+# macOS / Linux
 export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+```powershell
+# Windows PowerShell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
 ```
 
 > Never put a project API key in browser code. If the variable is missing, both SDKs print the warning `Uncoil Warning: No Uncoil API key was found, so nothing will be recorded.` and record nothing, so your app keeps running. The warning goes on to say how to pass or set the key.
@@ -79,7 +93,7 @@ First run the setup check from the folder where your agent runs. It checks your 
 npx @uncoil.dev/sdk doctor
 ```
 
-In Python, run `uncoil-doctor` (or `python -m uncoil.doctor`) instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
+In Python, run `python -m uncoil doctor` (or `uncoil-doctor`) instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
 
 Then open the project dashboard and select the newest run. You will also see the test trace, named "Uncoil setup check". A healthy first trace has:
 

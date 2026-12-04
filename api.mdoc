@@ -80,13 +80,13 @@ Errors are JSON with an `error` message, and some include a `code`.
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `202` | Accepted. The body is `{"ok": true, "spanId": "..."}`. | Nothing. `X-RateLimit-Remaining` shows how many spans are left this minute. |
+| `202` | Accepted. The body is `{"ok": true, "spanId": "..."}`. | Nothing. The `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers show the per-minute limit, how many are left, and the seconds until it resets. |
 | `401` | `Invalid API key`: the header is missing, the key is malformed, or it was deleted. | Send `Authorization: Bearer <key>` with a current key from the API keys page. |
 | `401` with code `wrong_region` | The key belongs to the other region. | Send to the `ingestUrl` in the response. |
 | `403` with code `key_paused` | The key was paused after repeated rate-limit errors. | Create a new key on the API keys page and slow down. |
 | `413` | The body is over 1 MB. | Send smaller inputs and outputs, or split the work into more spans. |
 | `422` | The body is not valid JSON, or a field is missing or has the wrong type. | Fix the field named in `error`. Do not retry unchanged. |
-| `429` with code `rate_limit_exceeded` | Too many spans this minute. | Wait for the `Retry-After` seconds, then retry. |
+| `429` with code `rate_limit_exceeded` | Too many spans this minute. | Wait for the `Retry-After` seconds, then retry. The response carries the same `X-RateLimit-*` headers, with `X-RateLimit-Remaining` at `0`. |
 | `429` with code `daily_limit_reached` or `plan_limit_reached` | The project reached its daily or monthly span limit. | Wait for `Retry-After`, or upgrade from the `upgradeUrl` in the response. |
 | `503` | Storage or the quota service is briefly unavailable. | Retry the same span. `Retry-After` gives the wait when it is set. |
 

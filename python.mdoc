@@ -17,7 +17,18 @@ Use the Python SDK for agents built with plain functions, async code, or framewo
 pip install uncoil-sdk
 ```
 
-Set `UNCOIL_API_KEY` in the environment where your agent runs. Configure the rest on the decorator:
+Set `UNCOIL_API_KEY` in the environment where your agent runs:
+
+```bash
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+```powershell
+# Windows PowerShell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
+If the variable is unset, the client reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved there works without extra setup. There is no Python `login` command; `npx @uncoil.dev/sdk login` works from any folder with Node 18 or newer and writes the same `.env.local`. Configure the rest on the decorator:
 
 ```python
 from uncoil import trace_agent
@@ -59,9 +70,25 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. Python does not load `.env` files on its own, so if the key is only in `.env` or `.env.local`, the check says so. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
+The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
 
 For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
+
+## Watch runs from the terminal
+
+Three more commands use the same `uncoil` tool. They need the Python SDK version that includes them.
+
+```bash
+uncoil status
+uncoil tail
+uncoil open
+```
+
+- `uncoil status` shows which project, API key prefix (never the full key) and host this folder uses, and whether the host accepts the key and has received traces in the last 24 hours. It sends no trace. It accepts `--key`, `--region`, `--host` and `--json`, and exits `1` when the key is missing or rejected or the host cannot be reached.
+- `uncoil tail` prints the runs from the last hour, then each new run as it arrives, oldest first. Each line has the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. It polls every few seconds; press Ctrl+C to stop. It accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line.
+- `uncoil open [run_id]` opens your dashboard in the default browser: the run in the trace viewer when you pass a run id, otherwise the project's runs list. The project comes from `UNCOIL_PROJECT_ID`, which is also read from `.env.local` or `.env`; without it the dashboard root opens. Use `--print` to print the address instead, and `--region` or `--host` to pick the host.
+
+`status` and `tail` read `UNCOIL_API_KEY` the same way `uncoil-doctor` does. `uncoil topics` and `uncoil --version` are listed in [CLI workflows](/docs/cli).
 
 ## Record steps with span and observe
 
@@ -93,6 +120,23 @@ def answer(question):
 
 `type` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. Exceptions are recorded with their type and message and then raised again. `observe` also accepts `name`, `capture_input=False` and `capture_output=False` when arguments or results should stay out of the trace.
 
+## Stop runaway loops
+
+Pass `max_steps` to `trace_agent` to cap how many steps one run may start. Nested steps count. When the next step would go over the limit, the SDK records a `loop_aborted` step with the reason, the limit and the step it tried to start, then raises `uncoil.StepLimitError`, which fails the run, so the trace shows why it stopped. It is off unless you set it.
+
+```python
+@uncoil.trace_agent(max_steps=50)
+def agent():
+    while True:
+        with uncoil.span("think"):
+            call_model()
+
+try:
+    agent()
+except uncoil.StepLimitError:
+    pass
+```
+
 ## Record finished calls directly
 
 ```python
@@ -118,7 +162,7 @@ tool_call(
 
 ## Wrap provider clients
 
-`uncoil.wrap_openai`, `uncoil.wrap_anthropic` and `uncoil.langgraph_callback()` record provider calls without changing your code. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
+`uncoil.wrap_openai`, `uncoil.wrap_anthropic`, `uncoil.wrap_google_genai` and `uncoil.langgraph_callback()` record provider calls without changing your code. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
 
 ## What the SDK sends
 
@@ -135,3 +179,47 @@ uncoil.flush(timeout=5)  # returns False if spans were still waiting after 5 sec
 ## Feedback, scores and prompts
 
 Feedback and scores need the project id. `UncoilClient` reads it from `UNCOIL_PROJECT_ID`, which `npx @uncoil.dev/sdk login` writes to `.env.local` next to the key, or you can pass `project_id=` when you create the client. See [Feedback and scores](/docs/feedback-and-scores). To resolve a deployed prompt, see [Prompt deployment](/docs/prompts).
+
+## Trace without wrapping anything
+
+Call `uncoil.init()` once at startup. Every OpenAI, Anthropic and LangChain or LangGraph call is traced, sync and async, with no client wrapping:
+
+```python
+import uncoil
+from openai import OpenAI
+
+uncoil.init()
+
+reply = OpenAI().chat.completions.create(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": "Say hello"}],
+)
+```
+
+A client you also wrapped with `wrap_openai` is still recorded once. The Vercel AI SDK is JavaScript-only. To trace your own tool functions, wrap them in one call; plain and async functions both work:
+
+```python
+tools = uncoil.trace_tools({"search_docs": search_docs, "send_email": send_email})
+```
+
+## Sampling, content and errors
+
+```python
+import uncoil
+
+client = uncoil.UncoilClient(
+    sample_rate=0.1,  # keep about 1 in 10 runs, each kept or dropped whole
+    capture_content=False,  # send names, timings, tokens and status, but no message text
+    on_error=lambda error: print(error),  # the message already includes the fix (error.hint)
+)
+```
+
+Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+
+## List topics from the terminal
+
+```bash
+uncoil topics --json
+```
+
+This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.

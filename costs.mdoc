@@ -12,6 +12,12 @@ Cost analysis is most useful beside quality and latency. Send the model identifi
 
 Use the trace waterfall to find slow retrieval or tool calls, and the cost view to find expensive models or prompts. Optimize only after checking that the change preserves the quality signals tracked by [evaluation](/docs/evaluation).
 
+## Group cost by a metadata key
+
+The costs endpoint behind the Costs page, `GET /api/projects/{projectId}/costs`, accepts an optional `metaKey` query parameter. Set it to a [metadata](/docs/tags-and-metadata) key and the response adds a `metadata` object with the key and the spend for each value: calls, traces, cost, token counts and average latency. Rows are sorted by cost, up to 25 values.
+
+Each trace takes the first value its steps carry for the key. Traces without the key are grouped under `(unset)`. A key that is not valid is ignored. Like the rest of the dashboard data, the endpoint needs a signed-in session, not a project key.
+
 ## Record tokens and cost
 
 On a manual span, record what the call used with `step.set`:

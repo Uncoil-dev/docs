@@ -57,7 +57,9 @@ The agent may ask permission to run `npx`, install packages, and edit files. App
 
 - **No link appears.** Run `npx @uncoil.dev/sdk login --no-browser` yourself and open the printed link on any device. The code expires after 10 minutes; run the command again for a new one.
 - **Traces land in the wrong project.** Run `npx @uncoil.dev/sdk doctor`. It names the project the key belongs to. Run `npx @uncoil.dev/sdk login` in this folder to switch.
-- **`No Uncoil API key was found`.** Both SDKs print this as a warning and record nothing, so your app keeps running. Plain Node and Python do not read `.env.local` by themselves. Use `node --env-file=.env.local app.js` or python-dotenv.
+- **`No Uncoil API key was found`.** Both SDKs print this as a warning and record nothing, so your app keeps running. Both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in, so run the agent from the folder where you ran `login`. Or set `UNCOIL_API_KEY` in the environment (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
+- **Python project.** `login` is part of the JavaScript package, so it runs with `npx` and needs Node 18 or newer. If Node is not installed, create a key on the API keys page and set `UNCOIL_API_KEY`. Then run `python -m uncoil doctor`.
+- **Windows PowerShell.** The same `npx @uncoil.dev/sdk login` and `doctor` commands work. `login` opens the browser with `start`; add `--no-browser` if it does not.
 - **Nothing shows up after a minute.** Follow [Troubleshoot your first trace](/docs/troubleshooting).
 
 Using Claude Code? The [Uncoil plugin](/docs/claude-plugin) installs these steps as skills, so you do not need to paste the prompt.
