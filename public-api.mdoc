@@ -49,6 +49,20 @@ curl -X POST https://eu.cloud.uncoil.dev/api/otel \
   -d '{"resourceSpans":[...]}'
 ```
 
+The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit applies after decompression and returns `413` when exceeded. Any other encoding returns `415`, and a body that is not valid gzip returns `422`.
+
+## List a run's spans
+
+`GET /api/projects/{projectId}/runs/{runId}/spans` returns the spans of a run for the signed-in dashboard. Optional query parameters shape the response:
+
+| Parameter | Values | Notes |
+| --- | --- | --- |
+| `sort` | `startedAt`, `durationMs`, `cost` | Without it, spans keep their default order. |
+| `direction` | `asc`, `desc` | Requires `sort`. Defaults to `asc`. |
+| `limit` | Integer from 1 to 10000 | Returns only the first spans after sorting. |
+
+An invalid value returns `400` with an `error` message.
+
 ## Record feedback
 
 `projectId`, `traceId` and `value` are required, and `projectId` must be the project the key belongs to. A number is stored as a star rating, a boolean as a thumb, and a string as text, unless you set `kind`. Add `name` to record a named score. Optional fields: `spanId`, `reason`, `comment`, `endUserId`, `dedupeKey`, `dataType`.
