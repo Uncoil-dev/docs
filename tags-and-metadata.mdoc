@@ -50,7 +50,7 @@ def run_agent(question: str):
     ...
 ```
 
-The Python client also accepts `session_id`, `end_user_id` and `deployment_id`. The TypeScript client accepts `sessionId`, `endUserId` and `deploymentId`.
+The Python client also accepts `session_id`, `end_user_id` and `deployment_id`, and a `metadata` object whose keys are added to every span the client sends, such as `metadata={"service": "checkout"}`. Metadata set on a span wins for the same key. The TypeScript client accepts `sessionId`, `endUserId` and `deploymentId`.
 
 ## Override per span
 
