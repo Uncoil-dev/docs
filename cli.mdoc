@@ -84,6 +84,12 @@ The checks are runtime, API key, region and host, network, project and test trac
 
 The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Search for the run id in your dashboard. Use `--no-send` if you do not want it to appear.
 
+## Watch runs with tail
+
+`npx @uncoil.dev/sdk tail` prints the runs from the last hour, then each new run as it arrives. It polls every few seconds and prints oldest first. Each line shows the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. Press Ctrl+C to stop.
+
+It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
