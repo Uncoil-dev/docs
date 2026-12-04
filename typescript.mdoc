@@ -175,3 +175,70 @@ Inputs and outputs are serialized, have obvious secrets removed (bearer tokens, 
 ## Feedback, scores and prompts
 
 Pass `projectId` when you construct a `UncoilClient` to attach end-user feedback and scores to a trace. See [Feedback and scores](/docs/feedback-and-scores). To load a prompt version without redeploying, see [Prompt deployment](/docs/prompts).
+
+## Trace without wrapping anything
+
+Call `init()` once at startup and every OpenAI and Anthropic call is traced, with no client wrapping. It reads `UNCOIL_API_KEY` from the environment.
+
+```ts
+import OpenAI from "openai";
+import { init } from "@uncoil.dev/sdk";
+
+await init().ready; // waits until the installed provider packages are patched
+
+const openai = new OpenAI();
+await openai.responses.create({ model: process.env.OPENAI_MODEL!, input: "Hello" });
+```
+
+`init()` returns a function that switches tracing off again. Use `init()` or the wrappers in [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the same calls, not both, or each call is recorded twice.
+
+Two helpers cover the rest of an agent. Both take the same options as `init` (`client`, `name`, `captureInput`, `captureOutput`, `calculateCost`):
+
+```ts
+import { wrapLanguageModel } from "ai";
+import { traceTools, uncoilMiddleware } from "@uncoil.dev/sdk";
+
+// Vercel AI SDK: record every model call made through this model.
+const model = wrapLanguageModel({ model: openai("gpt-4o"), middleware: uncoilMiddleware() });
+
+// Any plain functions or `{ execute }` tool objects: each call becomes a tool step.
+const tools = traceTools({ searchDocs, sendEmail });
+```
+
+## Sampling, content and errors
+
+```ts
+import { UncoilClient } from "@uncoil.dev/sdk";
+
+const client = new UncoilClient({
+  sampleRate: 0.1, // keep about 1 in 10 runs, each kept or dropped whole
+  captureContent: false, // send names, timings, tokens and status, but no message text
+  onError: (error) => console.warn(error.message, error.hint),
+});
+```
+
+Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+
+## Send spans before the process ends
+
+Spans are sent in the background. A serverless function can be frozen before the last ones leave, so wait for them before you return:
+
+```ts
+import { flush } from "@uncoil.dev/sdk";
+
+export async function POST(request: Request) {
+  const answer = await runAgent(await request.json());
+  await flush(); // resolves to false if spans were still in flight after 10 seconds
+  return Response.json(answer);
+}
+```
+
+`flush(timeoutMs)` changes the wait, and `client.flush()` waits for one client.
+
+## List topics from the terminal
+
+```bash
+npx @uncoil.dev/sdk topics --json
+```
+
+This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.

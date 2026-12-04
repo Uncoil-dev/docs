@@ -163,3 +163,47 @@ uncoil.flush(timeout=5)  # returns False if spans were still waiting after 5 sec
 ## Feedback, scores and prompts
 
 Feedback and scores need the project id. `UncoilClient` reads it from `UNCOIL_PROJECT_ID`, which `npx @uncoil.dev/sdk login` writes to `.env.local` next to the key, or you can pass `project_id=` when you create the client. See [Feedback and scores](/docs/feedback-and-scores). To resolve a deployed prompt, see [Prompt deployment](/docs/prompts).
+
+## Trace without wrapping anything
+
+Call `uncoil.init()` once at startup. Every OpenAI, Anthropic and LangChain or LangGraph call is traced, sync and async, with no client wrapping:
+
+```python
+import uncoil
+from openai import OpenAI
+
+uncoil.init()
+
+reply = OpenAI().chat.completions.create(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": "Say hello"}],
+)
+```
+
+A client you also wrapped with `wrap_openai` is still recorded once. The Vercel AI SDK is JavaScript-only. To trace your own tool functions, wrap them in one call; plain and async functions both work:
+
+```python
+tools = uncoil.trace_tools({"search_docs": search_docs, "send_email": send_email})
+```
+
+## Sampling, content and errors
+
+```python
+import uncoil
+
+client = uncoil.UncoilClient(
+    sample_rate=0.1,  # keep about 1 in 10 runs, each kept or dropped whole
+    capture_content=False,  # send names, timings, tokens and status, but no message text
+    on_error=lambda error: print(error),  # the message already includes the fix (error.hint)
+)
+```
+
+Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+
+## List topics from the terminal
+
+```bash
+uncoil topics --json
+```
+
+This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.
