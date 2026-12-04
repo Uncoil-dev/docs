@@ -75,6 +75,17 @@ with anthropic.messages.stream(
 graph.invoke(inputs, config={"callbacks": [uncoil.langgraph_callback()]})
 ```
 
+For the OpenAI Agents SDK, install `uncoil-sdk[openai-agents]` and register one tracing processor at startup. Each Agents SDK trace becomes one run, with its agents, function tools, handoffs and model calls as steps:
+
+```python
+import uncoil
+from agents import add_trace_processor
+
+add_trace_processor(uncoil.openai_agents_processor())
+```
+
+Do not combine it with `uncoil.init()` or a provider wrapper for the same calls, or each model call is recorded twice.
+
 ## What is recorded
 
 Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata.
@@ -84,6 +95,7 @@ Supported calls:
 - OpenAI chat completions and Responses `create`, plus their streams.
 - Anthropic messages `create` and `stream`, plus the beta equivalents.
 - LangGraph graph, node, tool and model callbacks, with parent relationships preserved.
+- OpenAI Agents SDK agent, function tool, handoff, generation and response spans, with token usage.
 
 ## How runs and parents are decided
 
