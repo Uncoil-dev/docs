@@ -26,6 +26,9 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `GET` | `/api/prompts/{name}` | Fetch the prompt version deployed to an environment. |
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
+| `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/runs` | List recent runs for the key's project. |
+| `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
 ## Send a span
 
@@ -90,6 +93,70 @@ Returns `projectId`, `projectName` and `planTier` for the key. It allows 30 requ
 curl https://eu.cloud.uncoil.dev/api/sdk/whoami \
   -H "Authorization: Bearer uncoil_sk_live_..."
 ```
+
+## Request ids
+
+`/api/ingest` and `/api/otel` return an `X-Request-Id` header on every response, including errors. If your request sends an `X-Request-Id` of 8 to 64 characters from `A-Z a-z 0-9 . _ : -`, the same value comes back. Otherwise Uncoil generates one. Quote it when you contact support.
+
+## OTLP partial success
+
+When some spans in an OTLP request cannot be queued, `/api/otel` still returns `202`. The body counts them in `failed` and adds a `partialSuccess` object that OpenTelemetry exporters log:
+
+```json
+{
+  "ok": true,
+  "accepted": 11,
+  "failed": 1,
+  "partialSuccess": { "rejectedSpans": 1, "errorMessage": "1 span could not be queued. Retry them later." }
+}
+```
+
+`partialSuccess` is left out when nothing failed.
+
+## Resource metadata on OTLP spans
+
+These resource attributes are copied onto every span of the resource as span metadata, so they can be searched like other metadata: `telemetry.sdk.name`, `telemetry.sdk.language`, `host.name`, `service.namespace` and `gen_ai.system`. Values are cut at 256 characters. When a span sets the same attribute itself, the span's value is kept. `gen_ai.system` on a span is also stored in its metadata.
+
+## List the API endpoints
+
+`GET /api/v1` needs no key. It returns an `endpoints` list, each with `method`, `path`, `description`, `auth` and `query` (the accepted parameters), plus an `authentication` note. The response can be cached for 5 minutes.
+
+```bash
+curl https://eu.cloud.uncoil.dev/api/v1
+```
+
+## List runs
+
+`GET /api/v1/runs` returns the newest runs of the key's own project. All parameters are optional.
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `status` | `any`, `failed`, `succeeded` | `any` |
+| `limit` | 1 to 20 | 10 |
+| `sinceMinutes` | 1 to 10080 | 1440 |
+| `agentName` | Only runs from this agent name (up to 200 characters). | none |
+| `model` | Only runs that used this model id (up to 200 characters). | none |
+| `minCostUsd` | Number of 0 or more. Only runs costing at least this much. | none |
+| `minDurationMs` | Number of 0 or more. Only runs lasting at least this long. | none |
+
+An invalid value returns `400` with an `error` message listing the accepted values.
+
+```bash
+curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
+  -H "Authorization: Bearer uncoil_sk_live_..."
+```
+
+## List a run's spans
+
+`GET /api/v1/runs/{runId}/spans` returns the spans of one run in the key's project, oldest first. `limit` (1 to 500, default 100) caps how many are returned; `total` is the full span count of the run.
+
+Each span has `spanId`, `parentSpanId`, `type`, `toolName`, `modelId`, `latencyMs`, `costUsd`, `inputTokens`, `outputTokens`, `createdAt`, `input`, `output`, `errorType`, `errorMessage` and `metadata`. The project's [redaction](/docs/redaction) rules are applied to `input`, `output`, `errorMessage` and `metadata`. Fields with no value are `null`.
+
+```json
+{ "runId": "run_123", "total": 14, "spans": [ { "spanId": "span_1", "parentSpanId": null, "type": "llm" } ] }
+```
+
+An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily unavailable span data returns `503`.
 
 ## Errors
 
