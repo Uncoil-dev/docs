@@ -74,6 +74,22 @@ The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the env
 
 For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
 
+## Watch runs from the terminal
+
+Three more commands use the same `uncoil` tool. They need the Python SDK version that includes them.
+
+```bash
+uncoil status
+uncoil tail
+uncoil open
+```
+
+- `uncoil status` shows which project, API key prefix (never the full key) and host this folder uses, and whether the host accepts the key and has received traces in the last 24 hours. It sends no trace. It accepts `--key`, `--region`, `--host` and `--json`, and exits `1` when the key is missing or rejected or the host cannot be reached.
+- `uncoil tail` prints the runs from the last hour, then each new run as it arrives, oldest first. Each line has the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. It polls every few seconds; press Ctrl+C to stop. It accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line.
+- `uncoil open [run_id]` opens your dashboard in the default browser: the run in the trace viewer when you pass a run id, otherwise the project's runs list. The project comes from `UNCOIL_PROJECT_ID`, which is also read from `.env.local` or `.env`; without it the dashboard root opens. Use `--print` to print the address instead, and `--region` or `--host` to pick the host.
+
+`status` and `tail` read `UNCOIL_API_KEY` the same way `uncoil-doctor` does. `uncoil topics` and `uncoil --version` are listed in [CLI workflows](/docs/cli).
+
 ## Record steps with span and observe
 
 Use `span` for a block of work and `observe` for a function. Steps started inside another step become its children.
