@@ -19,6 +19,7 @@ Most first-trace problems come down to the API key, the region, or where the run
 - **A request failed quietly.** Telemetry never throws into your agent, so failures show up as an `Uncoil Warning:` line in your logs. See [SDK warning codes](#sdk-warning-codes) below. Check the log output of the process that runs the agent.
 - **The endpoint is wrong.** Unless you set `host` (or `UNCOIL_HOST`), the SDK sends spans to `/api/ingest` on the host for your region. A `host` that is not a full web address fails with `bad_host`. A custom host that is not an Uncoil region host skips the region check, so confirm it by hand. If the process cannot reach the host you will see `Could not reach Uncoil` in your logs; check your network, firewall and proxy.
 - **The key was rejected.** A 401 is reported as `Uncoil rejected the API key`, and a 403 as `This API key is not allowed to send data`. Check the key, its region, and that it belongs to the project you are looking at.
+- **The run is in a different project.** A key sends to the project it was created for. Run `npx @uncoil.dev/sdk doctor`: its project line names where traces will land. If `UNCOIL_PROJECT_ID` is set and differs from the key's project, doctor fails the project check; run `npx @uncoil.dev/sdk login` in the folder again so the key and project are saved together.
 - **The process exited too early.** Both SDKs send spans in the background so tracing never slows your agent down. A short script, serverless handler or worker that is frozen between requests can stop before the last spans are sent. Wait for them before returning:
   - TypeScript: `await flush()` waits for every pending span, up to 10 seconds by default (`await uncoil.flush()` waits for one client). It resolves to `false` if some spans were still sending when the time ran out.
   - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. Spans still queued when the program exits get up to two seconds to send. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
@@ -72,6 +73,22 @@ npx @uncoil.dev/sdk doctor
 ```
 
 It checks the key, the region and host, and the network, then sends one test trace. It exits with code 1 if a check fails, and prints the run id of the test trace when it is accepted, which you can search for in your dashboard. Use `--no-send` to skip the test trace, or `--region` and `--host` to override the defaults. For a quick local check, set `onError` so that a rejected or unreachable request is visible.
+
+## Read the doctor output
+
+`doctor` runs its checks in order and stops at the first failure, so fix the first `✗` line and run it again. The `Fix:` line under it says what to change.
+
+| Check | Fails or warns when | What to do |
+| --- | --- | --- |
+| Runtime | TypeScript only: the runtime has no built-in `fetch` (older than Node 18). | Use Node 18 or newer. |
+| Model libraries | TypeScript only, a warning: none of `openai`, `@anthropic-ai/sdk`, `@langchain/core` or `ai` resolves from the current folder. | Run the check from your project folder, or install the library your agent calls. |
+| API key | No key is found, or it does not start with `uncoil_sk_`. | Run `npx @uncoil.dev/sdk login`, set `UNCOIL_API_KEY`, or pass `--key`. |
+| Region and host | The key's region differs from the region you point at, the host is not a full web address, or (Python) the region is not `eu` or `us`. In TypeScript, a misspelt `UNCOIL_REGION` is only a warning and the key's own region is used. | Set `UNCOIL_REGION` to the key's region, or fix `UNCOIL_HOST`. |
+| Network | The host cannot be reached, or the request takes longer than 10 seconds. | Check your connection and firewall. In TypeScript, if `HTTPS_PROXY` is set, note that Node's `fetch` does not use it automatically, so allow the host or route the request through your proxy. |
+| Project | `UNCOIL_PROJECT_ID` points at a different project than the key. TypeScript only. | Run `npx @uncoil.dev/sdk login` again in this folder. |
+| Test trace | Uncoil answers 401, 403, 402, 429, a 5xx, or another 4xx. | The key or plan is the usual cause; see the table above for each code. |
+
+The project line appears only when the server can say which project the key belongs to. The Python checker (`python -m uncoil doctor`) runs the same checks except the model libraries and project-mismatch ones.
 
 ## Cost shows as zero
 
