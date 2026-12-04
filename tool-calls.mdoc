@@ -38,3 +38,18 @@ def lookup_order(order_id):
 ```
 
 If an argument is sensitive, pass `captureInput: false` (`capture_input=False` in Python) so the arguments stay out of the trace while timing and errors are still recorded. When you already have the result and timing, record it with `toolCall` instead. See the [TypeScript SDK](/docs/typescript) and [Python SDK](/docs/python) guides.
+
+## Trace a whole set of tools
+
+To trace every tool an agent has in one call, use `traceTools` (`uncoil.trace_tools` in Python). It keeps the same keys and behavior, and each call is recorded as a tool step. It accepts plain functions and tool objects that carry an `execute` function.
+
+```ts
+import { traceTools } from "@uncoil.dev/sdk";
+
+const tools = traceTools({ searchDocs, sendEmail });
+```
+
+```python
+tools = uncoil.trace_tools({"search_docs": search_docs, "send_email": send_email})
+```
+

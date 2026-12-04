@@ -1,0 +1,44 @@
+---
+slug: pydantic-ai
+title: Pydantic AI tracing
+description: Add the Uncoil capability to a Pydantic AI agent to record each run, model request and tool call as steps in one trace.
+section: Instrument
+order: 5
+---
+
+# Pydantic AI tracing
+
+The Python SDK ships a Pydantic AI capability. It uses the framework's documented capability hooks, so you do not wrap the model or patch the library.
+
+## Install
+
+```bash
+pip install 'uncoil-sdk[pydantic-ai]'
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+## Add it to an agent
+
+```python
+import uncoil
+from pydantic_ai import Agent
+
+agent = Agent(
+    "openai:gpt-4o",
+    name="support",
+    capabilities=[uncoil.pydantic_ai_capability()],
+)
+
+result = agent.run_sync("Where is order A-1001?")
+```
+
+Every call to `run`, `run_sync` or `run_stream` on that agent is traced. Add the capability to each agent you want to see.
+
+## What is recorded
+
+- The agent run is the root step, named after the agent's `name` (or `agent`), with the prompt and the final output.
+- Each model request is an LLM step with the model name, input and output tokens, the reply and the tool calls the model asked for.
+- Each tool execution is a tool step with its arguments and result. A tool that raises marks that step and the run as failed.
+- Inside `uncoil.trace_agent` or `uncoil.span`, the agent run joins the surrounding run instead of starting its own.
+
+The capability accepts the same options as the other Python integrations, such as `name`, `capture_input=False`, `capture_output=False` and `calculate_cost`. See [Python SDK](/docs/python) for the full list.

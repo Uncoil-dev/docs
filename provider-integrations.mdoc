@@ -56,6 +56,16 @@ addTraceProcessor(new UncoilTracingProcessor());
 
 Do not combine it with `init()` or a provider wrapper for the same calls, or each model call is recorded twice.
 
+For the Google Gen AI SDK (`@google/genai`), wrap the client once. `models.generateContent` and `models.generateContentStream` are traced, with reasoning tokens counted as output:
+
+```ts
+import { GoogleGenAI } from "@google/genai";
+import { wrapGoogleGenAI } from "@uncoil.dev/sdk";
+
+const ai = wrapGoogleGenAI(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
+const reply = await ai.models.generateContent({ model: "gemini-2.5-flash", contents: "Hello" });
+```
+
 ## Python
 
 Install the extras for the providers you use:
@@ -84,6 +94,16 @@ with anthropic.messages.stream(
         print(text, end="")
 
 graph.invoke(inputs, config={"callbacks": [uncoil.langgraph_callback()]})
+```
+
+For the Google Gen AI SDK (`google-genai`, installed with `pip install 'uncoil-sdk[google-genai]'`), wrap the client once. `client.models.generate_content` and `generate_content_stream` are traced, and so are the same calls on `client.aio.models`, with reasoning tokens counted as output:
+
+```python
+import uncoil
+from google import genai
+
+client = uncoil.wrap_google_genai(genai.Client())
+reply = client.models.generate_content(model="gemini-2.5-flash", contents="Hello")
 ```
 
 ## What is recorded
