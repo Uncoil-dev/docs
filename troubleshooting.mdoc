@@ -13,8 +13,8 @@ Most first-trace problems come down to the API key, the region, or where the run
 
 ## The run never appears
 
-- **The key is missing.** Both SDKs warn once with `No Uncoil API key was found, so nothing will be recorded.` (`missing_key`), record nothing, and keep your app running: traced functions still run and return as usual. Set `UNCOIL_API_KEY` in the environment where the agent actually runs, not just in your shell.
-- **The key and region disagree.** A key belongs to the EU or US region. If the configured region does not match, the client refuses to start with `Uncoil API key region mismatch`. Set `region` (or the `UNCOIL_REGION` variable) to the region your project lives in. Keys without a region marker are treated as EU.
+- **The key is missing.** Both SDKs warn once with `No Uncoil API key was found, so nothing will be recorded.` (`missing_key`), record nothing, and keep your app running: traced functions still run and return as usual. Set `UNCOIL_API_KEY` in the environment where the agent actually runs, not just in your shell. Both SDKs also read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in. If you started it from another folder, the file is not found. Run `npx @uncoil.dev/sdk login` in the right folder, or set the variable (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
+- **The key and region disagree.** A key belongs to the EU or US region. If the configured region does not match, the client refuses to start with `Uncoil API key region mismatch`. Run `npx @uncoil.dev/sdk doctor`: its region line names the key's region and gives the exact fix, such as `UNCOIL_REGION=us`. Set `region` (or the `UNCOIL_REGION` variable) to the region your project lives in. Keys without a region marker are treated as EU.
 - **Nothing ran inside a traced function.** `traceAgent` (or `@trace_agent`) creates the run. Calls made outside one are recorded as separate standalone roots, so look for many one-step traces instead of one run.
 - **A request failed quietly.** Telemetry never throws into your agent, so failures show up as an `Uncoil Warning:` line in your logs. See [SDK warning codes](#sdk-warning-codes) below. Check the log output of the process that runs the agent.
 - **The endpoint is wrong.** Unless you set `host` (or `UNCOIL_HOST`), the SDK sends spans to `/api/ingest` on the host for your region. A `host` that is not a full web address fails with `bad_host`. A custom host that is not an Uncoil region host skips the region check, so confirm it by hand. If the process cannot reach the host you will see `Could not reach Uncoil` in your logs; check your network, firewall and proxy.
@@ -65,11 +65,13 @@ Every problem the SDK finds carries a short `code`. Problems found when the clie
 
 ## Verify ingestion
 
-Run the setup check from the TypeScript SDK package:
+Run the setup check from the folder where your agent runs:
 
 ```bash
 npx @uncoil.dev/sdk doctor
 ```
+
+In Python, run `python -m uncoil doctor` (or `uncoil-doctor`). It reads `.env.local` and `.env` the same way.
 
 It checks the key, the region and host, and the network, then sends one test trace. It exits with code 1 if a check fails, and prints the run id of the test trace when it is accepted, which you can search for in your dashboard. Use `--no-send` to skip the test trace, or `--region` and `--host` to override the defaults. For a quick local check, set `onError` so that a rejected or unreachable request is visible.
 

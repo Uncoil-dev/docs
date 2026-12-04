@@ -17,7 +17,18 @@ Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler,
 npm install @uncoil.dev/sdk
 ```
 
-The SDK reads `UNCOIL_API_KEY` from the environment. Pass options when you need to override it:
+The fastest way to get a key is `npx @uncoil.dev/sdk login`, which opens your browser and saves `UNCOIL_API_KEY` to `.env.local`. Or set it yourself:
+
+```bash
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+```powershell
+# Windows PowerShell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
+The SDK reads `UNCOIL_API_KEY` from the environment. When it is unset, the client reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder, so you do not need `--env-file` or dotenv. Values already in the environment win. Pass options when you need to override it:
 
 ```ts
 import { traceAgent } from "@uncoil.dev/sdk";
