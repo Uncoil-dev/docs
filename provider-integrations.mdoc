@@ -45,6 +45,16 @@ For LangGraph, pass one reusable handler in the invocation config:
 await graph.invoke(input, { callbacks: [new UncoilLangGraphHandler()] });
 ```
 
+For the Google Gen AI SDK (`@google/genai`), wrap the client once. `models.generateContent` and `models.generateContentStream` are traced, with reasoning tokens counted as output:
+
+```ts
+import { GoogleGenAI } from "@google/genai";
+import { wrapGoogleGenAI } from "@uncoil.dev/sdk";
+
+const ai = wrapGoogleGenAI(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
+const reply = await ai.models.generateContent({ model: "gemini-2.5-flash", contents: "Hello" });
+```
+
 ## Python
 
 Install the extras for the providers you use:
