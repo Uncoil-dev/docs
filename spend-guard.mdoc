@@ -44,6 +44,8 @@ def run_planner(task):
     ...
 ```
 
+For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats, and leaves the remote kill switch off. Pass a policy object to set your own values.
+
 Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. Token, step, time and loop limits work without it.
 
 Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Callback integrations (LangGraph, Mastra, OpenAI Agents) report after the fact, so they count toward the limits but cannot be refused before they start.
