@@ -1,0 +1,84 @@
+---
+slug: spend-guard
+title: Stop runaway agents with the Spend Guard
+description: Cap a run's cost, stop stuck loops, and kill a run, an agent or a whole project, enforced in your code before each step.
+section: Operate
+order: 13.5
+---
+
+# Stop runaway agents with the Spend Guard
+
+The Spend Guard runs inside your process, in the TypeScript and Python SDKs. Before each step, model call or tool call of a guarded run, it checks the run's limits in code. If a limit is reached, the step never starts and the run stops with a `GuardStopError`. The model is never asked whether to stop.
+
+It has three parts:
+
+- **Cost cap.** A hard ceiling on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight, so one more turn cannot carry the run past the cap.
+- **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops.
+- **Kill switch.** Stop one run, one agent or every agent in the project, from your code or from outside it. A killed agent or project stays stopped until someone clears the switch, so it does not restart on its own.
+
+If a check itself fails (it throws, or the kill switch cannot be reached), the run stops. Failing to send traces never stops a run.
+
+## Turn it on
+
+```ts
+import { traceAgent, GuardStopError } from "@uncoil.dev/sdk";
+
+const agent = traceAgent(runPlanner, {
+  name: "planner",
+  guard: { maxCostUsd: 2, maxDurationMs: 10 * 60_000, loop: { maxRepeats: 3 }, remoteKillSwitch: true },
+});
+
+try { await agent(task); } catch (error) {
+  if (error instanceof GuardStopError) console.log(error.receipt.primitive, error.receipt.message);
+  else throw error;
+}
+```
+
+```python
+import uncoil
+
+@uncoil.trace_agent(name="planner", guard=uncoil.GuardPolicy(max_cost_usd=2, max_duration_ms=600_000, remote_kill_switch=True))
+def run_planner(task):
+    ...
+```
+
+Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. Token, step, time and loop limits work without it.
+
+Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Callback integrations (LangGraph, Mastra, OpenAI Agents) report after the fact, so they count toward the limits but cannot be refused before they start.
+
+## Kill switch
+
+In your own process, call `killRun(runId)`, `killAgent(name)` or `killAll()`; undo with `resumeAgent(name)` or `resumeAll()`. Wrapped model calls in flight are cancelled in TypeScript; in Python the running step finishes and the run then stops.
+
+With `remoteKillSwitch: true`, guarded runs also obey the switch on your Uncoil project. They check before they start and every 2 seconds. If no check has succeeded for 10 seconds, the run stops. Use your project API key as the bearer token:
+
+```bash
+# Stop every run of the "planner" agent
+curl -X POST https://eu.cloud.uncoil.dev/api/guard/halts \
+  -H "Authorization: Bearer $UNCOIL_API_KEY" -H "Content-Type: application/json" \
+  -d '{"scope": "agent", "target": "planner", "reason": "runaway planner"}'
+
+# Let new runs start again
+curl -X DELETE https://eu.cloud.uncoil.dev/api/guard/halts \
+  -H "Authorization: Bearer $UNCOIL_API_KEY" -H "Content-Type: application/json" \
+  -d '{"scope": "agent", "target": "planner"}'
+```
+
+`scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project. Use the US host for US keys.
+
+## The stop receipt
+
+Every stop produces one receipt, on `error.receipt` and as a `guard_stop` step in the run's trace. It holds:
+
+| Field | Meaning |
+| --- | --- |
+| `primitive` | `cost_cap`, `loop_stop` or `kill_switch` |
+| `reason` | Short code, such as `max_cost_usd`, `repeated_action`, `action_cycle`, `repeated_error`, `killed`, `check_failed` |
+| `threshold`, `observed` | The limit and the value that crossed it |
+| `scope` | For the kill switch: `run`, `agent`, `project` or `process` |
+| `failedClosed` | True when a check could not run and the guard stopped to be safe |
+| `spent` | Cost, tokens, steps and time used so far |
+| `trail` | The last ten steps with their fingerprints and cost |
+| `checkpoint` | The last state saved with `currentGuard()?.checkpoint(state)` (`current_guard().checkpoint(state)` in Python) |
+
+The message, error text and checkpoint are stored as step content, so they follow your content capture and redaction settings.
