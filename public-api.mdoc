@@ -28,7 +28,10 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
+| `GET` | `/api/v1/runs/{runId}` | Get one run's summary and its first failing step. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
+| `GET` | `/api/v1/projects/me` | Get the project the key belongs to. |
+| `GET` | `/api/v1/openapi.json` | Get the OpenAPI 3.1 description of these endpoints. No key needed. |
 
 ## Send a span
 
@@ -133,7 +136,7 @@ These resource attributes are copied onto every span of the resource as span met
 
 ## List the API endpoints
 
-`GET /api/v1` needs no key. It returns an `endpoints` list, each with `method`, `path`, `description`, `auth` and `query` (the accepted parameters), plus an `authentication` note. The response can be cached for 5 minutes.
+`GET /api/v1` needs no key. It returns an `endpoints` list, each with `method`, `path`, `description`, `auth` (`api-key` or `none`) and `query` (the accepted parameters), plus an `authentication` note. The response can be cached for 5 minutes.
 
 ```bash
 curl https://eu.cloud.uncoil.dev/api/v1
