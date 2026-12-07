@@ -45,7 +45,7 @@ const runAgent = traceAgent(async (question: string) => callModel(question), {
 Every option is optional. These are the ones you will use most:
 
 - `name`: the trace name shown in the dashboard. Defaults to the function name.
-- `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then `"eu"`. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
+- `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then the region in the API key, then `"eu"`, so a US key works without extra setup. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
 - `environment`, `release`, `deploymentId`: compare runs across deployments.
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.

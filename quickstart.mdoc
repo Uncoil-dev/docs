@@ -125,4 +125,4 @@ A healthy first run should appear in the dashboard within a minute. If it does n
 The install commands above take the current release of `@uncoil.dev/sdk` for TypeScript or `uncoil-sdk` for Python, so you do not need to pin a version. The Python package supports Python 3.8 and newer.
 
 **How do I turn tracing off?**
-Set `sampleRate` (`sample_rate` in Python) to 0 so no runs are recorded. Spans that report an error are still kept unless you also set `keepErrors` (`keep_errors`) to `false`. See [Troubleshoot your first trace](/docs/troubleshooting) for how sampling works.
+Set `UNCOIL_DISABLED=1` in the environment, or pass `enabled: false` (`enabled=False` in Python) when you create the client. Your code still runs, but nothing is sent. To record fewer runs instead, lower `sampleRate` (`sample_rate`); see [Troubleshoot your first trace](/docs/troubleshooting) for how sampling works.
