@@ -8,7 +8,7 @@ order: 17
 
 # CLI workflows
 
-The TypeScript SDK ships a command line tool. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
+The TypeScript SDK ships a command line tool with `init`, `login`, `doctor`, `topics`, `status`, `test-trace`, `open`, `tail` and `import`. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
 
 Run them with `npx`:
 
@@ -27,6 +27,11 @@ After you install the package, the same tool is available as `uncoil` (also as `
 | `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
 | `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
 | `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `status` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `test-trace` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `open [runId]` | `--print`, `--region`, `--host`, `-h` |
+| `tail` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `import <file>` | `--format` (required), `--dry-run`, `--key`, `--region`, `--host`, `--json`, `-h` |
 
 The Python SDK has two of these. See the Python section below.
 
@@ -161,10 +166,53 @@ It accepts `--key`, `--region`, `--host` and `--json`.
 
 It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
 
+## Send one test run with test-trace
+
+`test-trace` sends one small three-step run (a model call, a tool call and a final answer) and prints its dashboard link. Unlike `doctor`, it runs no other checks.
+
+```bash
+npx @uncoil.dev/sdk test-trace
+```
+
+It accepts `--key`, `--region`, `--host` and `--json`. It exits with `0` when the run is accepted and `1` when it is not.
+
+## Open the dashboard with open
+
+`open` opens your dashboard in the default browser, or one run in the trace viewer when you pass a run id. Add `--print` to print the address instead, which suits remote shells.
+
+```bash
+npx @uncoil.dev/sdk open run_a1 --print
+```
+
+The project comes from `UNCOIL_PROJECT_ID`, also read from `.env.local` or `.env`. It exits with `0`.
+
+## Import past logs with import
+
+`import` sends a gateway log export or a usage CSV to Uncoil as runs. `--format` is required and is `gateway-json` or `usage-csv`. Add `--dry-run` to count the rows without sending anything.
+
+```bash
+npx @uncoil.dev/sdk import ./usage.csv --format usage-csv --dry-run
+```
+
+It exits with `1` when any row failed or the file could not be read, and with `2` when the file or `--format` is missing.
+
+## Coming soon
+
+These commands are written but not released yet. They are not in the published package, and their options may still change.
+
+| Command | What it will do |
+| --- | --- |
+| `uncoil runs [--failed] [--since 24h] [--limit 20]` | List recent runs, or only failed ones. |
+| `uncoil cost <runId>` | Show the cost of each step in one run. |
+| `uncoil check --release <tag> [--max-fail-rate 0.05] [--max-p95 4000] [--max-avg-cost 0.1] [--allow-empty]` | Pass or fail a release against limits. Exits `1` on fail and `2` on bad usage. |
+| `uncoil guard simulate --max-cost 2 [--max-steps 20] [--last 100]` | Replay your recent runs against a cost cap or step limit. Read-only. |
+| `uncoil fix <runId> "what fixed it"` | Save a note on what fixed a failed run. |
+| `uncoil report <runId> [--include-io]` | Print a Markdown postmortem of one run to paste into an issue or pull request. |
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
-- `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
+- `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, `test-trace` or `import` failed, or `status` found a missing or rejected key or an unreachable host.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
 ## Common errors
