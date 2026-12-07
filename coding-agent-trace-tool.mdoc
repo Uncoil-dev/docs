@@ -1,0 +1,78 @@
+---
+slug: coding-agent-trace-tool
+title: Let your coding agent read failed runs
+description: Connect Claude Code or Cursor to the read-only Uncoil trace MCP so your coding agent can list runs, find failures and read the failing step before it fixes your code.
+section: Connect
+order: 18.3
+---
+
+# Let your coding agent read failed runs
+
+The Uncoil trace MCP is a read-only endpoint at `https://www.uncoil.dev/api/mcp`. It lets a coding agent such as Claude Code or Cursor look at your project's runs, find the ones that failed, and read the failing step. Then it can fix the code with the real error in front of it, instead of guessing from your description.
+
+This is different from two other pages. [Claude Code observability](/docs/claude-code-observability) sends your coding sessions to Uncoil. This page goes the other way: it lets the agent read the runs of your own app. The [docs MCP server](/docs/mcp-server) only serves documentation and never project data.
+
+## Connect it
+
+Use the API key of the project whose runs you want the agent to read. Create one on the API keys page if you need a separate key for this.
+
+In Claude Code, add the server once:
+
+```bash
+claude mcp add --transport http uncoil-traces https://www.uncoil.dev/api/mcp \
+  --header "Authorization: Bearer uncoil_sk_live_..."
+```
+
+In Cursor, add it to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "uncoil-traces": {
+      "url": "https://www.uncoil.dev/api/mcp",
+      "headers": { "Authorization": "Bearer uncoil_sk_live_..." }
+    }
+  }
+}
+```
+
+Any client that supports remote Streamable HTTP servers with a bearer header works the same way. A `GET` request to the endpoint returns its name and how to authenticate.
+
+## What the tools return
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first |
+| `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
+| `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
+
+Each run line reads `runId | name | status | startedAt | duration | cost`, followed by the first error when the run failed. A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
+
+## Keys and safety
+
+- **Read-only.** There are no tools that change, delete or create anything.
+- **One project.** The key decides which project the agent sees. It cannot read other projects.
+- **Redacted.** Error text passes through your [redaction](/docs/redaction) rules before it is returned, and obvious secrets are removed.
+- **Small answers.** The agent gets summaries, not full prompts or outputs. Open the run in the dashboard when you need the whole trace.
+- **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
+
+## Example prompt
+
+```text
+Use the uncoil-traces tools. Find the runs that failed in the last 24 hours,
+read the worst one with get_run, and tell me which step failed first and why.
+Then fix it in this repo and explain what you changed.
+```
+
+After the fix, ask the agent to call `find_failed_runs` again once new runs have come in, to check the same error is gone.
+
+## Common questions
+
+**Why does it say "Run not found"?**
+The run id is wrong, or the run belongs to a different project than the key. Copy the id from `list_runs`.
+
+**Why is the list empty?**
+Only runs from the last 24 hours are listed. Send a new run, or check that the key belongs to the right project.
+
+**Do I need the Claude Code plugin?**
+No. The plugin sends coding sessions to Uncoil. This endpoint only reads runs your app already sent.
