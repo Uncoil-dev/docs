@@ -161,6 +161,23 @@ It accepts `--key`, `--region`, `--host` and `--json`.
 
 It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
 
+## Bring old data in with import
+
+`npx @uncoil.dev/sdk import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
+
+```bash
+npx @uncoil.dev/sdk import export.json --format gateway-json --dry-run
+npx @uncoil.dev/sdk import export.json --format gateway-json
+```
+
+| Format | Reads | Result |
+| --- | --- | --- |
+| `gateway-json` | A request export from an LLM gateway: a JSON array, JSON lines, or a CSV with a header row | One run per row, tagged `gateway-import`. Model, tokens, latency, cost and request and response bodies are kept. The user id becomes the end user, the session id the session, and custom properties become run metadata. Rows without a request id are skipped. |
+| `usage-csv` | A provider usage export with a timestamp, model, input and output tokens and cost | One LLM call per row, tagged `usage-import`, with no request or response text. Rows without a model are skipped. |
+| `otlp-json` | An OTLP/JSON traces export (a file with `resourceSpans`) | Spans are posted to `/api/otel` in batches of 100. `--dry-run` prints the span and trace counts. Protobuf files are not supported: export as JSON. |
+
+Importing the same `gateway-json` or `usage-csv` file twice sends the same run ids, so it creates no duplicates. Your plan's retention still applies to old data. `import` accepts `--key`, `--region`, `--host` and `--json`; it exits `2` if `--format` is missing or unknown.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
