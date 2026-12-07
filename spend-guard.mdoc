@@ -84,3 +84,20 @@ Every stop produces one receipt, on `error.receipt` and as a `guard_stop` step i
 | `checkpoint` | The last state saved with `currentGuard()?.checkpoint(state)` (`current_guard().checkpoint(state)` in Python) |
 
 The message, error text and checkpoint are stored as step content, so they follow your content capture and redaction settings.
+
+## Which cost limit should I use?
+
+Uncoil has two ways to stop spend. The Spend Guard cost cap runs in your process for each guarded run. The cost ceilings in a project's runtime policy (Settings, under Cost ceilings) are checked on the Uncoil server through `orchestrate()`, so every server that uses the same project key shares one count.
+
+| | Spend Guard cost cap | Runtime policy cost ceilings |
+| --- | --- | --- |
+| One run | Yes: `maxCostUsd` | Yes: Max cost per run |
+| One user | Coming soon | Coming soon |
+| Whole project | Coming soon: a project-wide cap per run, set from the CLI or API | Yes: Max cost per day, across all runs (UTC day) |
+| Where it runs | In your process, before each step, model call or tool call | On the Uncoil server, before and after each `orchestrate()` call |
+| Works across servers | No: each process counts its own runs | Yes: counts are stored per project |
+| If the check fails | The run stops | The call goes ahead |
+| Also stops | Tokens, steps, run time, loops, kill switch | Nothing else; it can switch to a fallback model instead of failing |
+| Setup | `traceAgent(fn, { guard: { maxCostUsd: 2 } })` | Set the ceilings in Settings, then call `orchestrate()` with `enforcementMode: "enforce"` and `maxCostPerRun` or `maxCostPerDay` in the policy |
+
+Use the Spend Guard for agents: it is the one that stops loops and long runs, and it fails closed. Add the runtime policy ceilings when the same project runs on several servers and you want one daily budget for all of them. You can use both in the same project.
