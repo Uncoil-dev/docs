@@ -10,7 +10,7 @@ order: 18.7
 
 Alert rules watch the runs in a project and tell you when a number crosses a limit. Create them from the Alerts page of a project in the dashboard. Each rule checks one metric over a time window and notifies the destinations you pick.
 
-Uncoil checks every enabled rule on a schedule, about every five minutes. A rule opens an alert the first time it goes over its limit and closes it when the value drops back under. It does not send a new message on every check while it stays over.
+Uncoil checks every enabled rule on a schedule, about every five minutes. A rule opens an alert the first time it goes over its limit and closes it when the value drops back under. It does not send a new message on every check while it stays over. Once a rule has fired, it waits 30 minutes before it can open another alert, so a rule that keeps going over and back does not flood you (coming with the next release).
 
 ## Choose a metric
 
