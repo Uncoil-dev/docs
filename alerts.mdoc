@@ -24,7 +24,7 @@ Every rule uses one of five metrics. A rule fires when the value is greater than
 | Minutes without runs | Time since the most recent run | Minutes |
 | Steps | The number of steps (spans) in the longest run inside the window | Steps. The form suggests 100. |
 
-A run whose attempt fails and whose retry in the same run then succeeds counts as completed, not failed. Automations that listen for a run failing wait 90 seconds after the error before they are told, and stay quiet if a retry completes the run in that time.
+A run whose attempt fails and whose retry in the same run then succeeds counts as completed, not failed. Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
 
 Cost and duration come from the data on your runs, so they are only as accurate as what you [record on spans](/docs/costs).
 
