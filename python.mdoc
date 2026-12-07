@@ -214,7 +214,7 @@ client = uncoil.UncoilClient(
 )
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
 ## List topics from the terminal
 
