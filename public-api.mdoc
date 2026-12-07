@@ -14,7 +14,7 @@ These endpoints accept a project API key. Send the key as a bearer token from se
 -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
-Dashboard data such as runs, costs and exports is read through the signed-in dashboard, not with a project key.
+A project key can read its own project's runs and spans through the read-only `/api/v1` endpoints. Other dashboard data, such as costs and exports, is read through the signed-in dashboard.
 
 ## Endpoints
 
@@ -27,6 +27,8 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/projects/me` | Show the id and name of the key's project. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
@@ -139,6 +141,10 @@ These resource attributes are copied onto every span of the resource as span met
 curl https://eu.cloud.uncoil.dev/api/v1
 ```
 
+`GET /api/v1/openapi.json` returns the same endpoints as an OpenAPI 3.1 document, for API clients and code generators. It also needs no key and can be cached for 5 minutes.
+
+`GET /api/v1/projects/me` returns `{"project":{"id":"...","name":"..."}}` for the key's project.
+
 ## List runs
 
 `GET /api/v1/runs` returns the newest runs of the key's own project. All parameters are optional.
@@ -152,8 +158,11 @@ curl https://eu.cloud.uncoil.dev/api/v1
 | `model` | Only runs that used this model id (up to 200 characters). | none |
 | `minCostUsd` | Number of 0 or more. Only runs costing at least this much. | none |
 | `minDurationMs` | Number of 0 or more. Only runs lasting at least this long. | none |
+| `cursor` | The `next_cursor` value from the previous page. | none |
 
-An invalid value returns `400` with an `error` message listing the accepted values.
+The response holds `runs` and `next_cursor`. When more runs match, `next_cursor` is a string: send it back as `cursor`, with the same filters, to read the next page. It is `null` on the last page. A cursor keeps the time window of the first request, so later runs do not shift the pages.
+
+An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
 curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
