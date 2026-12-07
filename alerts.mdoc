@@ -62,9 +62,14 @@ A webhook receives a JSON `POST` with these fields:
   "message": "Failures: 7 failed runs in the last hour (limit 5).",
   "projectId": "...",
   "dashboardUrl": "https://www.uncoil.dev/dashboard/.../alerts",
-  "firedAt": "2026-01-01T00:00:00.000Z"
+  "firedAt": "2026-01-01T00:00:00.000Z",
+  "runs": [
+    { "runId": "...", "costUsd": 0.42, "status": "failed", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
+  ]
 }
 ```
+
+`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages show the same runs as links under the alert text.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
