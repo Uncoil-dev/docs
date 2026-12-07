@@ -216,6 +216,18 @@ client = uncoil.UncoilClient(
 
 Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
+## Runtime policy, helpers and errors
+
+These names are exported from `uncoil` alongside the client:
+
+- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking.
+- `CostCeilingExceeded` is raised when a cost limit stops a call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
+- `CancellationToken` is passed to your call function so it can stop early. Check `token.is_cancelled`, or call `token.check()` in long loops.
+- `current_run_id()` and `current_span_id()` return the ids of the run and step you are inside.
+- `build_redactor(pii=True, patterns=None, fn=None)` builds the clean-up the client applies to prompts and answers.
+- `sample_bucket(run_id)` returns a stable number from 0 to 1 for a run id. The run is kept when it is below `sample_rate`.
+- `load_uncoil_env()` copies `UNCOIL_*` lines from `.env.local` and `.env` into the environment. Values already set win.
+
 ## List topics from the terminal
 
 ```bash
