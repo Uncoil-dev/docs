@@ -1,44 +1,48 @@
 ---
 slug: pydantic-ai
 title: Pydantic AI tracing
-description: Add the Uncoil capability to a Pydantic AI agent to record each run, model request and tool call as steps in one trace.
+description: Trace a Pydantic AI agent with the Python SDK by wrapping the run in trace_agent and recording model and tool steps.
 section: Instrument
 order: 5
 ---
 
 # Pydantic AI tracing
 
-The Python SDK ships a Pydantic AI capability. It uses the framework's documented capability hooks, so you do not wrap the model or patch the library.
+Pydantic AI runs on ordinary Python functions, so you trace it with the Python SDK's `trace_agent` decorator and `span` steps. There is no framework patching.
 
 ## Install
 
 ```bash
-pip install 'uncoil-sdk[pydantic-ai]'
+pip install uncoil-sdk pydantic-ai
 export UNCOIL_API_KEY=uncoil_sk_live_...
 ```
 
-## Add it to an agent
+## Wrap the agent run
 
 ```python
 import uncoil
 from pydantic_ai import Agent
 
-agent = Agent(
-    "openai:gpt-4o",
-    name="support",
-    capabilities=[uncoil.pydantic_ai_capability()],
-)
+uncoil.init()
 
-result = agent.run_sync("Where is order A-1001?")
+agent = Agent("openai:gpt-4o", name="support")
+
+@uncoil.trace_agent(name="support")
+def answer(question: str):
+    with uncoil.span("agent run", type="agent", input=question) as step:
+        result = agent.run_sync(question)
+        step.set_output(result.output)
+        return result.output
+
+answer("Where is order A-1001?")
 ```
 
-Every call to `run`, `run_sync` or `run_stream` on that agent is traced. Add the capability to each agent you want to see.
+Each call of `answer` is one trace. Wrap each tool function in `uncoil.span(..., type="tool")` to see its arguments and result as a step.
 
 ## What is recorded
 
-- The agent run is the root step, named after the agent's `name` (or `agent`), with the prompt and the final output.
-- Each model request is an LLM step with the model name, input and output tokens, the reply and the tool calls the model asked for.
-- Each tool execution is a tool step with its arguments and result. A tool that raises marks that step and the run as failed.
-- Inside `uncoil.trace_agent` or `uncoil.span`, the agent run joins the surrounding run instead of starting its own.
+- The decorated function is the run, named by `name`, with the steps you open inside it.
+- A step opened with `type="llm"` can carry the model name and token counts through `step.set(...)`, which is what cost is calculated from.
+- A step that raises marks itself and the run as failed.
 
-The capability accepts the same options as the other Python integrations, such as `name`, `capture_input=False`, `capture_output=False` and `calculate_cost`. See [Python SDK](/docs/python) for the full list.
+See [Python SDK](/docs/python) for the full list of options, including `capture_input` and `capture_output`.
