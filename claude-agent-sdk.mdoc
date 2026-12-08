@@ -1,0 +1,55 @@
+---
+slug: claude-agent-sdk
+title: Claude Agent SDK
+description: Trace Claude Agent SDK runs from Python with tool hooks and the message stream.
+section: Instrument
+order: 5
+contentType: guide
+---
+
+# Claude Agent SDK
+
+The Python SDK traces runs of the Claude Agent SDK using two documented extension points: the tool hooks you pass in the agent options, and the message stream the agent yields. The agent SDK is an optional install.
+
+## Install
+
+```bash
+pip install 'uncoil-sdk[claude-agent]'
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+## Trace a run
+
+```python
+import asyncio
+import uncoil
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+async def main():
+    tracer = uncoil.claude_agent_tracer(name="docs-agent")
+    options = ClaudeAgentOptions(hooks=tracer.hooks(), allowed_tools=["Read"])
+    prompt = "Summarize README.md"
+    async for message in tracer.watch(query(prompt=prompt, options=options), prompt=prompt):
+        pass  # messages pass through unchanged
+
+asyncio.run(main())
+uncoil.flush()
+```
+
+Create one tracer per run.
+
+## What is recorded
+
+| Step | Source | Fields |
+| --- | --- | --- |
+| Tool call | `PreToolUse`, `PostToolUse`, `PostToolUseFailure` hooks | tool name, input, output or error, latency |
+| Model call | each assistant message | model, input and output tokens, stop reason, text |
+| Run | the final result message | cost reported by the agent SDK, turn count, session id, error subtype |
+
+Tool calls and model calls are children of the run. A tool the user interrupts is marked cancelled, not failed. If you stop reading the stream early, open steps are marked cancelled.
+
+## Options
+
+The tracer accepts the same options as the provider wrappers: `client`, `name`, `capture_input=False` and `capture_output=False`. Redaction and size caps apply.
+
+See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the other framework integrations.
