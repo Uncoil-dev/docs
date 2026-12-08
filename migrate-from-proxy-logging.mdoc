@@ -1,0 +1,98 @@
+---
+slug: migrate-from-proxy-logging
+title: Migrate from proxy-based LLM logging to Uncoil tracing
+description: Replace a base-URL logging proxy with SDK tracing, map your labels, keep cost accurate, and run both for a week before switching the proxy off.
+section: Connect
+order: 9.5
+contentType: guide
+---
+
+# Migrate from proxy-based LLM logging to Uncoil tracing
+
+A logging proxy sits between your app and the model provider. You change the base URL, and every request is recorded on the way through. Uncoil works the other way: the SDK wraps your provider client inside your process and sends the record afterwards. This page shows how to move across without losing the labels you rely on.
+
+## What changes
+
+| | Proxy logging | Uncoil tracing |
+| --- | --- | --- |
+| How it connects | You change the provider base URL. | You wrap the provider client, or call `uncoil.init()` in Python. |
+| In the request path | Yes. Requests travel through it. | No. Spans are sent after the call finishes. |
+| What it sees | One request and one response. | The whole run: model calls, tool calls, retries and errors in order. |
+| Labels | Usually request headers. | Fields and metadata on the span. |
+| Cost | Often priced for you. | From your own rate card. Uncoil never guesses a price. |
+
+Because Uncoil is not in the request path, an Uncoil outage cannot slow down or break a model call. See [Trace and inspect agent runs](/docs/observability).
+
+## Step 1: wrap the client and keep the proxy
+
+Do not remove the proxy yet. Add the SDK next to it. The wrapper records calls no matter which base URL the client uses, so your proxy URL can stay as it is:
+
+```ts
+import OpenAI from "openai";
+import { wrapOpenAI, traceAgent } from "@uncoil.dev/sdk";
+
+const openai = wrapOpenAI(new OpenAI({ baseURL: process.env.OLD_PROXY_URL }));
+
+export const runAgent = traceAgent(async (question: string) => {
+  const reply = await openai.chat.completions.create({
+    model: "your-model-id",
+    messages: [{ role: "user", content: question }],
+  });
+  return reply.choices[0].message.content;
+}, { name: "support-agent" });
+```
+
+```python
+import os
+import uncoil
+from openai import OpenAI
+
+uncoil.init()
+client = OpenAI(base_url=os.environ["OLD_PROXY_URL"])
+```
+
+Install and key setup are in the [TypeScript SDK](/docs/typescript) and [Python SDK](/docs/python) pages. Other providers are covered in [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+
+## Step 2: map your labels
+
+Proxy tools usually take labels as request headers. In Uncoil they are typed fields set once on the client, or on a single span.
+
+| Typical proxy label | Uncoil field |
+| --- | --- |
+| A user or customer id header | `endUserId` (`end_user_id` in Python) |
+| A session or conversation id header | `sessionId` (`session_id`) |
+| Custom properties | `metadata`, an object of keys and values |
+| Feature or experiment names | `tags`, an array of short strings |
+
+Use an opaque id for the user, not an email address. Values you set on one span win over the client default, and a tags array on a span replaces the default instead of merging. The full rules and naming advice are in [Tags and metadata](/docs/tags-and-metadata).
+
+## Step 3: check cost and caching
+
+A proxy often fills in a price for you. Uncoil records the model and the token counts exactly as the provider returns them, and leaves cost at zero until you pass your own rates with `calculateCost` (`calculate_cost` in Python). See "Cost is never guessed" in [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+
+If you used the proxy's response cache, note that Uncoil does not cache model responses for you. Provider usage is stored as returned, including the provider's own cache counts in metadata. Prompt caching in Uncoil means fetched prompt versions, covered in [Prompt caching and reuse](/docs/prompt-caching). To see your own cache hits, record them with `step.set({ cacheHit: true })` as shown in [Tags and metadata](/docs/tags-and-metadata).
+
+## Step 4: run both for a week
+
+1. Keep the proxy on and send the same traffic to Uncoil.
+2. Compare run counts for a few days. Each run in Uncoil should match a proxy request, or a group of them when one run makes several model calls.
+3. Compare token totals. Cost matches only after you add your rates.
+4. Check that user, session and tag filters return the same runs you expect.
+5. If runs are missing, work through [Troubleshoot your first trace](/docs/troubleshooting).
+
+## Step 5: switch the proxy off
+
+Change the base URL back to the provider's own address, or to a gateway you still want for routing or fallbacks. Gateways and logging are separate jobs, so you can keep one and drop the other. Export any history you need first. Old records can be brought in through the [Ingestion API](/docs/api), as described in [Move to Uncoil from another tool](/docs/switching).
+
+## What you gain
+
+A proxy shows each request on its own. A trace joins them into a run, so you can see which step failed and what came before it:
+
+- Tool calls, retries and errors appear in order inside one run. See [What is in a trace](/docs/trace-anatomy).
+- Failed runs can be traced to the step that caused them. See [Trace and inspect agent runs](/docs/observability).
+- Spend can be grouped by any metadata key, such as a customer or a feature. See [Track model cost and latency](/docs/costs).
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) if you have not sent one yet.
+- [Tags and metadata](/docs/tags-and-metadata) to finish the label mapping.

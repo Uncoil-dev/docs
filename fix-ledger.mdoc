@@ -1,0 +1,71 @@
+---
+slug: fix-ledger
+title: Save what fixed a failure
+description: Record the fix for a failed run with uncoil fix, see how failures are grouped by fingerprint, and read the known fix on the next run that fails the same way.
+section: Improve
+order: 7
+---
+
+# Save what fixed a failure
+
+When a run fails and you work out the cause, write down what fixed it. The next run that fails the same way shows your note, so nobody has to rediscover the answer.
+
+## Record a fix
+
+Pass the failed run id and a short note:
+
+```bash
+npx @uncoil.dev/sdk fix run_123 "Retry the search tool with a 30 second timeout"
+```
+
+The server looks at the run's first failed step and saves the note under that failure. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
+
+You can also call the API directly:
+
+```bash
+curl -X POST https://www.uncoil.dev/api/v1/fixes \
+  -H "Authorization: Bearer $UNCOIL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"runId":"run_123","note":"Retry the search tool with a 30 second timeout"}'
+```
+
+Send a `fingerprint` instead of a `runId` if you already have one. `release` is optional text, such as a version or commit.
+
+## How failures are grouped
+
+Every failure gets a short fingerprint: 12 hex characters built from the error type, the tool name and the first line of the message. Parts that change on every run are removed first: quoted values, ids, timestamps, URLs, file paths and numbers.
+
+So `Timeout after 31 seconds calling "search"` and `Timeout after 45 seconds calling "search"` share one fingerprint, while a different error type or a different tool does not.
+
+## See the known fix
+
+`GET /api/v1/runs/{runId}` returns `known_fix` when an earlier note exists for the same failure in the same project:
+
+```json
+{
+  "known_fix": {
+    "note": "Retry the search tool with a 30 second timeout",
+    "runId": "run_123",
+    "createdAt": "2026-12-07T09:30:00.000Z"
+  }
+}
+```
+
+To list every note for one fingerprint, call `GET /api/v1/fixes?fingerprint=<id>`. Newest comes first.
+
+## Privacy
+
+- A note is stored as plain text, up to 500 characters.
+- Your project's [redaction](/docs/redaction) rules run on the note before it is saved and again when it is read.
+- Do not paste keys, customer data or full prompts into a note. Describe the cause and the change.
+- Notes belong to the project of the API key that wrote them and are never shown to other projects.
+
+## Limits
+
+- 60 writes and 300 reads per minute for each project.
+- Notes over 500 characters are rejected, not cut short.
+
+## Related
+
+- [CLI workflows](/docs/cli)
+- [Public API](/docs/public-api)

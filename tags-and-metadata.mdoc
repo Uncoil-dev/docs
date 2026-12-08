@@ -50,7 +50,7 @@ def run_agent(question: str):
     ...
 ```
 
-The Python client also accepts `session_id`, `end_user_id` and `deployment_id`, and a `metadata` object whose keys are added to every span the client sends, such as `metadata={"service": "checkout"}`. Metadata set on a span wins for the same key. The TypeScript client accepts `sessionId`, `endUserId` and `deploymentId`.
+The Python client also accepts `session_id`, `end_user_id` and `deployment_id`, and a `metadata` object whose keys are added to every span the client sends, such as `metadata={"service": "checkout"}`. Metadata set on a span wins for the same key. The TypeScript client accepts `sessionId`, `endUserId` and `deploymentId`. The deployment ID is shown on each span as the `deploymentId` metadata key, unless that span's metadata already sets `deploymentId`; it can be at most 128 characters.
 
 ## Override per span
 
@@ -94,10 +94,14 @@ The SDKs do not enforce a naming scheme, so pick one and keep it consistent. The
 Each span is validated when it is sent to Uncoil. A span is rejected with a clear error message when:
 
 - `sessionId`, `endUserId`, `environment`, `release` or `traceName` is present and is not a string.
-- `tags` is present and is not an array of strings.
+- `tags` is present and is not an array of strings, has more than 20 entries, or has a tag longer than 64 characters.
+- `spanId` or `runId` is empty or longer than 200 characters, or `parentSpanId` is longer than 200 characters.
 - `metadata` is present and is not an object.
+- `deploymentId` is present and is not a string of at most 128 characters.
 
-If a field is not set, Uncoil stores an empty string for the string fields and an empty array for tags. A request body can be at most 1 MB, and spans on the Free plan are limited to 256 KB. The SDK reports a rejected span through its error handler instead of breaking your app. Uncoil does not currently document a maximum length for individual tag or field values, so keep them short.
+Metadata with more than 100 keys is not rejected. Uncoil keeps the first 100 keys and adds `uncoil.metadata_truncated` with the number of keys it dropped.
+
+If a field is not set, Uncoil stores an empty string for the string fields and an empty array for tags. A request body can be at most 1 MB, and spans on the Free plan are limited to 256 KB. The SDK reports a rejected span through its error handler instead of breaking your app.
 
 ## Where they show up
 
