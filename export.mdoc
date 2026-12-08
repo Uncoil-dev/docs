@@ -38,11 +38,11 @@ The file is named `uncoil-<project-name>-<YYYY-MM-DD>.json` and is streamed as i
 | Key | Contents |
 | --- | --- |
 | `exportedAt` | When the file was built, as a UTC timestamp. |
-| `project` | The project record. The API key hash, billing ids, and Slack and Teams webhook addresses are removed. |
-| `data` | One array per project table: runs, sessions, alerts and alert rules, comments, saved views, dashboards, prompts and prompt versions, datasets and their rows, scores, annotations, evaluators, evaluation jobs and results, experiments, resilience runs, audit logs, and more. |
+| `project` | The project record. The API key hash, billing ids, and Slack, Teams and Discord webhook addresses are removed. |
+| `data` | One array per project table: runs, sessions, alerts and alert rules, comments, saved views, dashboards, prompts and prompt versions, datasets and their rows, scores, annotations, evaluators, evaluation jobs and results, experiments, resilience runs, audit logs, and more. Slack and webhook addresses on alert rules and the web address of webhook and Slack automations are removed. |
 | `analytics` | Raw `spans` and `evaluation_scores` rows from analytics storage. |
 
-Internal caches used to speed up dashboards are left out.
+Internal caches used to speed up dashboards, and cost counters, are left out.
 
 If analytics storage cannot be read, the file still downloads. The affected array stops early and a key such as `spans_error` is added with the message `Analytics storage could not be read; this file is incomplete.` Check for keys ending in `_error` before treating a file as complete.
 
