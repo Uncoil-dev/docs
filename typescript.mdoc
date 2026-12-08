@@ -242,3 +242,18 @@ npx @uncoil.dev/sdk topics --json
 ```
 
 This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.
+
+## Other exports
+
+| Name | What it is |
+| --- | --- |
+| `SpendGuard`, `SAFE_GUARD` | The guard class behind the `guard` option, and the ready-made safe preset. |
+| `CostCeilingError` | Thrown when a per-run or daily cost ceiling stops a call. |
+| `currentTraceContext()`, `currentSpanId()` | Read the run and step in progress, for correlating logs. |
+| `defaultClient()`, `uninit()` | The shared client created by `init()`, and a way to turn it off again. |
+| `integrationPayload()` | Trim and clean a value the way built-in integrations do before sending. |
+| `buildRedactor()` | Build the `redact` clean-up function from the redaction options. |
+| `sampleBucket()` | The stable 0 to 1 number behind the per-run `sampleRate` decision. |
+| `Step` | The step handle passed to `step()` callbacks. |
+| `UNCOIL_REGION_HOSTS` | Ingest host for each data region (`eu`, `us`). |
+| `formatReport()`, `maskKey()` | Format a doctor report, and show an API key as a safe fragment. |
