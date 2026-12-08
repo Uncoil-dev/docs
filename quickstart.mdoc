@@ -33,7 +33,14 @@ The quickest way is to sign in from the terminal. It opens your browser, asks yo
 npx @uncoil.dev/sdk login
 ```
 
-On a remote machine or in CI, add `--no-browser` and open the printed address on any device. The command needs Node 18 or newer, also for Python projects. See [CLI workflows](/docs/cli) for every option.
+For Python projects without Node, the Python SDK has the same command:
+
+```bash
+pip install "uncoil-sdk[login]"
+uncoil login
+```
+
+On a remote machine or in CI, add `--no-browser` and open the printed address on any device. The `npx` command needs Node 18 or newer. See [CLI workflows](/docs/cli) for every option.
 
 Or copy a key from the API keys page and keep it in a server-side environment variable. The SDK reads `UNCOIL_API_KEY` automatically, so you do not need to pass it in code. When the variable is unset, both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved by `login` works with plain `node` or `python`.
 
@@ -125,4 +132,4 @@ A healthy first run should appear in the dashboard within a minute. If it does n
 The install commands above take the current release of `@uncoil.dev/sdk` for TypeScript or `uncoil-sdk` for Python, so you do not need to pin a version. The Python package supports Python 3.8 and newer.
 
 **How do I turn tracing off?**
-Set `sampleRate` (`sample_rate` in Python) to 0 so no runs are recorded. Spans that report an error are still kept unless you also set `keepErrors` (`keep_errors`) to `false`. See [Troubleshoot your first trace](/docs/troubleshooting) for how sampling works.
+Set `UNCOIL_DISABLED=1` in the environment, or pass `enabled: false` (`enabled=False` in Python) when you create the client. Your code still runs, but nothing is sent. To record fewer runs instead, lower `sampleRate` (`sample_rate`); see [Troubleshoot your first trace](/docs/troubleshooting) for how sampling works.
