@@ -68,3 +68,26 @@ Uncoil shows the evidence; it does not block a release on its own. Write the gat
 - **Cost** and **Average speed** within the limit set for this release.
 
 Rows marked **Changed** have no expected answer to settle them. Read them before you promote, or add an expected answer to the dataset row so the next comparison can judge it.
+
+## Gate a release in CI
+
+Run `uncoil check` from your pipeline to turn live run data into a pass or fail. It reads the runs tagged with a release, compares them with the limits you pass, prints one line per broken limit, and exits with code 1 when the gate fails (0 passes, 2 means a usage error).
+
+```bash
+export UNCOIL_API_KEY=uncoil_sk_live_xxxxxxxxxxxx
+npx @uncoil.dev/sdk check --release v1.4.0 --since 24h \
+  --max-fail-rate 0.05 --max-p95 8000 --max-avg-cost 0.10
+```
+
+| Option | What it limits |
+| --- | --- |
+| `--release <tag>` | Only runs tagged with this release. Pass this or `--since`. |
+| `--since <30m, 2h, 7d>` | How far back to look. Defaults to 24h, at most 7d. |
+| `--max-fail-rate <0-1>` | Share of failed runs. |
+| `--max-p95 <ms>` | 95th percentile duration. |
+| `--max-avg-cost <usd>` | Average cost per run. |
+| `--max-cost-per-run <usd>` | Cost of the most expensive run. |
+| `--allow-empty` | Pass when no runs are found. Without it, an empty set fails. |
+| `--json` | Print the result as JSON. |
+
+Store the key as a repository secret named `UNCOIL_API_KEY`. A ready-to-rename GitHub Actions workflow is in the demo repository under `.github/workflows/uncoil-check.yml.example`.

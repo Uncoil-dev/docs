@@ -8,7 +8,7 @@ order: 17
 
 # CLI workflows
 
-The TypeScript SDK ships a command line tool. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
+The TypeScript SDK ships a command line tool with `init`, `login`, `doctor`, `topics`, `status`, `open` and `tail`. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
 
 Run them with `npx`:
 
@@ -23,16 +23,19 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 | Command | Options |
 | --- | --- |
-| `init` | `--json`, `-h` |
+| `init` | `--write`, `--json`, `-h` |
 | `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
 | `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
 | `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `status` | `--key`, `--region`, `--host`, `--json`, `-h` |
+| `open [runId]` | `--print`, `--region`, `--host`, `-h` |
+| `tail` | `--key`, `--region`, `--host`, `--json`, `-h` |
 
-The Python SDK has two of these. See the Python section below.
+The Python SDK has the same commands, with a few option differences. See the Python section below.
 
 ## Find where tracing goes with init
 
-`init` reads `package.json` and a few well-known files in the current folder and prints one line. It changes no files and sends nothing.
+`init` reads `package.json` and a few well-known files in the current folder and prints one line. It sends nothing, and without `--write` it changes no files.
 
 ```bash
 npx @uncoil.dev/sdk init
@@ -45,6 +48,16 @@ Found: TypeScript · Next.js · pnpm · OpenAI · tracing goes in src/instrument
 The line names the language, the framework (Next.js, Vite or Node), the package manager, the model libraries it found (OpenAI, Anthropic, Vercel AI SDK, LangChain) and the file where tracing should start. A file marked "new file" does not exist yet.
 
 With `--json`, the output is one object with `ok` and the same details. If there is no valid `package.json`, the command prints a message and exits with `1`.
+
+Add `--write` to prepare the project as well:
+
+```bash
+npx @uncoil.dev/sdk init --write
+```
+
+It adds an empty `UNCOIL_API_KEY=` line to `.env.local` and creates a starter file named `uncoil.ts` (or `uncoil.js`) next to the file where tracing starts. The starter file creates the client and turns on tracing for OpenAI and Anthropic calls. Both steps only happen where nothing is there yet: an existing key line or starter file is left as it was, so running it twice is safe. When it writes `.env.local` in a git repository, it also adds the file to `.gitignore`. The output lists what it wrote and what it left, then the next steps: install the package, run `login` to fill in the key, and run `doctor`. Import the starter file once where tracing starts.
+
+With `--write` and `--json`, the object also has `written`, `skipped` and `next`.
 
 ## Sign in with login
 
@@ -99,7 +112,22 @@ Uncoil setup check
 All good. Your setup is ready to send traces.
 ```
 
-The checks are runtime, API key, region and host, network, project and test trace. The project check only shows when the server can say which project the key belongs to. A marker shows each result: `✓` passed, `✗` failed, `-` skipped. Failed checks add a `Fix:` line.
+The checks are:
+
+| Check | What it looks at |
+| --- | --- |
+| Runtime | Node 18 or newer, with built-in `fetch`. |
+| SDK | The installed `@uncoil.dev/sdk` version. |
+| Model libraries | Which of `openai`, `@anthropic-ai/sdk`, `@langchain/core` and `ai` the project has installed. A warning when none are found. |
+| API key | A key was found and starts with `uncoil_sk_`. |
+| Region and host | The key's region matches the host. A warning when `UNCOIL_REGION` is not `eu` or `us`. |
+| OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
+| Network | The host can be reached. |
+| Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
+| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. |
+| Test trace | One trace named "Uncoil setup check" was accepted. |
+
+A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
 | Option | What it does |
 | --- | --- |
@@ -135,15 +163,25 @@ If you have sent no traces yet, it prints `No topics yet. Send some traces first
 
 ## Python
 
-The Python SDK installs an `uncoil` command with `doctor` and `topics`. These take the same `--key`, `--region`, `--host` and `--json` options as above, and `doctor` also takes `--no-send`.
+The Python SDK installs an `uncoil` command with the same commands as the TypeScript tool. Each one takes `-h` or `--help`.
+
+| Command | What it does | Options |
+| --- | --- | --- |
+| `uncoil doctor` | Checks your setup and sends one test trace. | `--key`, `--region`, `--host`, `--no-send`, `--json` |
+| `uncoil topics` | Lists your project's topics. | `--key`, `--region`, `--host`, `--json` |
+| `uncoil status` | Shows the project, key prefix and host in use, and whether the host accepts the key. | `--key`, `--region`, `--host`, `--json` |
+| `uncoil tail` | Prints runs from the last hour, then each new run as it arrives. Ctrl+C stops. | `--key`, `--region`, `--host`, `--json` |
+| `uncoil open [run_id]` | Opens your dashboard, or one run, in the browser. | `--print`, `--region`, `--host` |
+| `uncoil init [folder]` | Reads `pyproject.toml` and `requirements*.txt` and prints where tracing goes. Changes no files. | none |
+| `uncoil login` | Signs in with your browser and saves an API key to an env file. | `--region`, `--host`, `--new-project <name>`, `--no-browser`, `--env-file`, `--json` |
 
 ```bash
+uncoil login
 uncoil doctor
-uncoil topics
 uncoil --version
 ```
 
-`uncoil` with no command, `uncoil-doctor` and `python -m uncoil` all run `doctor`. `--version` and `-V` print the SDK version. Python has no `login` or `init` command. To save a key, run `login` from the TypeScript SDK or copy a key from the API keys page.
+`uncoil` with no command, `uncoil-doctor` and `python -m uncoil` all run `doctor`. `--version` and `-V` print the SDK version. In Python, `login` names a new project with `--new-project` instead of `--new`. `init` exits with `1` when the folder has no `pyproject.toml` or `requirements.txt`.
 
 ## Show the current setup with status
 
@@ -160,6 +198,50 @@ It accepts `--key`, `--region`, `--host` and `--json`.
 `npx @uncoil.dev/sdk tail` prints the runs from the last hour, then each new run as it arrives. It polls every few seconds and prints oldest first. Each line shows the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. Press Ctrl+C to stop.
 
 It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
+
+## Open the dashboard with open
+
+`open` opens your dashboard in the default browser, or one run in the trace viewer when you pass a run id. Add `--print` to print the address instead, which suits remote shells.
+
+```bash
+npx @uncoil.dev/sdk open run_a1 --print
+```
+
+The project comes from `UNCOIL_PROJECT_ID`, also read from `.env.local` or `.env`. It exits with `0`.
+
+## Bring old data in with import
+
+`import` is not in the published package yet; it ships with the next SDK release (see [Coming soon](#coming-soon)).
+
+`npx @uncoil.dev/sdk import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
+
+```bash
+npx @uncoil.dev/sdk import export.json --format gateway-json --dry-run
+npx @uncoil.dev/sdk import export.json --format gateway-json
+```
+
+| Format | Reads | Result |
+| --- | --- | --- |
+| `gateway-json` | A request export from an LLM gateway: a JSON array, JSON lines, or a CSV with a header row | One run per row, tagged `gateway-import`. Model, tokens, latency, cost and request and response bodies are kept. The user id becomes the end user, the session id the session, and custom properties become run metadata. Rows without a request id are skipped. |
+| `usage-csv` | A provider usage export with a timestamp, model, input and output tokens and cost | One LLM call per row, tagged `usage-import`, with no request or response text. Rows without a model are skipped. |
+| `otlp-json` | An OTLP/JSON traces export (a file with `resourceSpans`) | Spans are posted to `/api/otel` in batches of 100. `--dry-run` prints the span and trace counts. Protobuf files are not supported: export as JSON. |
+
+Importing the same `gateway-json` or `usage-csv` file twice sends the same run ids, so it creates no duplicates. Your plan's retention still applies to old data. `import` accepts `--key`, `--region`, `--host` and `--json`; it exits `2` if `--format` is missing or unknown.
+
+## Coming soon
+
+These commands are written but not released yet. They are not in the published package, and their options may still change.
+
+| Command | What it will do |
+| --- | --- |
+| `uncoil test-trace` | Send one small three-step run (a model call, a tool call and a final answer) and print its dashboard link, without the other `doctor` checks. Until then, `doctor` sends a test trace. |
+| `uncoil import <file> --format <gateway-json\|usage-csv\|otlp-json> [--dry-run]` | Send a gateway log export, a usage CSV or an OTLP/JSON traces export to Uncoil. In both the TypeScript and Python SDKs; in Python `--format` defaults to `gateway-json`. See [Bring old data in with import](#bring-old-data-in-with-import). |
+| `uncoil runs [--failed] [--since 24h] [--limit 20]` | List recent runs, or only failed ones. |
+| `uncoil cost <runId>` | Show the cost of each step in one run. |
+| `uncoil check --release <tag> [--max-fail-rate 0.05] [--max-p95 4000] [--max-avg-cost 0.1] [--allow-empty]` | Pass or fail a release against limits. Exits `1` on fail and `2` on bad usage. |
+| `uncoil guard simulate --max-cost 2 [--max-steps 20] [--last 100]` | Replay your recent runs against a cost cap or step limit. Read-only. |
+| `uncoil fix <runId> "what fixed it"` | Save a note on what fixed a failed run. |
+| `uncoil report <runId> [--include-io]` | Print a Markdown postmortem of one run to paste into an issue or pull request. |
 
 ## Exit codes
 

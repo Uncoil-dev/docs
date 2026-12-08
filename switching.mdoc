@@ -33,11 +33,13 @@ Replace the LangSmith tracing variables with an OpenTelemetry exporter that poin
 
 ## Coming from Helicone
 
-Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use Helicone as a gateway for routing and fallbacks, keep it and remove only the logging you no longer need. Check that tool calls now show inside each run.
+Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use Helicone as a gateway for routing and fallbacks, keep it and remove only the logging you no longer need. Check that tool calls now show inside each run. The [proxy logging migration guide](/docs/migrate-from-proxy-logging) walks through it step by step.
 
 ## Bring old traces with you
 
-Old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
+For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+
+For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
 Your plan's retention still applies: data older than the plan keeps (7, 30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. Cost stays at zero unless you supply a rate card.
 
