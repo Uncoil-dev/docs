@@ -28,6 +28,7 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
+| `GET` | `/api/v1/runs/{runId}` | Read one run's summary and, if it failed, its first failing step. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
 ## Send a span
@@ -53,6 +54,39 @@ curl -X POST https://eu.cloud.uncoil.dev/api/otel \
 ```
 
 The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit applies after decompression and returns `413` when exceeded. Any other encoding returns `415`, and a body that is not valid gzip returns `422`.
+
+## Read one run and its failure
+
+`GET /api/v1/runs/{runId}` returns the summary of one run in the key's project as `run`, plus a `failure` object that names the first failing step. `failure` is `null` when the run did not fail.
+
+| Field | Meaning |
+| --- | --- |
+| `stepId` | Span id of the first failing step. |
+| `stepName` | Tool name, else model id, else span type. |
+| `stepType` | Span type of that step. |
+| `stepIndex` | Zero-based position of the step among the run's spans, oldest first. |
+| `errorType` | Error type, or `null`. |
+| `errorMessage` | Error message trimmed to 500 characters, or `null`. The project's [redaction](/docs/redaction) rules are applied. |
+| `parentChain` | Names of the enclosing steps, outermost first. |
+
+The object holds no input or output bodies. To read those, fetch the run's spans and look up `stepId`.
+
+```json
+{
+  "run": { "runId": "run_123", "status": "failed" },
+  "failure": {
+    "stepId": "span_7",
+    "stepName": "search_orders",
+    "stepType": "tool",
+    "stepIndex": 6,
+    "errorType": "TimeoutError",
+    "errorMessage": "Request timed out after 30s",
+    "parentChain": ["support_agent", "gpt-4o"]
+  }
+}
+```
+
+A coding agent or script can read `failure` first to learn which step broke and why, then fetch only that span from `/api/v1/runs/{runId}/spans`. An unknown run returns `404` and temporarily unavailable data returns `503`.
 
 ## List a run's spans
 
