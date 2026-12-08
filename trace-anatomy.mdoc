@@ -17,6 +17,18 @@ A trace is the record of one agent run. It is made of spans: one root span for t
 - A **span** is one step. It has its own `spanId` and, unless it is the root, a `parentSpanId` pointing at the step that started it.
 - The **root span** closes the run. It is sent as `run_end` when the function returns, or as `error` when it throws, which marks the run completed or failed.
 
+## Retries and recovered runs
+
+A run can hit an error and still finish. When one attempt fails and a retry inside the same run succeeds, the run's status follows its latest closing span by `createdAt`:
+
+- An `error` followed by a later `run_end` ends the run **completed**. The run keeps `errorCount`, the number of error spans it hit, so a completed run with an `errorCount` above zero is a recovered run.
+- A `run_end` followed by a later `error` ends the run **failed**.
+- Spans that arrive out of order do not undo a later outcome, and a cancelled run stays cancelled.
+
+Recovered runs do not count toward the failed-run total, the project error rate or the [Failed runs alert](/docs/alerts). The error span itself stays in the trace, so you can still open the failed attempt and see what went wrong.
+
+When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
+
 Parent and run links come from async context, so you rarely set them yourself. Two runs executing at the same time never mix their steps.
 
 ## Span fields
@@ -28,7 +40,7 @@ Every span carries these fields. Only `spanType` is required.
 - Model work: `modelId`, `inputTokens`, `outputTokens`, `costUsd`, `ttftMs` (time to first token), `retryCount`.
 - Tool work: `toolName`.
 - Timing: `latencyMs`.
-- Failure: `errorType`, `errorMessage`.
+- Failure: `errorType`, `errorMessage`, and `metadata.errorCode` (see [Retries and recovered runs](#retries-and-recovered-runs)).
 - Streaming: `isStreamChunk`, `streamSequence`, `streamFinal`.
 - Context: `sessionId`, `endUserId`, `environment`, `release`, `deploymentId`, `tags`.
 - Prompts: `promptVersionId`, which links a model call to the [deployed prompt version](/docs/prompts) it used.
