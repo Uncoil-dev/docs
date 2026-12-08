@@ -67,13 +67,17 @@ npx @uncoil.dev/sdk doctor
 It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environment, `.env.local` or `.env`, and prints one line per check:
 
 - `Runtime`: Node 18 or newer, with built-in `fetch`.
+- `SDK`: the installed `@uncoil.dev/sdk` version.
+- `Model libraries`: which of `openai`, `@anthropic-ai/sdk`, `@langchain/core` and `ai` are installed.
 - `API key`: a key was found and starts with `uncoil_sk_`.
 - `Region and host`: the key's region matches the host you are sending to.
+- `OpenTelemetry exporter`: only when `OTEL_EXPORTER_OTLP_*` variables would not reach Uncoil.
 - `Network`: the Uncoil host can be reached.
 - `Project`: the project your traces will land in, when the server reports it.
+- `Recent traces`: whether a trace arrived with this key in the last 24 hours, when the server reports it.
 - `Test trace`: one trace named "Uncoil setup check" was accepted.
 
-Each line starts with `✓` for a pass, `✗` for a failure, or `-` for a skipped check. A failed check prints a `Fix:` line under it and stops the run. Add `--no-send` to skip the test trace. For every option and exit code, see [CLI workflows](/docs/cli).
+Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. For every option and exit code, see [CLI workflows](/docs/cli).
 
 ## Record steps with span and observe
 
@@ -167,6 +171,7 @@ Both calls attach to the step they were made in. Cost is whatever you pass: Unco
 ## Wrap provider clients
 
 If you use the OpenAI or Anthropic SDK, or LangGraph, wrap them once and your existing calls are recorded with model, tokens, latency and errors. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
+For Mastra, add the exporter described in [Mastra](/docs/mastra).
 
 ## What the SDK sends
 
@@ -217,7 +222,7 @@ const client = new UncoilClient({
 });
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
 ## Send spans before the process ends
 
@@ -242,3 +247,18 @@ npx @uncoil.dev/sdk topics --json
 ```
 
 This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.
+
+## Other exports
+
+| Name | What it is |
+| --- | --- |
+| `SpendGuard`, `SAFE_GUARD` | The guard class behind the `guard` option, and the ready-made safe preset. |
+| `CostCeilingError` | Thrown when a per-run or daily cost ceiling stops a call. |
+| `currentTraceContext()`, `currentSpanId()` | Read the run and step in progress, for correlating logs. |
+| `defaultClient()`, `uninit()` | The shared client created by `init()`, and a way to turn it off again. |
+| `integrationPayload()` | Trim and clean a value the way built-in integrations do before sending. |
+| `buildRedactor()` | Build the `redact` clean-up function from the redaction options. |
+| `sampleBucket()` | The stable 0 to 1 number behind the per-run `sampleRate` decision. |
+| `Step` | The step handle passed to `step()` callbacks. |
+| `UNCOIL_REGION_HOSTS` | Ingest host for each data region (`eu`, `us`). |
+| `formatReport()`, `maskKey()` | Format a doctor report, and show an API key as a safe fragment. |
