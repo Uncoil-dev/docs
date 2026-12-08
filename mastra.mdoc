@@ -1,0 +1,50 @@
+---
+slug: mastra
+title: Mastra
+description: Send Mastra agent, workflow, model and tool traces to Uncoil with an observability exporter.
+section: Instrument
+order: 5
+contentType: guide
+---
+
+# Mastra
+
+The TypeScript SDK includes `UncoilMastraExporter`, which implements Mastra's `ObservabilityExporter` interface. Add it to your observability config and every agent run, workflow, model call and tool call is recorded as one trace.
+
+## Set it up
+
+Install the SDK and set your key, then add the exporter:
+
+```ts
+import { Mastra } from "@mastra/core";
+import { Observability } from "@mastra/observability";
+import { UncoilMastraExporter } from "@uncoil.dev/sdk";
+
+export const mastra = new Mastra({
+  observability: new Observability({
+    configs: {
+      default: { serviceName: "my-app", exporters: [new UncoilMastraExporter()] },
+    },
+  }),
+});
+```
+
+The exporter reads `UNCOIL_API_KEY` like the rest of the SDK. Pass `{ client }` to use a custom `UncoilClient`.
+
+## What is recorded
+
+| Mastra span | Uncoil step |
+| --- | --- |
+| Agent run, workflow run | Agent step (the root one ends the run) |
+| Workflow step | Step |
+| Model generation | LLM call with model, input, output and token usage |
+| Tool call, MCP tool call | Tool call |
+| Vector operation | Retrieval |
+
+Mastra's internal chunk, inference and processor spans are not sent; their children attach to the nearest recorded parent. A span with an error is recorded as an error with its message.
+
+## Options
+
+The exporter takes the same options as the other integrations: `captureInput`, `captureOutput`, `calculateCost` and `name`. For example, `new UncoilMastraExporter({ captureInput: false })` keeps prompts out of Uncoil.
+
+If a trace does not appear, run `npx uncoil doctor`. See [Troubleshooting](/docs/troubleshooting).

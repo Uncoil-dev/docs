@@ -28,7 +28,18 @@ export UNCOIL_API_KEY=uncoil_sk_live_...
 $env:UNCOIL_API_KEY="uncoil_sk_live_..."
 ```
 
-If the variable is unset, the client reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved there works without extra setup. There is no Python `login` command; `npx @uncoil.dev/sdk login` works from any folder with Node 18 or newer and writes the same `.env.local`. Configure the rest on the decorator:
+If the variable is unset, the client reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved there works without extra setup.
+
+To get a key without copying it by hand, sign in from the terminal:
+
+```bash
+pip install "uncoil-sdk[login]"
+uncoil login
+```
+
+It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` or `--region us`, `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
+
+Configure the rest on the decorator:
 
 ```python
 from uncoil import trace_agent
@@ -50,15 +61,17 @@ The package installs a setup check. Run it in the environment where your agent r
 uncoil-doctor
 ```
 
-`python -m uncoil.doctor` does the same. It checks the Python runtime, the API key, the region and host, and the network, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
+`python -m uncoil.doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
 
 ```text
 Uncoil setup check
 
 ✓ Runtime: Python 3.12.4
+✓ SDK: uncoil-sdk 0.7.0
 ✓ API key: Found uncoil_sk_live_e…a1b2
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
+✓ Project: Traces will land in: support-bot
 ✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
 
 All good. Your setup is ready to send traces.
@@ -178,7 +191,7 @@ uncoil.flush(timeout=5)  # returns False if spans were still waiting after 5 sec
 
 ## Feedback, scores and prompts
 
-Feedback and scores need the project id. `UncoilClient` reads it from `UNCOIL_PROJECT_ID`, which `npx @uncoil.dev/sdk login` writes to `.env.local` next to the key, or you can pass `project_id=` when you create the client. See [Feedback and scores](/docs/feedback-and-scores). To resolve a deployed prompt, see [Prompt deployment](/docs/prompts).
+Feedback and scores need the project id. `UncoilClient` reads it from `UNCOIL_PROJECT_ID`, which `uncoil login` writes to `.env.local` next to the key, or you can pass `project_id=` when you create the client. See [Feedback and scores](/docs/feedback-and-scores). To resolve a deployed prompt, see [Prompt deployment](/docs/prompts).
 
 ## Trace without wrapping anything
 
@@ -214,7 +227,29 @@ client = uncoil.UncoilClient(
 )
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
+
+## Runtime policy, helpers and errors
+
+These names are exported from `uncoil` alongside the client:
+
+- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking.
+- `CostCeilingExceeded` is raised when a cost limit stops a call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
+- `CancellationToken` is passed to your call function so it can stop early. Check `token.is_cancelled`, or call `token.check()` in long loops.
+- `current_run_id()` and `current_span_id()` return the ids of the run and step you are inside.
+- `build_redactor(pii=True, patterns=None, fn=None)` builds the clean-up the client applies to prompts and answers.
+- `sample_bucket(run_id)` returns a stable number from 0 to 1 for a run id. The run is kept when it is below `sample_rate`.
+- `load_uncoil_env()` copies `UNCOIL_*` lines from `.env.local` and `.env` into the environment. Values already set win.
+
+## Turn off, debug and defaults
+
+These `UncoilClient` options, and the environment variables behind them, change how the client behaves without touching your tracing code:
+
+- `enabled=False` makes the client a no-op. Your code still runs, but nothing is sent and no key is needed. To do this without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. The argument wins over the variable, and the variable is read when the client is created.
+- `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
+- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. It is on unless the environment is `production`; pass `failure_links=True` or `False` to choose.
+- `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
+- `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal
 
