@@ -8,19 +8,21 @@ order: 14
 
 # Plans and limits
 
-Every plan includes tracing, the cost view, and the trace viewer. Higher plans add more volume, longer history, and extra features.
+Every plan includes tracing, the trace viewer, cost analytics, evaluations and datasets, prompt versions, release gates, and comments and reviews. Higher plans add more volume, longer history, more members, alerts, any-question Ask AI, and the remote kill switch.
 
 | | Free | Pro | Team |
 | --- | --- | --- | --- |
 | Spans per month | 10,000 | 200,000 | 1,000,000 |
 | Spans per day | 2,000 | No daily cap | No daily cap |
-| Projects | 2 per account | 3 | Unlimited |
+| Projects | 2 per account | 1 | 1 |
 | Members | 1 | 3 | 10 |
 | History | 7 days | 30 days | 90 days |
 | Requests per minute (per project) | 300 | Plan default | Plan default |
 | Alerts (email and Slack) | Not included | Included | Included |
 | Ask AI | Ready-made questions | Any question | Any question |
 | Remote kill switch | Not included | Included | Included |
+
+Paid plans are billed per project. A Pro or Team plan covers the one project you pick at checkout. For more paid projects, start a plan for each one. Free projects do not count toward a paid plan, and you can keep up to 2 of them beside it.
 
 ## What happens at a limit
 
@@ -31,6 +33,8 @@ The refused request gets a `429` response. The body names the limit (`plan_limit
 Pro and Team projects get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
+
+Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room.
 
 ## Before you reach the limit
 

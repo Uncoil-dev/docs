@@ -26,4 +26,15 @@ Uncoil runs on four services. Set each one up and put its settings in server-sid
 | Inngest | Background jobs that move ingested spans into ClickHouse and Convex | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` |
 | Redis | Cache between ClickHouse and the dashboard | `REDIS_URL` |
 
-Add your authentication settings and provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
+The app also needs these settings:
+
+| Setting | Where | Purpose |
+| --- | --- | --- |
+| `UNCOIL_API_KEY_HASH_SECRET` | App and Convex, same value in both | Hashes API keys. Creating or checking a key fails without it. |
+| `NEXT_PUBLIC_SITE_URL` | App | Public address of your deployment. |
+| `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
+| `SITE_URL` | Convex | Public address used for sign-in redirects. |
+
+Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
+
+Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.

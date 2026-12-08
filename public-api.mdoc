@@ -14,7 +14,7 @@ These endpoints accept a project API key. Send the key as a bearer token from se
 -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
-Dashboard data such as runs, costs and exports is read through the signed-in dashboard, not with a project key.
+A project key can read its own project's runs and spans through the read-only `/api/v1` endpoints. Other dashboard data, such as costs and exports, is read through the signed-in dashboard.
 
 ## Endpoints
 
@@ -27,7 +27,10 @@ Dashboard data such as runs, costs and exports is read through the signed-in das
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
+| `GET` | `/api/v1/projects/me` | Show the id and name of the key's project. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
+| `GET` | `/api/v1/runs/{runId}` | Read one run's summary and, if it failed, its first failing step. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
 ## Send a span
@@ -53,6 +56,39 @@ curl -X POST https://eu.cloud.uncoil.dev/api/otel \
 ```
 
 The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit applies after decompression and returns `413` when exceeded. Any other encoding returns `415`, and a body that is not valid gzip returns `422`.
+
+## Read one run and its failure
+
+`GET /api/v1/runs/{runId}` returns the summary of one run in the key's project as `run`, plus a `failure` object that names the first failing step. `failure` is `null` when the run did not fail.
+
+| Field | Meaning |
+| --- | --- |
+| `stepId` | Span id of the first failing step. |
+| `stepName` | Tool name, else model id, else span type. |
+| `stepType` | Span type of that step. |
+| `stepIndex` | Zero-based position of the step among the run's spans, oldest first. |
+| `errorType` | Error type, or `null`. |
+| `errorMessage` | Error message trimmed to 500 characters, or `null`. The project's [redaction](/docs/redaction) rules are applied. |
+| `parentChain` | Names of the enclosing steps, outermost first. |
+
+The object holds no input or output bodies. To read those, fetch the run's spans and look up `stepId`.
+
+```json
+{
+  "run": { "runId": "run_123", "status": "failed" },
+  "failure": {
+    "stepId": "span_7",
+    "stepName": "search_orders",
+    "stepType": "tool",
+    "stepIndex": 6,
+    "errorType": "TimeoutError",
+    "errorMessage": "Request timed out after 30s",
+    "parentChain": ["support_agent", "gpt-4o"]
+  }
+}
+```
+
+A coding agent or script can read `failure` first to learn which step broke and why, then fetch only that span from `/api/v1/runs/{runId}/spans`. An unknown run returns `404` and temporarily unavailable data returns `503`.
 
 ## List a run's spans
 
@@ -139,6 +175,10 @@ These resource attributes are copied onto every span of the resource as span met
 curl https://eu.cloud.uncoil.dev/api/v1
 ```
 
+`GET /api/v1/openapi.json` returns the same endpoints as an OpenAPI 3.1 document, for API clients and code generators. It also needs no key and can be cached for 5 minutes.
+
+`GET /api/v1/projects/me` returns `{"project":{"id":"...","name":"..."}}` for the key's project.
+
 ## List runs
 
 `GET /api/v1/runs` returns the newest runs of the key's own project. All parameters are optional.
@@ -152,8 +192,11 @@ curl https://eu.cloud.uncoil.dev/api/v1
 | `model` | Only runs that used this model id (up to 200 characters). | none |
 | `minCostUsd` | Number of 0 or more. Only runs costing at least this much. | none |
 | `minDurationMs` | Number of 0 or more. Only runs lasting at least this long. | none |
+| `cursor` | The `next_cursor` value from the previous page. | none |
 
-An invalid value returns `400` with an `error` message listing the accepted values.
+The response holds `runs` and `next_cursor`. When more runs match, `next_cursor` is a string: send it back as `cursor`, with the same filters, to read the next page. It is `null` on the last page. A cursor keeps the time window of the first request, so later runs do not shift the pages.
+
+An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
 curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
@@ -175,3 +218,7 @@ An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily 
 ## Errors
 
 A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. A malformed JSON body or missing required field returns `422`. Keys belong on the server; rotate them from the project's API keys page.
+
+## Rate limits
+
+The read endpoints under `/api/v1` allow 120 requests per minute for each API key. Over the limit, the API returns `429` with a `Retry-After` header and `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers. Wait for the number of seconds in `Retry-After` before retrying.
