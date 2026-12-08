@@ -209,6 +209,25 @@ npx @uncoil.dev/sdk open run_a1 --print
 
 The project comes from `UNCOIL_PROJECT_ID`, also read from `.env.local` or `.env`. It exits with `0`.
 
+## Bring old data in with import
+
+`import` is not in the published package yet; it ships with the next SDK release (see [Coming soon](#coming-soon)).
+
+`npx @uncoil.dev/sdk import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
+
+```bash
+npx @uncoil.dev/sdk import export.json --format gateway-json --dry-run
+npx @uncoil.dev/sdk import export.json --format gateway-json
+```
+
+| Format | Reads | Result |
+| --- | --- | --- |
+| `gateway-json` | A request export from an LLM gateway: a JSON array, JSON lines, or a CSV with a header row | One run per row, tagged `gateway-import`. Model, tokens, latency, cost and request and response bodies are kept. The user id becomes the end user, the session id the session, and custom properties become run metadata. Rows without a request id are skipped. |
+| `usage-csv` | A provider usage export with a timestamp, model, input and output tokens and cost | One LLM call per row, tagged `usage-import`, with no request or response text. Rows without a model are skipped. |
+| `otlp-json` | An OTLP/JSON traces export (a file with `resourceSpans`) | Spans are posted to `/api/otel` in batches of 100. `--dry-run` prints the span and trace counts. Protobuf files are not supported: export as JSON. |
+
+Importing the same `gateway-json` or `usage-csv` file twice sends the same run ids, so it creates no duplicates. Your plan's retention still applies to old data. `import` accepts `--key`, `--region`, `--host` and `--json`; it exits `2` if `--format` is missing or unknown.
+
 ## Coming soon
 
 These commands are written but not released yet. They are not in the published package, and their options may still change.
@@ -216,7 +235,7 @@ These commands are written but not released yet. They are not in the published p
 | Command | What it will do |
 | --- | --- |
 | `uncoil test-trace` | Send one small three-step run (a model call, a tool call and a final answer) and print its dashboard link, without the other `doctor` checks. Until then, `doctor` sends a test trace. |
-| `uncoil import <file> --format <gateway-json\|usage-csv> [--dry-run]` | Send a gateway log export or a usage CSV to Uncoil as runs. |
+| `uncoil import <file> --format <gateway-json\|usage-csv\|otlp-json> [--dry-run]` | Send a gateway log export, a usage CSV or an OTLP/JSON traces export to Uncoil. In both the TypeScript and Python SDKs; in Python `--format` defaults to `gateway-json`. See [Bring old data in with import](#bring-old-data-in-with-import). |
 | `uncoil runs [--failed] [--since 24h] [--limit 20]` | List recent runs, or only failed ones. |
 | `uncoil cost <runId>` | Show the cost of each step in one run. |
 | `uncoil check --release <tag> [--max-fail-rate 0.05] [--max-p95 4000] [--max-avg-cost 0.1] [--allow-empty]` | Pass or fail a release against limits. Exits `1` on fail and `2` on bad usage. |

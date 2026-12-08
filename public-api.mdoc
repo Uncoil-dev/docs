@@ -169,7 +169,7 @@ These resource attributes are copied onto every span of the resource as span met
 
 ## List the API endpoints
 
-`GET /api/v1` needs no key. It returns an `endpoints` list, each with `method`, `path`, `description`, `auth` and `query` (the accepted parameters), plus an `authentication` note. The response can be cached for 5 minutes.
+`GET /api/v1` needs no key. It returns an `endpoints` list, each with `method`, `path`, `description`, `auth` (`api-key` or `none`) and `query` (the accepted parameters), plus an `authentication` note. The response can be cached for 5 minutes.
 
 ```bash
 curl https://eu.cloud.uncoil.dev/api/v1
