@@ -90,7 +90,7 @@ curl "https://eu.cloud.uncoil.dev/api/prompts/support-reply?environment=staging"
 
 ## Check a cost limit
 
-Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`.
+Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`. Coming with the next release: add `endUserId` (up to 200 characters) to also count the call against that user's daily limit; over it the reason is `maxCostPerUserPerDay`.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \

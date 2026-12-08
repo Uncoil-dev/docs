@@ -84,3 +84,33 @@ Every stop produces one receipt, on `error.receipt` and as a `guard_stop` step i
 | `checkpoint` | The last state saved with `currentGuard()?.checkpoint(state)` (`current_guard().checkpoint(state)` in Python) |
 
 The message, error text and checkpoint are stored as step content, so they follow your content capture and redaction settings.
+
+## Cap what one user can spend per day
+
+Coming with the next release: the server-side code and SDK support are not merged yet.
+
+The project's runtime policy can set a daily cap for each end user (Max cost per user per day). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user.
+
+```ts
+await client.orchestrate({
+  policy: { enforcementMode: "enforce", maxCostPerUserPerDay: 5 },
+  endUserId: user.id, // or set endUserId on the client
+  model: "gpt-4o-mini",
+  call: (model, signal) => callModel(model, signal),
+  calculateCost: (result, model) => costOf(result, model),
+});
+```
+
+```python
+client.orchestrate(
+    policy=uncoil.RuntimePolicy(enforcement_mode="enforce", max_cost_per_user_per_day=5),
+    end_user_id=user.id,  # or set it on trace_agent or the client
+    model="gpt-4o-mini",
+    call=lambda model, token: call_model(model, token),
+    calculate_cost=lambda result, model: cost_of(result, model),
+)
+```
+
+Each call needs a cost, so pass `calculateCost` (`calculate_cost` in Python). The limit itself comes from the project's runtime policy; the SDK sends the end user with each cost check. When a user has reached the cap, the call does not run: TypeScript throws `CostCeilingError` with `reason: "user_cap"`, Python raises `CostCeilingExceeded`, and the trace gets a blocked step with reason `user_cap`. The cost check answers `{"allowed":false,"reason":"maxCostPerUserPerDay","currentCost":...,"ceiling":...}`. If Uncoil cannot be reached, the call goes ahead (fail open).
+
+**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`, also coming with the next release) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.
