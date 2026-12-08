@@ -218,7 +218,7 @@ const client = new UncoilClient({
 });
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
 ## Send spans before the process ends
 
