@@ -10,7 +10,7 @@ order: 18.7
 
 Alert rules watch the runs in a project and tell you when a number crosses a limit. Create them from the Alerts page of a project in the dashboard. Each rule checks one metric over a time window and notifies the destinations you pick.
 
-Uncoil checks every enabled rule on a schedule, about every five minutes. A rule opens an alert the first time it goes over its limit and closes it when the value drops back under. It does not send a new message on every check while it stays over.
+Uncoil checks every enabled rule on a schedule, about every five minutes. A rule opens an alert the first time it goes over its limit and closes it when the value drops back under. It does not send a new message on every check while it stays over. Once a rule has fired, it waits 30 minutes before it can open another alert, so a rule that keeps going over and back does not flood you (coming with the next release).
 
 ## Choose a metric
 
@@ -24,7 +24,7 @@ Every rule uses one of five metrics. A rule fires when the value is greater than
 | Minutes without runs | Time since the most recent run | Minutes |
 | Steps | The number of steps (spans) in the longest run inside the window | Steps. The form suggests 100. |
 
-A run whose attempt fails and whose retry in the same run then succeeds counts as completed, not failed. Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
+Failed runs counts only runs whose final status is failed. A run that hit an error and then finished after a retry ends completed and is not counted; see [Retries and recovered runs](/docs/trace-anatomy#retries-and-recovered-runs). Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
 
 Cost and duration come from the data on your runs, so they are only as accurate as what you [record on spans](/docs/costs).
 
@@ -64,9 +64,14 @@ A webhook receives a JSON `POST` with these fields:
   "message": "Failures: 7 failed runs in the last hour (limit 5).",
   "projectId": "...",
   "dashboardUrl": "https://www.uncoil.dev/dashboard/.../alerts",
-  "firedAt": "2026-01-01T00:00:00.000Z"
+  "firedAt": "2026-01-01T00:00:00.000Z",
+  "runs": [
+    { "runId": "...", "costUsd": 0.42, "status": "failed", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
+  ]
 }
 ```
+
+`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages show the same runs as links under the alert text.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
