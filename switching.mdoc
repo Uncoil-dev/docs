@@ -37,7 +37,7 @@ Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use H
 
 ## Bring old traces with you
 
-For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+For an export file, use `npx @uncoil.dev/sdk import` (or `uncoil import` from the Python SDK) with `--format gateway-json` (gateway request logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 

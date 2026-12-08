@@ -178,6 +178,15 @@ npx @uncoil.dev/sdk import export.json --format gateway-json
 
 Importing the same `gateway-json` or `usage-csv` file twice sends the same run ids, so it creates no duplicates. Your plan's retention still applies to old data. `import` accepts `--key`, `--region`, `--host` and `--json`; it exits `2` if `--format` is missing or unknown.
 
+The Python SDK has the same command, with the same three formats, in the next Python SDK release:
+
+```bash
+uncoil import ./usage.csv --format usage-csv --dry-run
+uncoil import ./usage.csv --format usage-csv
+```
+
+In Python, `--format` defaults to `gateway-json`, so `uncoil import export.json` reads a gateway export. It reads `UNCOIL_API_KEY`, accepts `--key`, `--region`, `--host` and `--json`, stops at the first rejected key (HTTP 401 or 403) or rate limit (HTTP 429), exits `2` for an unknown format and `1` if any row failed.
+
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
