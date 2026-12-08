@@ -23,7 +23,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 | Command | Options |
 | --- | --- |
-| `init` | `--json`, `-h` |
+| `init` | `--write`, `--json`, `-h` |
 | `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
 | `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
 | `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
@@ -35,7 +35,7 @@ The Python SDK has the same commands, with a few option differences. See the Pyt
 
 ## Find where tracing goes with init
 
-`init` reads `package.json` and a few well-known files in the current folder and prints one line. It changes no files and sends nothing.
+`init` reads `package.json` and a few well-known files in the current folder and prints one line. It sends nothing, and without `--write` it changes no files.
 
 ```bash
 npx @uncoil.dev/sdk init
@@ -48,6 +48,16 @@ Found: TypeScript · Next.js · pnpm · OpenAI · tracing goes in src/instrument
 The line names the language, the framework (Next.js, Vite or Node), the package manager, the model libraries it found (OpenAI, Anthropic, Vercel AI SDK, LangChain) and the file where tracing should start. A file marked "new file" does not exist yet.
 
 With `--json`, the output is one object with `ok` and the same details. If there is no valid `package.json`, the command prints a message and exits with `1`.
+
+Add `--write` to prepare the project as well:
+
+```bash
+npx @uncoil.dev/sdk init --write
+```
+
+It adds an empty `UNCOIL_API_KEY=` line to `.env.local` and creates a starter file named `uncoil.ts` (or `uncoil.js`) next to the file where tracing starts. The starter file creates the client and turns on tracing for OpenAI and Anthropic calls. Both steps only happen where nothing is there yet: an existing key line or starter file is left as it was, so running it twice is safe. When it writes `.env.local` in a git repository, it also adds the file to `.gitignore`. The output lists what it wrote and what it left, then the next steps: install the package, run `login` to fill in the key, and run `doctor`. Import the starter file once where tracing starts.
+
+With `--write` and `--json`, the object also has `written`, `skipped` and `next`.
 
 ## Sign in with login
 
@@ -102,7 +112,22 @@ Uncoil setup check
 All good. Your setup is ready to send traces.
 ```
 
-The checks are runtime, API key, region and host, network, project and test trace. The project check only shows when the server can say which project the key belongs to. A marker shows each result: `✓` passed, `✗` failed, `-` skipped. Failed checks add a `Fix:` line.
+The checks are:
+
+| Check | What it looks at |
+| --- | --- |
+| Runtime | Node 18 or newer, with built-in `fetch`. |
+| SDK | The installed `@uncoil.dev/sdk` version. |
+| Model libraries | Which of `openai`, `@anthropic-ai/sdk`, `@langchain/core` and `ai` the project has installed. A warning when none are found. |
+| API key | A key was found and starts with `uncoil_sk_`. |
+| Region and host | The key's region matches the host. A warning when `UNCOIL_REGION` is not `eu` or `us`. |
+| OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
+| Network | The host can be reached. |
+| Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
+| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. |
+| Test trace | One trace named "Uncoil setup check" was accepted. |
+
+A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
 | Option | What it does |
 | --- | --- |
