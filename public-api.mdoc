@@ -175,3 +175,7 @@ An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily 
 ## Errors
 
 A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. A malformed JSON body or missing required field returns `422`. Keys belong on the server; rotate them from the project's API keys page.
+
+## Rate limits
+
+The read endpoints under `/api/v1` allow 120 requests per minute for each API key. Over the limit, the API returns `429` with a `Retry-After` header and `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers. Wait for the number of seconds in `Retry-After` before retrying.
