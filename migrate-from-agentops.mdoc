@@ -9,7 +9,7 @@ contentType: guide
 
 # Move from AgentOps to Uncoil
 
-This guide is for Python teams that trace agents with the AgentOps SDK. AgentOps and Uncoil work the same way: one call at startup, plus decorators on your own functions. So the move is mostly a one-to-one swap of names. This page lists each swap and shows how to run both SDKs while you check the results.
+This guide is for Python teams that trace agents with the AgentOps SDK. Both use one call at startup plus decorators on your own functions. So the move is mostly a one-to-one swap of names. This page lists each swap and shows how to run both SDKs while you check the results.
 
 ## Why teams are moving
 
@@ -35,7 +35,7 @@ Open each trace you want to keep in the AgentOps dashboard and export it as a JS
 | `@tool` | `@uncoil.observe(type="tool")` |
 | `@operation`, `@task`, `@workflow` | `@uncoil.observe(type="span")`, or `with uncoil.span("name"):` for a block |
 | `default_tags` | `tags` on `trace_agent` |
-| `update_trace_metadata({...})` | `step.set(...)` inside a step, or `metadata={...}` on the client for values every span shares |
+| `update_trace_metadata({...})` | `step.set(...)` inside `with uncoil.span("name") as step:`, or `metadata={...}` on `UncoilClient` for values every span shares |
 | `instrument_llm_calls` (on by default) | `uncoil.init()` records OpenAI, Anthropic and LangChain calls |
 
 Steps started inside another step become its children, so the tree in the trace view follows your code. The full Python API is in [Python SDK](/docs/python).
@@ -55,6 +55,7 @@ agentops.init()   # unchanged
 uncoil.init()     # once, at startup
 
 client = OpenAI()
+orders = {"A1": {"status": "shipped"}}  # stands in for your own data
 
 @uncoil.observe(type="tool")
 def lookup_order(order_id: str) -> dict:
@@ -95,7 +96,7 @@ AgentOps showed a cost per trace. In Uncoil a call's cost comes from your code, 
 
 ## What you gain
 
-- Alerts on failures and cost. See [Alerts](/docs/alerts).
+- Alerts on failures and cost, on the paid plans. See [Alerts](/docs/alerts).
 - A cap that stops a run before it costs too much or loops. See [Spend guard](/docs/spend-guard).
 - Evaluation datasets built from failed runs. See [Datasets](/docs/datasets).
 
