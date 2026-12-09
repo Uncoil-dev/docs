@@ -91,3 +91,13 @@ Picking the template fills in a cheap starting rule: it grades 10% of finished r
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
+
+## Run on past runs
+
+Open an evaluator on the Evaluators page and use **Run on past runs** to grade runs that already happened, for example after you write a new rubric. Pick the last day, 7 days or 30 days and choose **Count runs**. Uncoil shows how many finished runs match, how many this version of the evaluator has already graded, how many it will grade now, and a rough model cost. Nothing is graded until you choose **Grade**.
+
+- The evaluator grades each run's closing step, or its last step when the run never closed. It ignores the evaluator's live settings, so it works even when auto-scoring is off. The evaluator must be switched on.
+- One click grades the newest 200 ungraded runs. Run it again for more.
+- Runs this version already graded are skipped, so a second click never pays twice. Saving the rubric makes a new version, which grades the same runs again.
+- AI judge grades on Uncoil's model key use your AI checks and stop at the plan's limits, exactly like live grading. The count tells you when the checks left will not cover every run. With your own model connection, grades run on your key and your provider bills them. Code rules are free.
+
