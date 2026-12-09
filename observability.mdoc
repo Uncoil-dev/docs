@@ -32,6 +32,17 @@ Word search finds traces that contain the words you type. To find traces that *m
 - **Data.** The first message of each compared trace (after [redaction](/docs/redaction), cut to 1,000 characters) is sent to OpenAI's embeddings service to work out its meaning. Only the numbers that come back are stored, for 30 days, never the text.
 - The search needs at least two words and no `field:value` filters in the box; use the filters beside it to narrow the traces first.
 
+## See what changed when a prompt changed
+
+Uncoil fingerprints the prompt each model step is given (the system or developer message, the `instructions` of a responses call, or a top-level `system` field) and notices when an agent starts using a new one. Nothing needs to be added to your code, and it works on runs you have already sent.
+
+On the Tracing page, **Prompt versions** lists each agent's versions in the current time range, newest first. Each change shows when the new prompt was first seen, a preview of what the prompt now says, and the numbers before and after it: runs, success rate, p50 duration and average cost. Click a version to filter the trace list to the runs that ran on it.
+
+- **What counts as a change.** Emails, ids and numbers are ignored, so a prompt that only fills in a date, a name or an order number keeps one version. A new prompt starts a version once its step had run with another prompt before, and the new one then ran in at least 2 runs and 30% of that step's runs. A fallback or retry prompt used now and then, or a step that is new, is not a change.
+- **Which runs belong to a version.** Every run of the agent from a change until the next one, including runs that failed before reaching a model step. Going back to an earlier wording does not start a new version.
+- **Filters.** Where versions start depends only on the time range. Other filters change the counts but never move a change.
+- Agents are grouped by trace name, so name your traces to compare them. Up to 12 versions per agent and 20 agents are shown.
+
 ## Find the errors that hit the most people
 
 Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
