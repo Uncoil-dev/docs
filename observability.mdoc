@@ -22,6 +22,15 @@ The trace panel summary also flags two patterns worth a look:
 - **Looped.** A tool called three or more times with the same input and the same result is shown as `Looped x<count> · <tool>`. Select it to jump to the first of those calls. Calls that return something new each time, such as polling or paging, are not counted. Key order and whitespace in JSON inputs and results do not matter.
 - **Empty tool results.** The number of tool calls that succeeded but returned nothing: a blank value, `null`, an empty array or object, or a "no results" message. Failed calls and calls whose content was not recorded are left out.
 
+## Search by meaning
+
+Word search finds traces that contain the words you type. To find traces that *mean* something, in any words, type a short description in the Tracing search box, such as `angry customer asking for a human`, and pick **Search by meaning** at the top of the suggestions. Uncoil compares your words with the first message of up to 300 of the newest traces that match the current time range and filters, and lists the closest ones with how close each is (as a percentage) and whether it failed. Select one to open it. A trace that says "let me talk to a real person" is found even though it shares no words with your search.
+
+- **Limits.** 20 searches by meaning per project per day on Free and 200 on paid plans, reset at midnight UTC. They are counted on their own and do not use your AI checks. When the day's searches are used, word search keeps working.
+- **Cost.** It runs on Uncoil's key at no charge to you. Each search shows what it cost us to compare (a first search is about $0.0015; repeat searches cost almost nothing, because each trace is only compared once).
+- **Data.** The first message of each compared trace (after [redaction](/docs/redaction), cut to 1,000 characters) is sent to OpenAI's embeddings service to work out its meaning. Only the numbers that come back are stored, for 30 days, never the text.
+- The search needs at least two words and no `field:value` filters in the box; use the filters beside it to narrow the traces first.
+
 ## Find the errors that hit the most people
 
 Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
