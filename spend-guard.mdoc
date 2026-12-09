@@ -54,7 +54,16 @@ Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel
 
 In your own process, call `killRun(runId)`, `killAgent(name)` or `killAll()`; undo with `resumeAgent(name)` or `resumeAll()`. Wrapped model calls in flight are cancelled in TypeScript; in Python the running step finishes and the run then stops.
 
-With `remoteKillSwitch: true`, guarded runs also obey the switch on your Uncoil project. They check before they start and every 2 seconds. If no check has succeeded for 10 seconds, the run stops. Use your project API key as the bearer token:
+With `remoteKillSwitch: true`, guarded runs also obey the switch on your Uncoil project. They check before they start and every 2 seconds. If no check has succeeded for 10 seconds, the run stops.
+
+From a terminal, the TypeScript SDK's CLI flips it for you. It reads `UNCOIL_API_KEY` and accepts `--key`, `--region` and `--host`:
+
+```bash
+npx @uncoil.dev/sdk kill --agent planner --reason "runaway planner"   # or --run <runId>, or --project
+npx @uncoil.dev/sdk resume --agent planner
+```
+
+`kill` and `resume` exit `0` when the change was saved, `1` when the key, plan or host refused it, and `2` when the options are wrong (pass exactly one of `--run`, `--agent` or `--project`). The CLI commands ship with the next SDK release. Over HTTP, use your project API key as the bearer token:
 
 ```bash
 # Stop every run of the "planner" agent

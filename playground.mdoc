@@ -14,7 +14,7 @@ The playground runs a prompt on one to three models at once and shows each answe
 
 In the dashboard sidebar, choose **Prompt management → Playground**. To start from a saved prompt, pick it from **Start from a saved prompt** at the top; the prompt text and, if the version has one, its model are filled in. A link with `?prompt=<name>&version=<number>` opens that saved version directly.
 
-The playground does not open from a trace. Copy the input you want to test from the trace into the prompt or a variable.
+To replay a step from a trace, open the step in the trace panel and choose **Replay in Playground**. The button shows on model calls that recorded their input. The playground opens with all of the step's messages, in order, as one transcript (each line starts with its role, such as `system:` or `user:`), and the model the step used. Edit the text, then run it or add other models to compare. Everything is sent as a single user message, so the roles in the transcript are text the model reads, not separate chat turns.
 
 ## What it needs
 
