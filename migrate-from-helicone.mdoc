@@ -48,12 +48,12 @@ Each Helicone request becomes one run tagged `gateway-import`, on its original d
 | --- | --- |
 | `request_id` | The run and span id, so a second import makes no duplicates |
 | `request_created_at` | The run's date |
-| `request_model`, `response_model` | Model |
+| `model`, or else `request_model` | Model |
 | `prompt_tokens`, `completion_tokens` | Input and output tokens |
 | `delay_ms` | Latency |
 | `cost` | Cost in USD, as Helicone priced it |
 | `request_user_id` | End user |
-| `request_properties` | Run metadata, one key per property |
+| `request_properties` | Run metadata, one key per property. Helicone's session id arrives as the `Helicone-Session-Id` key |
 | `response_status` of 400 or more | A failed run with the status code |
 | `request_body`, `response_body` | Input and output, when you exported with `--include-body` |
 
@@ -111,7 +111,7 @@ Helicone did a few jobs that are not logging. Decide on each before you switch i
 - **Cost.** Helicone priced every request. In Uncoil a call's cost comes from your code, through `calculateCost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
 - **Gateway routing and fallbacks.** Uncoil is not a gateway. If you rely on Helicone's routing, fallbacks or caching, keep a gateway for that job, or call providers directly. Uncoil records the calls either way.
 - **Credits.** If you paid for model calls with Helicone credits, Helicone held the provider keys. Create your own provider keys and point your client at the provider before you turn Helicone off.
-- **Alerts and reports.** Recreate them in [Alerts](/docs/alerts).
+- **Alerts and reports.** Recreate alerts in [Alerts](/docs/alerts). They are on Uncoil's paid plans.
 
 ## Step 6: run both for a week, then switch Helicone off
 
