@@ -30,13 +30,13 @@ import os
 from honeyhive import HoneyHiveTracer
 from openinference.instrumentation.openai import OpenAIInstrumentor
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from uncoil_exporter import UncoilJsonExporter  # the class from the OpenTelemetry page
+from uncoil_exporter import UncoilJsonExporter  # copy the class from the OpenTelemetry page into uncoil_exporter.py
 
 tracer = HoneyHiveTracer.init(api_key=os.environ["HH_API_KEY"], source="production")
 
 # The new part: a second destination for the same spans.
 tracer.provider.add_span_processor(BatchSpanProcessor(UncoilJsonExporter(
-    "https://eu.cloud.uncoil.dev/api/otel",
+    "https://eu.cloud.uncoil.dev/api/otel",  # us.cloud.uncoil.dev for a US key
     os.environ["UNCOIL_API_KEY"],
 )))
 
@@ -64,7 +64,7 @@ When you are ready to drop HoneyHive, replace its tracer and decorators with the
 | `@trace(event_type="model")` | Not needed for OpenAI, Anthropic and LangChain calls. Otherwise `@uncoil.observe(type="llm")` |
 | `@trace(event_type="chain")` | `@uncoil.observe(type="span")` |
 | `enrich_session(user_properties={"user_id": ...})` | `end_user_id` on `trace_agent` |
-| `enrich_span(metadata={...})` | `step.set(...)` inside a step |
+| `enrich_span(metadata={...})` | `step.set(...)` inside `with uncoil.span("name") as step:` |
 | `enrich_session(feedback={...})` | `feedback()` on the client. See [Feedback and scores](/docs/feedback-and-scores) |
 
 Remove the OpenInference instrumentors and Option A's exporter at the same time. If you keep the exporter and also call `uncoil.init()`, each call shows up twice in Uncoil.
@@ -73,7 +73,7 @@ Remove the OpenInference instrumentors and Option A's exporter at the same time.
 
 HoneyHive keeps traces for 30 days on the Developer plan. To keep older data, page through your events with the HoneyHive SDK's `client.events.export()`, up to 1,000 a page, and save the results as JSON. Uncoil does not import HoneyHive's event layout, so keep the file as an archive.
 
-Datasets, evaluators and prompts have no import either. Recreate the ones you use in [Datasets](/docs/datasets), [Evaluation](/docs/evaluation) and [Prompts](/docs/prompts). Evaluation and prompts are on Uncoil's paid plans; see [Plans and limits](/docs/plans-and-limits).
+Datasets, evaluators and prompts have no import either. Recreate the ones you use in [Datasets](/docs/datasets), [Evaluation](/docs/evaluation) and [Prompts](/docs/prompts). Evaluations, datasets and prompt versions are on every Uncoil plan; see [Plans and limits](/docs/plans-and-limits).
 
 ## Compare for a week, then switch HoneyHive off
 
