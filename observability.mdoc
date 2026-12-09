@@ -22,6 +22,14 @@ The trace panel summary also flags two patterns worth a look:
 - **Looped.** A tool called three or more times with the same input and the same result is shown as `Looped x<count> · <tool>`. Select it to jump to the first of those calls. Calls that return something new each time, such as polling or paging, are not counted. Key order and whitespace in JSON inputs and results do not matter.
 - **Empty tool results.** The number of tool calls that succeeded but returned nothing: a blank value, `null`, an empty array or object, or a "no results" message. Failed calls and calls whose content was not recorded are left out.
 
+## Plain words to filters
+
+Type a request as a sentence in the Tracing search box, such as `failed runs from user bob yesterday`, and press **Words to filters**. Uncoil turns it into the same filters you could type (`status:error user:bob`) plus the time range, and applies them as filter chips you can edit or remove. The button shows once you have typed three or more words with no `field:value` in them.
+
+- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (50 a day per project on Free). With your own model key in project settings it runs on that key and is not limited.
+- **Data.** Only the sentence you typed is sent to the model, never trace content.
+- Anything the model returns that is not a known filter is dropped, so a bad answer cannot break the page.
+
 ## Search by meaning
 
 Word search finds traces that contain the words you type. To find traces that *mean* something, in any words, type a short description in the Tracing search box, such as `angry customer asking for a human`, and pick **Search by meaning** at the top of the suggestions. Uncoil compares your words with the first message of up to 300 of the newest traces that match the current time range and filters, and lists the closest ones with how close each is (as a percentage) and whether it failed. Select one to open it. A trace that says "let me talk to a real person" is found even though it shares no words with your search.
