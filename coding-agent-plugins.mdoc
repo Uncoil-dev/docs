@@ -71,15 +71,18 @@ Replies are sent when a session goes idle. The plugin works with OpenCode 1.x pl
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
 | Repo (Codex) | `UNCOIL_REPO` | name of the folder that holds `.git`, sent as a `repo:<name>` tag; empty turns it off |
+| Content (Codex) | `UNCOIL_CODEX_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
 | Switch off | `UNCOIL_CODEX_ENABLED=false` or `UNCOIL_OPENCODE_ENABLED=false` | on |
 
-The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_CODEX_MAX_CHARS` and `UNCOIL_CODEX_DEBUG`. Each prompt, answer and tool output is cut at 20,000 characters.
+The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_CODEX_MAX_CHARS` and `UNCOIL_CODEX_DEBUG`. With full content, each prompt, answer and tool output is cut at 20,000 characters.
 
 On the **Costs** page, group spend by **Session**, **User** or **Repo** to see which coding sessions, people and repositories cost the most.
 
 ## Keys and data
 
-Prompts, answers and tool inputs and outputs are sent to Uncoil. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
+The Codex plugin sends only the model, tokens, timing, tool names and exit codes by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
+
+The OpenCode plugin sends prompts, answers and tool inputs and outputs. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
 
 ## Common questions
 
