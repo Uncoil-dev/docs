@@ -41,6 +41,8 @@ If a likely fix doesn't fit your setup, press **Not useful** under it, pick why 
 
 To answer "why are runs failing?" in one click, press **Why are runs failing?** at the top of Error groups. It picks the open group that hit the most runs in the current range and filters, says how many failed runs it covers (for example `164 of 721 failed runs hit search_kb · ConnectionError`), filters the trace list to those runs and opens the newest one on its failing step. From that run, **Fix with Claude Code** or **Fix in Cursor** hands your coding agent a ready prompt about the failure. No model is called, so it works on every plan and does not count against AI checks; **Ask AI** on the open run is there when you want a written explanation.
 
+To ask a question from anywhere in the dashboard, press Ctrl+K (or ⌘K) and type it. If the text does not match a page, the first result is **Ask AI: your text**. Press Enter and Tracing opens your newest trace with Ask AI already asking it.
+
 Resolve a group once you have fixed it, and Uncoil keeps watching for it. If the same error shows up in a new run, the group comes back on the list and you get one alert in the dashboard and on the project's Discord, Slack and Teams channels, linked to that run. New runs are checked every 10 minutes. Resolve the group again to keep watching.
 
 The project home starts with **Yesterday's failures**: the three open error groups from the last whole day (UTC) that hit the most users. Each one says whether it is new, up, down or steady against the day before, shows its likely fix, and links to its failing traces. Resolved groups are left out until they come back.
