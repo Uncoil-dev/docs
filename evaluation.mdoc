@@ -60,6 +60,8 @@ Turn on **Grade new steps automatically** to have an evaluator grade incoming st
 
 Each AI judge grade is one model call. The form shows an estimate per grade, and per day when a cap is set. Code rules are free and instant, so no cap is needed.
 
+On the Free plan a project gets 100 AI judge grades per day across all its evaluators. After that, AI judges skip new steps until midnight UTC, and code rules keep grading. Pro and Team have no daily limit beyond the cap you set on each evaluator.
+
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
