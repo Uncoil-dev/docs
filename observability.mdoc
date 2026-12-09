@@ -38,4 +38,10 @@ Below it, the **Agents** table lists your busiest agents over the last 7 days (g
 
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
 
+## See the paths your agent takes most
+
+Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that start in the same second are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
+
+Click a path to filter the trace list, chart, stats and error groups to the runs that took it; click it again or remove the chip to go back. It follows every other filter and the time range, so `status:error` shows the paths failing runs take. Paths longer than 30 steps are grouped by their first 30. The panel can be folded away and remembers that per browser.
+
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
