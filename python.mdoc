@@ -177,6 +177,19 @@ tool_call(
 
 `uncoil.wrap_openai`, `uncoil.wrap_anthropic`, `uncoil.wrap_google_genai` and `uncoil.langgraph_callback()` record provider calls without changing your code. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
 
+## Trace LlamaIndex
+
+Install the extra with `pip install "uncoil-sdk[llamaindex]"`, then call `uncoil.llamaindex_instrument()` once at startup, before you build indexes or agents. It adds span and event handlers to LlamaIndex's instrumentation dispatcher, so each query, retrieval, embedding, model call and tool call becomes a step in one trace, linked to its parent, with the model name and token usage when the provider returns them. Calling it again replaces the earlier handlers instead of recording each step twice. Do not also call `uncoil.init()` for the same model calls, or they are recorded twice.
+
+```python
+import uncoil
+
+uncoil.llamaindex_instrument()
+
+index = VectorStoreIndex.from_documents(documents)
+response = index.as_query_engine().query("What changed in the refund policy?")
+```
+
 ## What the SDK sends
 
 Inputs and outputs have obvious secrets removed and are capped at 10,000 characters. Do not record anything you would not want stored. Delivery problems never interrupt your agent.
