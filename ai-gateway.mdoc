@@ -1,0 +1,94 @@
+---
+slug: ai-gateway
+title: AI gateway
+description: Point Claude Code, Codex or your own app at Uncoil's gateway. Each model call goes straight through to Anthropic or OpenAI with your own key and shows up in Uncoil as a trace with who made it and what it cost.
+section: Connect
+order: 18.9
+---
+
+# AI gateway
+
+The gateway is one address you put in front of Anthropic and OpenAI. Every call passes straight through to the provider with your own provider key, and the reply streams back unchanged. Uncoil records each call as a trace: model, tokens, cost, time taken, status, and who made it.
+
+Use it when you cannot add an SDK, or when you want every model call from a team in one place:
+
+- Claude Code and Codex sessions across a team, with spend per person.
+- Scripts and apps that call a provider directly.
+- A quick look at what an app sends before you instrument it properly.
+
+Your provider key is never stored. It travels on to the provider in its usual header and nowhere else.
+
+## Addresses
+
+Use the host of your project's region (`eu` or `us`):
+
+| Provider | Base URL |
+| --- | --- |
+| Anthropic | `https://eu.cloud.uncoil.dev/api/gateway/anthropic` |
+| OpenAI | `https://eu.cloud.uncoil.dev/api/gateway/openai/v1` |
+
+Every call needs your Uncoil API key in the `x-uncoil-key` header. Two optional headers:
+
+| Header | What it does |
+| --- | --- |
+| `x-uncoil-user` | Names who made the call, so spend splits by person. |
+| `x-uncoil-run-id` | Groups several calls into one run. Without it, each call is its own run. |
+
+## Claude Code
+
+Set these where Claude Code runs, then restart it:
+
+```bash
+export ANTHROPIC_BASE_URL=https://eu.cloud.uncoil.dev/api/gateway/anthropic
+export ANTHROPIC_CUSTOM_HEADERS="x-uncoil-key: uncoil_sk_live_...
+x-uncoil-user: your-name"
+```
+
+## Codex
+
+Add a provider to `~/.codex/config.toml` and select it:
+
+```toml
+model_provider = "uncoil"
+
+[model_providers.uncoil]
+name = "Uncoil gateway"
+base_url = "https://eu.cloud.uncoil.dev/api/gateway/openai/v1"
+env_key = "OPENAI_API_KEY"
+wire_api = "responses"
+env_http_headers = { "x-uncoil-key" = "UNCOIL_API_KEY" }
+http_headers = { "x-uncoil-user" = "your-name" }
+```
+
+## Your own app
+
+Change the base URL and add the header. With the OpenAI SDK:
+
+```ts
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  baseURL: "https://eu.cloud.uncoil.dev/api/gateway/openai/v1",
+  defaultHeaders: { "x-uncoil-key": process.env.UNCOIL_API_KEY },
+});
+```
+
+With the Anthropic SDK:
+
+```ts
+import Anthropic from "@anthropic-ai/sdk";
+
+const anthropic = new Anthropic({
+  baseURL: "https://eu.cloud.uncoil.dev/api/gateway/anthropic",
+  defaultHeaders: { "x-uncoil-key": process.env.UNCOIL_API_KEY },
+});
+```
+
+## What is recorded
+
+Each call becomes one model step: the request, the reply (long ones are shortened), the model, input and output tokens, the cost from your project's prices, the time taken and the status. A reply with an error status is marked as failed. Your project's redaction rules and plan limits apply, the same as for the SDKs.
+
+## Limits
+
+- Anthropic and OpenAI for now.
+- The gateway adds one network hop. For the lowest latency, or for tool calls and agent steps beyond model calls, use an [SDK](/docs/quickstart).
