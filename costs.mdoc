@@ -18,6 +18,21 @@ The costs endpoint behind the Costs page, `GET /api/projects/{projectId}/costs`,
 
 Each trace takes the first value its steps carry for the key. Traces without the key are grouped under `(unset)`. A key that is not valid is ignored. Like the rest of the dashboard data, the endpoint needs a signed-in session, not a project key.
 
+## Cost doctor
+
+The Costs page ends its top section with a **Cost doctor**: up to six fixes for the last 7 days, ranked by the dollars each would save in a week. It uses plain rules over the token counts and costs already stored. No model is called, and nothing is sent anywhere.
+
+| Fix | What triggers it | What the saving is |
+| --- | --- | --- |
+| Model too big | 20 or more calls on one model with at most 1,500 input and 300 output tokens | The same tokens priced on a cheaper model from the same provider (list prices) |
+| Repeated calls | The same prompt sent to the same model more than once inside one run | The cost of every call after the first |
+| Runaway retries | A run with three or more retried calls | The cost of those retried calls |
+| Huge prompts | Calls with 8,000 or more input tokens | An estimate: 30% of those input tokens at the model's input price |
+
+Savings are estimates, so the page says "up to". Models that are not in the list prices are left out of the model and prompt rules. Click **See ... spend** on a fix to filter the page to that model. If nothing crosses a threshold the section says so.
+
+Projects with the weekly summary on get the top three fixes in the Monday email and Slack message, with a link to this page.
+
 ## Record tokens and cost
 
 On a manual span, record what the call used with `step.set`:
