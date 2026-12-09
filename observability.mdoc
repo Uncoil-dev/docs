@@ -28,6 +28,8 @@ Above the trace list, **Error groups** puts similar errors together (ids, emails
 
 When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
 
+Resolve a group once you have fixed it, and Uncoil keeps watching for it. If the same error shows up in a new run, the group comes back on the list and you get one alert in the dashboard and on the project's Discord, Slack and Teams channels, linked to that run. New runs are checked every 10 minutes. Resolve the group again to keep watching.
+
 The project home starts with **Yesterday's failures**: the three open error groups from the last whole day (UTC) that hit the most users. Each one says whether it is new, up, down or steady against the day before, shows its likely fix, and links to its failing traces. Resolved groups are left out until they come back.
 
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
