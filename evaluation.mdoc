@@ -47,6 +47,17 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, or Policy compliance. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
 
+### Use your own AI account
+
+AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+
+- **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
+- **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
+
+Keys are encrypted before they are stored and only their last four characters are shown again. Only project administrators can add or remove them.
+
+Claude, ChatGPT and Grok subscriptions can not be used to sign in here: those providers do not allow other services to use a subscription login, so use an API key from them, or OpenRouter.
+
 ## Score new steps automatically
 
 Turn on **Grade new steps automatically** to have an evaluator grade incoming steps as they are ingested. When it is off, the evaluator only runs when called by hand or from an experiment.
