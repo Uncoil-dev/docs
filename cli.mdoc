@@ -244,6 +244,8 @@ These commands are written but not released yet. They are not in the published p
 | `uncoil fix <runId> "what fixed it"` | Save a note on what fixed a failed run. |
 | `uncoil verify <runId> [--since 2h\|<date>\|<release>]` | Check whether a fix worked: runs that failed the same way since the fix, against before it. Exits `1` while it still fails. See [Save what fixed a failure](/docs/fix-ledger). |
 | `uncoil report <runId> [--include-io]` | Print a Markdown postmortem of one run to paste into an issue or pull request. |
+| `uncoil kill --run <runId>\|--agent <name>\|--project [--reason "why"]` | Turn on the remote kill switch for one run, one agent or the whole project (Pro and Team). See [Spend Guard](/docs/spend-guard#kill-switch). |
+| `uncoil resume --run <runId>\|--agent <name>\|--project` | Clear the kill switch so new guarded runs can start. Works on every plan. |
 
 ## Exit codes
 
