@@ -247,7 +247,7 @@ These `UncoilClient` options, and the environment variables behind them, change 
 
 - `enabled=False` makes the client a no-op. Your code still runs, but nothing is sent and no key is needed. To do this without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. The argument wins over the variable, and the variable is read when the client is created.
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
-- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. It is on unless the environment is `production`; pass `failure_links=True` or `False` to choose.
+- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
 - `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
