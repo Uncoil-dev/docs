@@ -56,7 +56,7 @@ The answer is one of:
 | Too early to tell | Fewer than 20 runs since the fix. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
 
-Use `--since` to start from a different point: `2h`, `7d`, a date, or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
+Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
 
 `verify` exits with 1 while the failure still happens, so it can fail a CI job after a deploy. It exits 0 for every other answer and 2 for a usage mistake or an error.
 
