@@ -1,0 +1,114 @@
+---
+slug: migrate-from-portkey
+title: Move from Portkey to Uncoil
+description: Keep your Portkey logs, map Portkey metadata and trace headers to Uncoil fields, and decide what replaces the gateway before you switch it off.
+section: Connect
+order: 9.7
+contentType: guide
+---
+
+# Move from Portkey to Uncoil
+
+This guide is for small teams that used Portkey's Dev or Pro plan for logs and cost, and now need a new home for that data. Portkey is two things at once: a gateway that routes your model calls, and a log of those calls. Uncoil replaces the log. This page shows how to move the log and what to do about the gateway.
+
+For the general idea of moving from a logging proxy to tracing, see [Migrate from proxy-based LLM logging](/docs/migrate-from-proxy-logging).
+
+## Why teams are moving
+
+As of 9 December 2026:
+
+- Palo Alto Networks announced it would buy Portkey on 30 April 2026 and completed the deal on 29 May 2026. Portkey is now sold as Prisma AIRS AI Gateway.
+- portkey.ai/pricing now redirects to a Palo Alto page that offers demos, not sign-ups or prices.
+- Palo Alto said it will keep supporting existing and new Portkey customers. We have not seen a notice that ends the Dev or Pro plans, and we could not check whether those accounts still work.
+- The open-source gateway's last commit is from 25 May 2026.
+
+If your Portkey account still works, nothing needs to happen today. Saving your logs first costs little.
+
+## Step 1: export your logs
+
+Portkey keeps logs for 3 days on Dev and 30 days on Pro. To keep them, open **Exports** in the Portkey app, click **Request Data**, pick the time range and fields, then start the job and download the file. Each job holds up to 50,000 logs, as JSON lines. The same export is available through Portkey's API with a key that has the `logs.export` scope.
+
+Keep this file as your archive. Uncoil's importer does not read Portkey's export layout yet: Portkey records cost in cents and uses its own field names for tokens and timing, so importing it as `gateway-json` would give wrong numbers. Use the export for lookups and reports, and let Uncoil start with new runs.
+
+## Step 2: map your headers
+
+Portkey reads labels from `x-portkey-*` headers or the matching SDK options. Uncoil reads them from fields set once on the SDK, or on one step.
+
+| Portkey | Uncoil |
+| --- | --- |
+| `_user` in `x-portkey-metadata`, or the OpenAI `user` field | `endUserId` (`end_user_id` in Python) |
+| Other keys in `x-portkey-metadata` | `metadata`, or `tags` for short labels you filter on |
+| `x-portkey-trace-id` | Not needed. Each `traceAgent` call (`trace_agent` in Python) starts its own run |
+| `x-portkey-span-id`, `x-portkey-parent-span-id`, `x-portkey-span-name` | Not needed. Steps nest by where they run in your code |
+| A conversation id you kept in metadata | `sessionId` (`session_id`) |
+| Feedback with a trace id and a value from -10 to 10 | `feedback()` on the client, as a thumb, a star rating or text. See [Feedback and scores](/docs/feedback-and-scores) |
+| Prompt slug | `promptVersionId` on the model call, if you move prompts into [Prompts](/docs/prompts) |
+
+Portkey metadata values are strings of up to 128 characters. Uncoil metadata takes any JSON value, so you can store numbers and flags as they are. The rules are in [Tags and metadata](/docs/tags-and-metadata).
+
+## Step 3: add Uncoil next to Portkey
+
+Portkey documents an OpenAI SDK setup that points the client at its gateway. If you use that setup, wrap the same client and leave Portkey in place:
+
+```ts
+import OpenAI from "openai";
+import { PORTKEY_GATEWAY_URL } from "portkey-ai";
+import { wrapOpenAI, traceAgent } from "@uncoil.dev/sdk";
+
+// Unchanged: the call still goes through Portkey.
+const openai = wrapOpenAI(new OpenAI({
+  apiKey: process.env.PORTKEY_API_KEY,
+  baseURL: PORTKEY_GATEWAY_URL,
+}));
+
+export const researchAgent = traceAgent(async (question: string) => {
+  const reply = await openai.chat.completions.create({
+    model: "@openai/your-model-id",
+    messages: [{ role: "user", content: question }],
+  });
+  return reply.choices[0].message.content;
+}, { name: "research-agent" });
+```
+
+In Python, call `uncoil.init()` once at startup. It records calls made with the OpenAI client whatever base URL the client uses.
+
+If you call Portkey through its own `portkey-ai` client instead of the OpenAI SDK, switch that code to the OpenAI SDK setup above first, so the Uncoil wrapper can see the calls. Then add `endUserId` and `sessionId` to `traceAgent`, matching the `_user` and conversation ids you sent to Portkey.
+
+## Step 4: decide what replaces the gateway
+
+Uncoil records what your agent did. It does not route calls. Go through each gateway job you use:
+
+- **Provider keys.** Portkey held your provider keys in its catalog or as virtual keys. Create keys with each provider and keep them in your own secret store.
+- **Model names.** Portkey model names carry a provider prefix, such as `@openai/...`. Provider APIs take the plain model id, so drop the prefix when you call them directly, and use the plain id in your Uncoil rate card.
+- **Retries and fallbacks.** If you relied on Portkey configs for retries or fallbacks, either keep a gateway for that job, including Portkey's MIT-licensed open-source gateway on your own server, or add retries to your own code. With the Uncoil wrapper inside your code, each attempt your code makes shows as its own model call in the run. Retries done inside a gateway happen out of sight of your code, so they show as one call.
+- **Caching and guardrails.** Uncoil does neither. Keep the gateway if you need them.
+- **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts) can warn you about spend.
+
+## Step 5: set your prices
+
+Portkey priced each call for you. Uncoil records token counts exactly as the provider returns them and leaves cost at zero until you pass your own rates with `calculateCost` (`calculate_cost` in Python). See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+
+## Step 6: run both for a week, then switch Portkey off
+
+1. Compare Portkey's request count with the model calls in Uncoil for a few days.
+2. Compare token totals per model. Portkey shows cost in cents; Uncoil shows dollars, and only after you add your rates.
+3. Filter both by user and check the same people come back.
+4. Point your client at the provider, or at the gateway you kept, and remove the Portkey key and headers.
+
+## What does not move
+
+Prompts, configs, guardrails, budgets and Portkey feedback have no import. Recreate the prompts you use in Uncoil, and keep the export file for your old logs.
+
+## Sources
+
+Portkey facts on this page were read on 9 December 2026:
+
+- [Palo Alto Networks to acquire Portkey](https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-to-acquire-portkey-to-secure-the-rise-of-ai-agents) and [the completed acquisition](https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-completes-acquisition-of-portkey-to-secure-ai-agents.html)
+- [Portkey logs export docs](https://portkey.ai/docs/product/observability/logs-export) and [plan comparison](https://portkey.ai/docs/product/product-feature-comparison)
+- [Portkey metadata docs](https://portkey.ai/docs/product/observability/metadata) and [traces docs](https://portkey.ai/docs/product/observability/traces)
+- [Portkey's open-source gateway](https://github.com/Portkey-AI/gateway)
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) to create a project and get a key.
+- [Move to Uncoil from another tool](/docs/switching) for the general plan.
