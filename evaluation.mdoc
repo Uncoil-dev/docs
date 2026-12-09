@@ -47,6 +47,15 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, or Policy compliance. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
 
+### Check an AI judge against your own labels
+
+Before you switch an AI judge on, see how often it agrees with you. Open the evaluator and press **Compare with my labels**. Uncoil runs the judge on your newest runs that you already marked Good or Bad, either with a thumbs up or down on a run or in Human review, and shows how many it got the same as you, for example "Agrees with you on 8 of 10 runs (80%)".
+
+- It looks at up to 10 runs and needs at least 3 labelled runs. Labels such as Needs work and Unsure are left out, because they do not say pass or fail.
+- Below the result you see which runs it passed that you marked Bad, which it failed that you marked Good, and a link to each run that you disagreed on.
+- Each run uses one AI check, counted against the same limits as live grading. If today's checks run out it stops and reports what it compared. On your own model account it is not counted.
+- If the number is low, change the rubric and compare again before switching the judge on.
+
 ### Use your own AI account
 
 AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
