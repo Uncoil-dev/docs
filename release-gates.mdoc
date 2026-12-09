@@ -69,6 +69,75 @@ Uncoil shows the evidence; it does not block a release on its own. Write the gat
 
 Rows marked **Changed** have no expected answer to settle them. Read them before you promote, or add an expected answer to the dataset row so the next comparison can judge it.
 
+## Run evals from code
+
+`Eval` in the TypeScript and Python SDKs runs your agent over a list of test cases in your own pipeline, scores each answer, and fails the build when the pass rate drops below your minimum or a case that passed on `main` now fails. Each case is also recorded as a run, so a failing case opens as a trace.
+
+```typescript
+import { Eval, includes } from "@uncoil.dev/sdk";
+
+await Eval("support answers", {
+  data: [{ name: "refund window", input: "How long do I have to ask for a refund?", expected: "30 days" }],
+  task: (question) => answerQuestion(question),
+  scores: [includes],
+  minPassRate: 0.9,
+  baseline: "eval-main.json",
+  out: "eval-results.json",
+});
+```
+
+```python
+import uncoil
+
+uncoil.Eval(
+    "support answers",
+    data=[{"name": "refund window", "input": "How long do I have to ask for a refund?", "expected": "30 days"}],
+    task=answer_question,
+    scores=[uncoil.includes],
+    min_pass_rate=0.9,
+    baseline="eval-main.json",
+    out="eval-results.json",
+)
+```
+
+| Option | What it does |
+| --- | --- |
+| `data` | The cases: `input`, plus optional `name` (must be unique), `expected` and `metadata`. A function returning cases works too. |
+| `task` | Your agent. Gets the case input and returns the answer. A task that throws is a failed case with its error. |
+| `scores` | Scorers that return 0 to 1 or true/false. `exactMatch` / `exact_match` and `includes` are built in. |
+| `threshold` | A case passes when every score is at least this. Defaults to 1. |
+| `minPassRate` / `min_pass_rate` | Lowest share of passing cases. Defaults to 1, so every case must pass. |
+| `baseline` | Results file from `main`. A case that passed there and fails now fails the eval. A missing file prints a warning and skips this check. |
+| `out` | Where to write this run's results. |
+| `trace` | Set to false to skip recording runs. |
+
+The eval exits with code 1 when it fails, so the CI step fails. This workflow saves the results from `main` in the Actions cache and compares every pull request with the newest one:
+
+```yaml
+name: evals
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: eval-main.json
+          key: eval-main-${{ github.sha }}
+          restore-keys: eval-main-
+      - run: npm ci && npx tsx evals/support.eval.ts
+        env:
+          UNCOIL_API_KEY: ${{ secrets.UNCOIL_API_KEY }}
+      - if: github.ref == 'refs/heads/main'
+        run: cp eval-results.json eval-main.json
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: eval-main.json
+          key: eval-main-${{ github.sha }}
+```
+
 ## Gate a release in CI
 
 Run `uncoil check` from your pipeline to turn live run data into a pass or fail. It reads the runs tagged with a release, compares them with the limits you pass, prints one line per broken limit, and exits with code 1 when the gate fails (0 passes, 2 means a usage error).
