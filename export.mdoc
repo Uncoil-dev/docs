@@ -83,9 +83,15 @@ When one of your users asks you to erase their data, open the project **Settings
 
 Every run the id appears in is deleted as a whole, not only the steps that carry the id, because a run's other steps hold the same conversation. That covers steps and evaluation scores in analytics storage, and the run summary, session, comments, alerts, scores, annotations, evaluation results, share links and cached views in the dashboard. Kept runs are deleted too: an erasure request outranks keeping a run.
 
-Trace storage is cleared first. If that fails, nothing is deleted and you can try again. Afterwards the audit log has one **data.erase** entry with the run and step counts and a short reference, a hash of the id, so you can show the request was handled without storing the id itself.
+The dashboard copies are deleted first and trace storage last. If anything fails, you see an error: run it again with the same id and it finishes the rest. Afterwards the audit log has one **data.erase** entry with the run and step counts and a short reference, a keyed hash of the id, so you can show the request was handled without storing the id itself.
 
-Rows you copied into a dataset are separate copies and stay. Remove them from the dataset as well. Downloads you made earlier are outside Uncoil.
+What stays:
+
+- Rows you copied into a dataset or experiment are separate copies. Remove them there as well.
+- Cached charts can show the user's cost total for up to a day, until they refresh.
+- Trace storage removes the rows in the background, usually within minutes.
+- A run still in progress keeps sending steps. Wait until the user's runs have finished before deleting.
+- Downloads you made earlier are outside Uncoil.
 
 ## Handle exported files carefully
 
