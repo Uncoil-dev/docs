@@ -63,6 +63,10 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 
 See [Trace and inspect agent runs](/docs/observability) for the dashboard workflow, and [Instrument tool calls](/docs/tool-calls) for what to record around tools.
 
+## Finding similar runs
+
+**Find similar runs**, in the run's header, lists the other runs like this one in Tracing. If the run failed, it shows runs that failed at the same step with the same error (ids, paths and numbers in the message are ignored). If the run did not fail, it shows runs that took the same steps in the same order. It uses your recorded data only and makes no AI call, so it costs nothing. The button is not shown on the demo project.
+
 ## Sharing a run
 
 The Share button on a run makes a public, read-only link that needs no account. Before you create it you choose:
