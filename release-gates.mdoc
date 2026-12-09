@@ -91,3 +91,23 @@ npx @uncoil.dev/sdk check --release v1.4.0 --since 24h \
 | `--json` | Print the result as JSON. |
 
 Store the key as a repository secret named `UNCOIL_API_KEY`. A ready-to-rename GitHub Actions workflow is in the demo repository under `.github/workflows/uncoil-check.yml.example`.
+
+## Post eval results on pull requests
+
+The `eval-report` action posts one comment on each pull request with the eval pass rate and how it compares with `main`. It lists the cases that started failing and the ones that now pass, and updates the same comment on every push.
+
+Both files are JSON in this shape: `{ "cases": [{ "name": "refund-question", "passed": true }] }`.
+
+```yaml
+permissions:
+  pull-requests: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: Uncoil-dev/Uncoil/.github/actions/eval-report@main
+    with:
+      results: eval-results.json
+      baseline: main-eval-results.json # optional
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+Without a baseline, the comment shows this run's pass rate and says there is nothing from `main` to compare with yet.
