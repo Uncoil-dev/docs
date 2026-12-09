@@ -86,6 +86,7 @@ The SDKs do not enforce a naming scheme, so pick one and keep it consistent. The
 - Keep tags for categories, and put identifiers, counts and flags in `metadata`.
 - Use an opaque identifier for `endUserId`, such as your internal account id, rather than an email address or name.
 - Use one `sessionId` for the whole conversation, and reuse it across every run in that conversation.
+- The Sessions list draws a strip of small blocks under each session for its latest 24 steps: dark for LLM calls, yellow for tool calls, a black block with a cream x for a failed step and grey for anything else.
 - Keep `environment` to a small fixed set of names, for example `production` and `staging`.
 - Use a sortable value for `release`, such as a version number or a date, so releases line up in order.
 
