@@ -10,7 +10,7 @@ order: 18
 
 Export data when retention, warehouse analysis, or incident review requires a copy outside the dashboard. Decide whether the export contains raw inputs and outputs before choosing where to keep it.
 
-Uncoil has two kinds of export: a full project download as one JSON file, and CSV downloads of the table you are looking at.
+Uncoil has three kinds of export: a full project download as one JSON file, CSV downloads of the table you are looking at, and a button that sends one run to your own endpoint.
 
 ## Full project download
 
@@ -38,8 +38,8 @@ The file is named `uncoil-<project-name>-<YYYY-MM-DD>.json` and is streamed as i
 | Key | Contents |
 | --- | --- |
 | `exportedAt` | When the file was built, as a UTC timestamp. |
-| `project` | The project record. The API key hash, billing ids, and Slack, Teams and Discord webhook addresses are removed. |
-| `data` | One array per project table: runs, sessions, alerts and alert rules, comments, saved views, dashboards, prompts and prompt versions, datasets and their rows, scores, annotations, evaluators, evaluation jobs and results, experiments, resilience runs, audit logs, and more. Slack and webhook addresses on alert rules and the web address of webhook and Slack automations are removed. |
+| `project` | The project record. The API key hash, billing ids, and Slack, Teams, Discord and run endpoint addresses and secrets are removed. |
+| `data` | One array per project table: runs, sessions, alerts and alert rules, comments, saved views, dashboards, prompts and prompt versions, datasets and their rows, scores, annotations, evaluators, evaluation jobs and results, experiments, resilience runs, audit logs, and more. Slack and webhook addresses and signing secrets on alert rules and the web address of webhook and Slack automations are removed. |
 | `analytics` | Raw `spans` and `evaluation_scores` rows from analytics storage. |
 
 Internal caches used to speed up dashboards, and cost counters, are left out.
@@ -72,6 +72,37 @@ A traces export with the Trace ID, Latency, Cost, and a `customer_tier` metadata
 ```
 
 The last cell held `-`, so it was written with a leading `'`.
+
+## Send a run to your endpoint
+
+Open a run and select **Send to endpoint** to post that run and its steps as JSON to an address you control. Set the address first: in the project **Settings**, open **Send runs to your endpoint**, paste a public https address and, if you want to verify messages, a signing secret of 16 to 128 characters with no spaces. Only project admins can change it. The saved address and secret are never shown again; the page shows only the host and whether messages are signed.
+
+The button says `Sent to <host>` when your endpoint accepts the run, or gives the reason when it does not. Redirects are not followed, and local or private network addresses are refused. Each project can send up to six runs a minute.
+
+The body looks like this:
+
+```json
+{
+  "event": "run.exported",
+  "projectId": "k17...",
+  "exportedAt": "2026-12-09T10:05:00.000Z",
+  "dashboardUrl": "https://www.uncoil.dev/dashboard/k17.../runs/run_8f2c",
+  "run": { "id": "run_8f2c", "status": "failed", "spanCount": 12, "totalCostUsd": 0.021, "startedAt": "2026-12-09T10:00:00Z", "finishedAt": "2026-12-09T10:00:07Z", "primaryModel": "gpt-4o", "sessionId": null, "environment": "production", "release": null, "errorCount": 1 },
+  "spans": [
+    { "spanId": "s1", "spanType": "llm", "modelId": "gpt-4o", "latencyMs": 1840, "costUsd": 0.0042, "input": { "prompt": "..." }, "output": "...", "metadata": null, "errorMessage": null, "stackTrace": null }
+  ],
+  "spansTruncated": false
+}
+```
+
+Before anything leaves Uncoil:
+
+- Text in inputs, outputs, metadata and errors is scrubbed with the [redaction](/docs/redaction) rules of the project. API keys are hidden even when redaction is switched off.
+- Any field whose name looks like a secret (`authorization`, `api_key`, `token`, `password`, `cookie`, `secret` and similar) is dropped, at any depth.
+- Only a fixed list of step fields is sent, so columns added later stay private until they are added on purpose.
+- Up to 500 steps are sent. `spansTruncated` is `true` when there were more.
+
+With a signing secret, the request carries an `X-Uncoil-Signature: t=<unix seconds>,v1=<hex>` header. The value is an HMAC-SHA256 of `<t>.<raw request body>` made with your secret, the same scheme as [alert webhooks](/docs/alerts). Recompute it on your server, compare it in constant time, and reject messages whose `t` is more than a few minutes old.
 
 ## Handle exported files carefully
 
