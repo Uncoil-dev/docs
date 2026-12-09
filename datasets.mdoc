@@ -27,6 +27,16 @@ Paste import and the row editor accept up to 20,000 characters per column. Rows 
 
 Open **Datasets** in the project dashboard, create a dataset with a name that is unique in the project, then add rows one at a time or paste many at once. Editing or deleting a row is saved straight away.
 
+## Add a run from the trace panel
+
+Open any run in the trace panel and press **Add to test set** next to **Score this run**. The run's input becomes a new row that keeps a link back to the trace.
+
+- With no test set yet, one press creates a set called "Test set" and adds the run to it.
+- With one test set, one press adds the run to it.
+- With several, a small menu lists them and you pick one.
+
+A run already in the set is not added twice. The button is disabled when the run has no recorded input.
+
 ## Paste many rows
 
 The paste box accepts up to 500 rows at a time. It reads the pasted text in one of these formats:
