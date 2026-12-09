@@ -56,4 +56,11 @@ with uncoil.span("chat", type="llm", input=question) as step:
 
 You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit.
 
-When a step arrives with token counts but no cost (or a cost of zero), Uncoil uses the longest row name that matches the start of the step's model id to work out the cost. A provider prefix such as `openai/` is ignored when matching. A positive cost sent by your code always wins. A step with no matching price and no cost of its own stays at zero, and Uncoil does not guess.
+When a step arrives with token counts but no cost (or a cost of zero), Uncoil works out the cost in this order:
+
+1. A positive cost sent by your code always wins. A zero your code marks as known (`costKnown: true`, for example a local model) stays zero.
+2. Your project's prices: the longest row name that matches the start of the step's model id. A provider prefix such as `openai/` is ignored when matching.
+3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. These costs are marked as list prices.
+4. Otherwise the step stays at zero. Uncoil does not guess.
+
+List prices are standard rates, without batch, priority, regional or long-prompt pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.

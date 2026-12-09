@@ -96,7 +96,13 @@ The project line appears only when the server can say which project the key belo
 
 ## Cost shows as zero
 
-Uncoil does not guess prices. Provider wrappers store token usage but set cost to zero and mark the span `costKnown` false until you supply a `calculateCost` function (`calculate_cost` in Python) with your own rate card. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations). For manual spans, pass `costUsd` yourself.
+When a step arrives with token counts and no cost, Uncoil prices it from your project's own prices, then from public list prices. A cost still shows as zero when:
+
+- The model is not on the list, for example a new model, a fine-tune or a self-hosted model. Add its price under **Model Definitions** in the project settings, or pass `calculateCost` (`calculate_cost` in Python). See [Track model cost and latency](/docs/costs).
+- The step has no token counts. For manual spans, pass `inputTokens` and `outputTokens`, or `costUsd` yourself.
+- Your code sent a zero and marked it as known (`costKnown: true`), which Uncoil keeps.
+
+Steps recorded before list pricing was added are not re-priced.
 
 ## A model call appears twice
 
