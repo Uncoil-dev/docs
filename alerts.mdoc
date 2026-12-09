@@ -14,11 +14,12 @@ Uncoil checks every enabled rule on a schedule, about every five minutes. A rule
 
 ## Choose a metric
 
-Every rule uses one of five metrics. A rule fires when the value is greater than its limit.
+Every rule uses one of six metrics. A rule fires when the value is greater than its limit.
 
 | Metric | What it measures | Limit is |
 | --- | --- | --- |
 | Failed runs | Runs with a failed status inside the window | A count |
+| Failed steps | Steps that errored inside the window, counting steps in runs a retry later saved | A count. The form suggests 0, so any failed step alerts. |
 | Cost | Total cost of runs inside the window | US dollars |
 | Slow runs (p95) | The duration that 95 percent of runs finish within, inside the window | Seconds |
 | Minutes without runs | Time since the most recent run | Minutes |
