@@ -53,6 +53,17 @@ Some runs are worth holding on to, such as a failure you are still fixing or a r
 
 Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. The billing page shows how many runs the project keeps.
 
+## Choosing how long a project keeps data
+
+Project admins can shorten what a project keeps in **Project settings → Privacy**. There are two windows:
+
+- **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it.
+- **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
+
+Data older than a window is deleted once a day and cannot be brought back. Kept runs stay for their own 90 days whatever the traces window says.
+
+**Locking retention.** An organization admin can tick **Lock retention**. While it is locked, only organization admins can change either window; other project admins see them read-only, and their other privacy settings still save. On a personal project the owner can lock it. Locking and unlocking are recorded in the audit log.
+
 ## AI checks
 
 AI checks are AI judge grades and AI test grades that run on Uncoil's model. [Searches by meaning](/docs/observability#search-by-meaning) have their own daily limit (20 a day per project on Free, 200 on paid plans) and are not counted. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
