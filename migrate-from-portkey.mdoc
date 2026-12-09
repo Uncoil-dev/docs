@@ -28,9 +28,32 @@ If your Portkey account still works, nothing needs to happen today. Saving your 
 
 Portkey keeps logs for 3 days on Dev and 30 days on Pro. To keep them, open **Exports** in the Portkey app, click **Request Data**, pick the time range and fields, then start the job and download the file. Each job holds up to 50,000 logs, as JSON lines. The same export is available through Portkey's API with a key that has the `logs.export` scope.
 
-Keep this file as your archive. Uncoil's importer does not read Portkey's export layout yet: Portkey records cost in cents and uses its own field names for tokens and timing, so importing it as `gateway-json` would give wrong numbers. Use the export for lookups and reports, and let Uncoil start with new runs.
+## Step 2: bring the export into Uncoil
 
-## Step 2: map your headers
+`import` ships with the next SDK release and is not in the published package yet. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). When it is out, count first, then send:
+
+```bash
+npx @uncoil.dev/sdk import portkey-logs.jsonl --format portkey-json --dry-run
+npx @uncoil.dev/sdk import portkey-logs.jsonl --format portkey-json
+```
+
+| Portkey export field | In Uncoil |
+| --- | --- |
+| `id` | The span id, so a second import makes no duplicates |
+| `trace_id` | The run. Logs that share a trace id become one run |
+| `created_at` | The run's date |
+| `ai_model` | Model |
+| `req_units`, `res_units` | Input and output tokens |
+| `response_time` | Latency |
+| `cost` | Cost, converted from cents to dollars. A cost in another currency is left out |
+| `response_status_code` of 400 or more | A failed call with the status code |
+| `request`, `response` | Input and output |
+| `_user` in `metadata` | End user |
+| Other `metadata` keys and `ai_org` | Metadata, with the provider under `provider` |
+
+Imported runs are tagged `portkey-import`. Your Uncoil plan's retention still applies, so runs older than it are removed overnight. Keep the export file as well, since it is your full copy.
+
+## Step 3: map your headers
 
 Portkey reads labels from `x-portkey-*` headers or the matching SDK options. Uncoil reads them from fields set once on the SDK, or on one step.
 
@@ -46,7 +69,7 @@ Portkey reads labels from `x-portkey-*` headers or the matching SDK options. Unc
 
 Portkey metadata values are strings of up to 128 characters. Uncoil metadata takes any JSON value, so you can store numbers and flags as they are. The rules are in [Tags and metadata](/docs/tags-and-metadata).
 
-## Step 3: add Uncoil next to Portkey
+## Step 4: add Uncoil next to Portkey
 
 Portkey documents an OpenAI SDK setup that points the client at its gateway. If you use that setup, wrap the same client and leave Portkey in place:
 
@@ -74,7 +97,7 @@ In Python, call `uncoil.init()` once at startup. It records calls made with the 
 
 If you call Portkey through its own `portkey-ai` client instead of the OpenAI SDK, switch that code to the OpenAI SDK setup above first, so the Uncoil wrapper can see the calls. Then add `endUserId` and `sessionId` to `traceAgent`, matching the `_user` and conversation ids you sent to Portkey.
 
-## Step 4: decide what replaces the gateway
+## Step 5: decide what replaces the gateway
 
 Uncoil records what your agent did. It does not route calls. Go through each gateway job you use:
 
@@ -84,11 +107,11 @@ Uncoil records what your agent did. It does not route calls. Go through each gat
 - **Caching and guardrails.** Uncoil does neither. Keep the gateway if you need them.
 - **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts), on the paid plans, can warn you about spend.
 
-## Step 5: set your prices
+## Step 6: set your prices
 
 Portkey priced each call for you. In Uncoil a call's cost comes from your code, through `calculateCost` (`calculate_cost` in Python), or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
 
-## Step 6: run both for a week, then switch Portkey off
+## Step 7: run both for a week, then switch Portkey off
 
 1. Compare Portkey's request count with the model calls in Uncoil for a few days.
 2. Compare token totals per model, then cost once your prices are set. Portkey shows cost in cents and Uncoil in dollars.
