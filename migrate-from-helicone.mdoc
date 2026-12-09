@@ -31,7 +31,7 @@ Helicone keeps requests for a fixed time per plan (7 days on Hobby, 1 month on P
 HELICONE_API_KEY="your-helicone-key" npx @helicone/export --start-date 2026-09-01 --format jsonl --include-body
 ```
 
-Add `--region eu` if your account is in Helicone's EU region. Keep the JSONL format: the CSV export has no request id column, and Uncoil's importer skips rows without one. Helicone's pricing table lists data export from the Team plan and no API access on Hobby, so a smaller plan may not be able to export. The tool checks your key before it starts.
+Add `--region eu` if your account is in Helicone's EU region. JSONL is the better choice. The CSV export has no request id column, so the importer uses the response id instead. Pick one format and keep it, because the two give the same request different run ids. Helicone's pricing table lists data export from the Team plan and no API access on Hobby, so a smaller plan may not be able to export. The tool checks your key before it starts.
 
 ## Step 2: bring the export into Uncoil
 
@@ -46,14 +46,14 @@ Each Helicone request becomes one run tagged `gateway-import`, on its original d
 
 | Helicone export field | In Uncoil |
 | --- | --- |
-| `request_id` | The run and span id, so a second import makes no duplicates |
+| `request_id` (`response_id` in a CSV export) | The run and span id, so a second import makes no duplicates |
 | `request_created_at` | The run's date |
 | `model`, or else `request_model` | Model |
 | `prompt_tokens`, `completion_tokens` | Input and output tokens |
 | `delay_ms` | Latency |
 | `cost` | Cost in USD, as Helicone priced it |
 | `request_user_id` | End user |
-| `request_properties` | Run metadata, one key per property. Helicone's session id arrives as the `Helicone-Session-Id` key |
+| `request_properties` | Run metadata, one key per property. The `Helicone-Session-Id` property becomes the run's session |
 | `response_status` of 400 or more | A failed run with the status code |
 | `request_body`, `response_body` | Input and output, when you exported with `--include-body` |
 
