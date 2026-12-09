@@ -62,3 +62,12 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 4. Compare the prompt version, model and tool arguments against a known-good run.
 
 See [Trace and inspect agent runs](/docs/observability) for the dashboard workflow, and [Instrument tool calls](/docs/tool-calls) for what to record around tools.
+
+## Sharing a run
+
+The Share button on a run makes a public, read-only link that needs no account. Before you create it you choose:
+
+- **Expiry:** 1 day, 7 days (the default), 30 days or never. After that time the link stops working and sharing again makes a new one.
+- **Hide inputs and outputs:** the page then shows steps, timing and cost only. The text is never sent to the visitor.
+
+Turning a link off ends access at once. Project settings lists every live link under Privacy & retention, with **Unshare all** to turn them all off in one step. Viewers cannot create or turn off links.
