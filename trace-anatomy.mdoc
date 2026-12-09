@@ -19,13 +19,15 @@ A trace is the record of one agent run. It is made of spans: one root span for t
 
 ## Retries and recovered runs
 
-A run can hit an error and still finish. When one attempt fails and a retry inside the same run succeeds, the run's status follows its latest closing span by `createdAt`:
+A run can hit an error and still finish. When one attempt fails and a retry inside the same run succeeds, the run's status follows the closing span that ends last (its `createdAt` plus `latencyMs`):
 
 - An `error` followed by a later `run_end` ends the run **completed**. The run keeps `errorCount`, the number of error spans it hit, so a completed run with an `errorCount` above zero is a recovered run.
 - A `run_end` followed by a later `error` ends the run **failed**.
 - Spans that arrive out of order do not undo a later outcome, and a cancelled run stays cancelled.
 
 Recovered runs do not count toward the failed-run total, the project error rate or the [Failed runs alert](/docs/alerts). The error span itself stays in the trace, so you can still open the failed attempt and see what went wrong.
+
+On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden. A run with errors and no closing span yet counts as failed.
 
 When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
 
