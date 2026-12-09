@@ -14,7 +14,7 @@ Uncoil checks every enabled rule on a schedule, about every five minutes. A rule
 
 ## Choose a metric
 
-Every rule uses one of six metrics. A rule fires when the value is greater than its limit.
+Every rule uses one of eight metrics. A rule fires when the value is greater than its limit.
 
 | Metric | What it measures | Limit is |
 | --- | --- | --- |
@@ -24,6 +24,10 @@ Every rule uses one of six metrics. A rule fires when the value is greater than 
 | Slow runs (p95) | The duration that 95 percent of runs finish within, inside the window | Seconds |
 | Minutes without runs | Time since the most recent run | Minutes |
 | Steps | The number of steps (spans) in the longest run inside the window | Steps. The form suggests 100. |
+| Failures vs before | How many percent more failed runs the window has than the window just before it | A percent. The form suggests 50. |
+| Spend vs before | How many percent more spend the window has than the window just before it | A percent. The form suggests 50. |
+
+The two "vs before" metrics compare the window with the one of the same length right before it. If the earlier window had no failures or spend, there is nothing to compare to and the value stays 0.
 
 Failed runs counts only runs whose final status is failed. A run that hit an error and then finished after a retry ends completed and is not counted; see [Retries and recovered runs](/docs/trace-anatomy#retries-and-recovered-runs). Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
 
