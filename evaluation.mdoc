@@ -45,7 +45,7 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 ## AI judges
 
-Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, or Policy compliance. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
 
 ### Use your own AI account
 
@@ -72,6 +72,12 @@ Turn on **Grade new steps automatically** to have an evaluator grade incoming st
 Each AI judge grade is one model call. The form shows an estimate per grade, and per day when a cap is set. Code rules are free and instant, so no cap is needed.
 
 On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free checks can also pause for the rest of the month when the shared monthly budget for them runs out. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil; your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
+
+### Catch green runs that look wrong
+
+A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
+
+Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
 
 ### Example
 
