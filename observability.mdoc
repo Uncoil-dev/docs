@@ -17,9 +17,10 @@ An agent trace is the connected record of a run: the root request, child spans, 
 3. Inspect the input and output at the boundary where the behavior changed.
 4. Compare the prompt version, model, tool arguments, and quality scores.
 
-The trace panel summary also flags two patterns worth a look:
+The trace panel summary also flags a few patterns worth a look:
 
 - **Looped.** A tool called three or more times with the same input and the same result is shown as `Looped x<count> · <tool>`. Select it to jump to the first of those calls. Calls that return something new each time, such as polling or paging, are not counted. Key order and whitespace in JSON inputs and results do not matter.
+- **Said done, did nothing.** The agent's last answer claims it finished something ("I've updated…", "successfully", "all set"), but no tool step in the run succeeded with a result. Select the chip to jump to that answer. It sits next to the `Looped` chip and is not shown when content capture is off.
 - **Empty tool results.** The number of tool calls that succeeded but returned nothing: a blank value, `null`, an empty array or object, or a "no results" message. Failed calls and calls whose content was not recorded are left out.
 
 ## Find the errors that hit the most people
@@ -31,5 +32,19 @@ When the error matches a common cause, such as a rate limit, a timeout, a contex
 The project home starts with **Yesterday's failures**: the three open error groups from the last whole day (UTC) that hit the most users. Each one says whether it is new, up, down or steady against the day before, shows its likely fix, and links to its failing traces. Resolved groups are left out until they come back.
 
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
+
+## Spot unhappy users in a session
+
+Uncoil reads the last user message of each run in a session with simple rules. No AI model or key is needed, and nothing leaves Uncoil. It marks a turn when the user:
+
+- **Said it was wrong.**
+- **Asked for a person.**
+- **Sounded frustrated.**
+- **Asked the same thing again.**
+- **Rephrased the last ask.**
+
+The session gets the label **Possible frustration** when any of the first three marks appear. It gets **Stuck x3** (or a higher count) when the same ask comes up three or more times in a row, repeated or rephrased.
+
+These are hints, not verdicts. The rules are tuned for English, so sarcasm and other languages can be missed.
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
