@@ -106,3 +106,13 @@ If a field is not set, Uncoil stores an empty string for the string fields and a
 ## Where they show up
 
 Use these fields to filter runs in the dashboard. Start with [Trace and inspect agent runs](/docs/observability) for the dashboard workflow.
+
+### The environment switch
+
+Tracing and Costs have an environment switch in the page header, next to the time range. It lists the environments your project sent traces from in the last 90 days, busiest first. Pick one, for example `production`, and the page shows only runs from it.
+
+The pick is remembered for each project in your browser. Open Costs or Sessions after picking `production` on Tracing and they already show production only. Choose **All environments** to clear it. A link that names an environment, for example one a teammate shared, always opens on that environment.
+
+### Eval runs on the Sessions page
+
+Runs from the SDK eval runner (`Eval()` in TypeScript and Python) mark their first step with the metadata key `eval`. The Sessions page leaves these runs out by default, so test cases don't crowd out real conversations, and the totals and environment menu follow the same rule. Choose **Show eval runs** in the Sessions header to include them. Opening a single session directly always shows all of its runs.
