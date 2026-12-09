@@ -60,7 +60,7 @@ Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a
 
 `verify` exits with 1 while the failure still happens, so it can fail a CI job after a deploy. It exits 0 for every other answer and 2 for a usage mistake or an error.
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API, and on the Tracing page a resolved error group shows the same line, counted from when you resolved it.
+The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API.
 
 ## How failures are grouped
 
