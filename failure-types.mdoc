@@ -19,15 +19,15 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Type | What it means | How it's decided |
 |---|---|---|
 | Stopped by a limit | The [Spend Guard](/docs/spend-guard) stopped the run at its cost cap, or the kill switch stopped it. | The run's `guard_stop` step |
-| Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls. Calls whose results change (polling, paging) don't count. |
+| Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls (5 in a run that raised no error, since reading the same thing a few times can be on purpose). Calls whose results change (polling, paging) don't count. |
 | Timed out | A step or the run ran out of time. | A timed-out step, or an error that says timeout or deadline |
 | Model call failed | The request to the model failed: rate limit, overload, context too long, bad key or a server error. | The first failing step is a model call |
-| Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error that mentions validation, a schema, a missing or required argument, or an unknown tool |
+| Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error about an invalid, missing or required argument or field, or an unknown tool. Other validation errors, such as a declined payment, stay a Tool error. |
 | Bad output format | The output couldn't be parsed or didn't match the expected shape. | A parse or validation error such as `JSONDecodeError` |
 | Tool error | A tool ran and returned an error. | The first failing step is a tool call |
 | Claimed without doing | The answer says it refunded, cancelled, booked or sent something, but no successful step did it. | The final answer's claim has no matching successful tool call |
 | Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
-| Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer |
+| Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer: an SSN next to the words SSN or social security, or a live secret key |
 | Other error | An error that doesn't fit any type above. | Fallback |
 
 Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
