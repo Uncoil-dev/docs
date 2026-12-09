@@ -80,7 +80,7 @@ Errors are JSON with an `error` message, and some include a `code`.
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `202` | Accepted. The body is `{"ok": true, "spanId": "..."}`. | Nothing. The `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers show the per-minute limit, how many are left, and the seconds until it resets. |
+| `202` | Accepted. The body is `{"ok": true, "spanId": "..."}`. A span id already stored in the last 24 hours gets `"duplicate": true` and is not stored or counted again, so an SDK resending spans after a crash never double-counts. | Nothing. The `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers show the per-minute limit, how many are left, and the seconds until it resets. |
 | `401` | `Invalid API key`: the header is missing, the key is malformed, or it was deleted. | Send `Authorization: Bearer <key>` with a current key from the API keys page. |
 | `401` with code `wrong_region` | The key belongs to the other region. | Send to the `ingestUrl` in the response. |
 | `403` with code `key_paused` | The key was paused after repeated rate-limit errors. | Create a new key on the API keys page and slow down. |
