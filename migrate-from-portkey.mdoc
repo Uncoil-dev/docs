@@ -79,10 +79,10 @@ If you call Portkey through its own `portkey-ai` client instead of the OpenAI SD
 Uncoil records what your agent did. It does not route calls. Go through each gateway job you use:
 
 - **Provider keys.** Portkey held your provider keys in its catalog or as virtual keys. Create keys with each provider and keep them in your own secret store.
-- **Model names.** Portkey model names carry a provider prefix, such as `@openai/...`. Provider APIs take the plain model id, so drop the prefix when you call them directly, and in your Uncoil model prices.
+- **Model names.** Portkey model names carry a provider prefix, such as `@openai/...`. Provider APIs take the plain model id, so drop the prefix when you call them directly, and make your Uncoil model price rows match the plain id.
 - **Retries and fallbacks.** If you relied on Portkey configs for retries or fallbacks, either keep a gateway for that job, including Portkey's MIT-licensed open-source gateway on your own server, or add retries to your own code. With the Uncoil wrapper inside your code, each attempt your code makes shows as its own model call in the run. Retries done inside a gateway happen out of sight of your code, so they show as one call.
 - **Caching and guardrails.** Uncoil does neither. Keep the gateway if you need them.
-- **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts) can warn you about spend.
+- **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts), on the paid plans, can warn you about spend.
 
 ## Step 5: set your prices
 
