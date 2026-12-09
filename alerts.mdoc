@@ -93,6 +93,16 @@ Each budget message names the end user who spent the most in the period and that
 
 To stop a single user's calls once they reach a daily amount, rather than be told about it, use the [per-user daily cap](/docs/spend-guard#cap-what-one-user-can-spend-per-day).
 
+## Setup notices
+
+Uncoil also watches your setup and tells you when it breaks, without any rule to create. A yellow **Your setup broke** box appears at the top of the project overview, and the addresses used by your alert rules get one email per new problem. A project with no alert email only sees the box. A notice closes by itself when the problem is fixed. It opens when:
+
+- **An export is failing.** An active automation's last send failed. The notice includes the reason, for example a 404 from a webhook.
+- **An evaluator was switched off.** You switched an evaluator off in the last 7 days, so new runs are no longer scored by it.
+- **No data is arriving.** A project that used to send runs has sent none for 24 hours. Uncoil stops flagging it after 14 days.
+
+Checks run hourly.
+
 ## Check your setup
 
 1. Create a rule with a low limit and a short window.
