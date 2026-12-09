@@ -1,0 +1,56 @@
+---
+slug: failure-types
+title: See why runs fail and what it costs
+description: Every finished run gets one of a fixed list of failure types, decided by rules from your trace data, with the step that proves it and the impact of each type.
+section: Observe
+order: 10.5
+---
+
+# See why runs fail and what it costs
+
+The **Failures** page answers three questions: why do our runs fail, which reason costs us most, and is it getting better. A few minutes after a run finishes, Uncoil gives it one failure type from a fixed list, with a one-line reason and the step that shows it. The list is the same in every project, so you can compare weeks and releases.
+
+Failure types are decided by rules from the steps you already send. No model is called, no AI key is needed, and labels don't count toward your span quota. They work on every plan, for chat agents and for batch or API agents alike.
+
+## The failure types
+
+Each failed run gets exactly one type. When more than one fits, the first one in this list wins. For example, a run that looped and then timed out is **Looped**.
+
+| Type | What it means | How it's decided |
+|---|---|---|
+| Stopped by a limit | The [Spend Guard](/docs/spend-guard) stopped the run at its cost cap, or the kill switch stopped it. | The run's `guard_stop` step |
+| Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls. Calls whose results change (polling, paging) don't count. |
+| Timed out | A step or the run ran out of time. | A timed-out step, or an error that says timeout or deadline |
+| Model call failed | The request to the model failed: rate limit, overload, context too long, bad key or a server error. | The first failing step is a model call |
+| Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error that mentions validation, a schema, a missing or required argument, or an unknown tool |
+| Bad output format | The output couldn't be parsed or didn't match the expected shape. | A parse or validation error such as `JSONDecodeError` |
+| Tool error | A tool ran and returned an error. | The first failing step is a tool call |
+| Claimed without doing | The answer says it refunded, cancelled, booked or sent something, but no successful step did it. | The final answer's claim has no matching successful tool call |
+| Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
+| Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer |
+| Other error | An error that doesn't fit any type above. | Fallback |
+
+Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
+
+## Read the impact of a type
+
+The top of the page shows how many runs had a failure and their share of all runs, how many recovered, what those runs cost and how much of that came after the failing step, and the change against the period before.
+
+The chart shows failed runs per hour (ranges up to two days) or per day. The five most common types have their own band; the rest are grouped as **Other**. The list under it ranks every type by runs or by cost, with its share, its trend and a **New** mark when it had no runs in the period before.
+
+Pick a type to see its impact card:
+
+- **Runs**: how many runs had this type, their share of failed runs, and how many recovered.
+- **Users affected**: distinct end users, when you send a user id with your runs.
+- **Frustrated**: runs where the user wrote again and the reply reads as negative, out of the runs where the user wrote again at all. Runs with no follow-up message don't count either way.
+- **Cost**: what the runs cost, and how much of it was spent after the failing step.
+- **Time to fail**: the average time from the start of the run to the end of the failing step.
+- **Trend**: the change against the period before, with its run count.
+
+## Get better labels
+
+- Mark tool steps as tool calls and model steps as model calls. The SDKs do this for you. Generic OpenTelemetry spans without a tool or model name tend to land in **Other error**.
+- Send an end-user id, so **Users affected** is filled in.
+- Keep payload capture on for the final answer if you want **Claimed without doing**, **Gave up** and **Unsafe answer**. These read the answer text.
+
+Labels are kept for as long as your plan keeps run data, and they're deleted with the run.
