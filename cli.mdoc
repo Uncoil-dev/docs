@@ -241,12 +241,14 @@ These commands are written but not released yet. They are not in the published p
 | `uncoil check --release <tag> [--max-fail-rate 0.05] [--max-p95 4000] [--max-avg-cost 0.1] [--allow-empty]` | Pass or fail a release against limits. Exits `1` on fail and `2` on bad usage. |
 | `uncoil guard simulate --max-cost 2 [--max-steps 20] [--last 100]` | Replay your recent runs against a cost cap or step limit. Read-only. |
 | `uncoil fix <runId> "what fixed it"` | Save a note on what fixed a failed run. |
+| `uncoil verify <runId> [--since 2h\|<date>\|<release>]` | Check whether a fix worked: runs that failed the same way since the fix, against before it. Exits `1` while it still fails. See [Save what fixed a failure](/docs/fix-ledger). |
 | `uncoil report <runId> [--include-io]` | Print a Markdown postmortem of one run to paste into an issue or pull request. |
 
 ## Exit codes
 
 - `0`: the command succeeded. For `doctor`, no check failed.
 - `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
+- `1` from `verify`: the failure still happens after the fix; `verify` uses `2` for errors too.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
 ## Common errors
