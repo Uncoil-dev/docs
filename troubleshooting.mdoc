@@ -36,7 +36,7 @@ If you set `sampleRate` (`sample_rate` in Python) below 1, only that share of ru
 
 ## Too much data (rate limits)
 
-When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receiving too much data from this app`, and the spans sent at that moment are lost. Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
+When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receiving too much data from this app`, and the spans sent at that moment are kept on disk and sent the next time the app starts (unless the spool is turned off). Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
 
 ## SDK warning codes
 
