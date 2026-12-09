@@ -86,6 +86,8 @@ Every change to a dataset raises its version number: adding, editing, or deletin
 
 When an experiment compares an output with the expected answer, the check ignores letter case, leading and trailing spaces, and repeated whitespace. `Thursday.` and ` thursday. ` count as the same answer; `Thursday` and `Thursday.` do not.
 
+On the Experiments page, every row of a comparison is labelled a regression (the candidate got worse or started failing), an improvement, a tie, or changed (the answers differ and there is no expected answer to judge by). The filter buttons show the counts, for example "3 regressions". Turn on "Show output diff" to see the candidate's answer with added words highlighted and dropped words struck through.
+
 ## Limits
 
 - Paste import: 500 rows per batch.
