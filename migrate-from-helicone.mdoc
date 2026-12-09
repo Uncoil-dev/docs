@@ -1,0 +1,140 @@
+---
+slug: migrate-from-helicone
+title: Move from Helicone to Uncoil
+description: Export your Helicone request history, map Helicone headers to Uncoil fields, and replace proxy logging with run tracing while both run side by side.
+section: Connect
+order: 9.6
+contentType: guide
+---
+
+# Move from Helicone to Uncoil
+
+This guide is for teams that log model calls through Helicone and want to keep their history and labels when they leave. It covers what to export first, how each Helicone header maps to an Uncoil field, and what Helicone did for you that you now need to set up yourself.
+
+For the general idea of moving from a logging proxy to tracing, see [Migrate from proxy-based LLM logging](/docs/migrate-from-proxy-logging). This page only covers what is specific to Helicone.
+
+## Why teams are moving
+
+As of 9 December 2026:
+
+- Helicone joined Mintlify on 3 March 2026 and moved into maintenance mode: security updates, new models and bug fixes only.
+- Helicone's sign-in page says it is no longer part of Mintlify and that new sign-ups are disabled.
+- Its site banner says Helicone is now part of Experiential Labs, with details to come.
+
+Existing accounts keep working, so there is no need to rush. The order below keeps your history safe first.
+
+## Step 1: export your history before anything else
+
+Helicone keeps requests for a fixed time per plan (7 days on Hobby, 1 month on Pro, 3 months on Team). Export what you want to keep while it is still there. Helicone's own export tool reads its API with your Helicone API key:
+
+```bash
+HELICONE_API_KEY="your-helicone-key" npx @helicone/export --start-date 2026-09-01 --format jsonl --include-body
+```
+
+Add `--region eu` if your account is in Helicone's EU region. Keep the JSONL format: the CSV export has no request id column, and Uncoil's importer skips rows without one. Helicone's pricing table lists data export from the Team plan and no API access on Hobby, so a smaller plan may not be able to export. The tool checks your key before it starts.
+
+## Step 2: bring the export into Uncoil
+
+`import` ships with the next SDK release and is not in the published package yet. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). When it is out, count first, then send:
+
+```bash
+npx @uncoil.dev/sdk import output.jsonl --format gateway-json --dry-run
+npx @uncoil.dev/sdk import output.jsonl --format gateway-json
+```
+
+Each Helicone request becomes one run tagged `gateway-import`, on its original date:
+
+| Helicone export field | In Uncoil |
+| --- | --- |
+| `request_id` | The run and span id, so a second import makes no duplicates |
+| `request_created_at` | The run's date |
+| `request_model`, `response_model` | Model |
+| `prompt_tokens`, `completion_tokens` | Input and output tokens |
+| `delay_ms` | Latency |
+| `cost` | Cost in USD, as Helicone priced it |
+| `request_user_id` | End user |
+| `request_properties` | Run metadata, one key per property |
+| `response_status` of 400 or more | A failed run with the status code |
+| `request_body`, `response_body` | Input and output, when you exported with `--include-body` |
+
+Your Uncoil plan's retention still applies, so runs older than it are removed overnight. Import about 20 rows first and check their dates in the dashboard.
+
+## Step 3: map your headers
+
+Helicone reads labels from request headers. Uncoil reads them from fields you set once on the SDK, or on one step.
+
+| Helicone header | Uncoil field |
+| --- | --- |
+| `Helicone-User-Id` | `endUserId` (`end_user_id` in Python) |
+| `Helicone-Session-Id` | `sessionId` (`session_id`) |
+| `Helicone-Session-Name` | The agent name you pass to `traceAgent` (`trace_agent` in Python) |
+| `Helicone-Session-Path` | Not needed. Steps nest by where they run in your code, so the tree builds itself |
+| `Helicone-Property-<Name>` | `metadata`, or `tags` for short labels you filter on |
+| `Helicone-Prompt-Id` | `promptVersionId` on the model call, if you move prompts into [Prompts](/docs/prompts) |
+| `Helicone-Omit-Request`, `Helicone-Omit-Response` | `captureInput: false`, `captureOutput: false`, or `captureContent: false` for everything |
+| `Helicone-Cache-Enabled` | No equivalent. Uncoil records calls and does not cache responses |
+| `Helicone-RateLimit-Policy` | No direct equivalent today. See [Spend guard](/docs/spend-guard) for cost caps on a run |
+
+The full field rules are in [Tags and metadata](/docs/tags-and-metadata).
+
+## Step 4: add Uncoil next to Helicone
+
+Leave the Helicone base URL and headers in place for now. Wrap the same client, and every call is recorded in Uncoil as well:
+
+```ts
+import OpenAI from "openai";
+import { wrapOpenAI, traceAgent } from "@uncoil.dev/sdk";
+
+// Unchanged: Helicone still logs this call.
+const openai = wrapOpenAI(new OpenAI({
+  baseURL: "https://oai.helicone.ai/v1",
+  defaultHeaders: { "Helicone-Auth": `Bearer ${process.env.HELICONE_API_KEY}` },
+}));
+
+export function supportAgent(user: { id: string }, conversationId: string) {
+  return traceAgent(async (question: string) => {
+    const reply = await openai.chat.completions.create({
+      model: "your-model-id",
+      messages: [{ role: "user", content: question }],
+    });
+    return reply.choices[0].message.content;
+  }, { name: "support-agent", endUserId: user.id, sessionId: conversationId });
+}
+```
+
+In Python, call `uncoil.init()` once at startup and put `end_user_id` and `session_id` on `@trace_agent`. Use the Helicone base URL your app already has; the wrapper records the call whichever address it goes to.
+
+## Step 5: replace what Helicone did for you
+
+Helicone did a few jobs that are not logging. Decide on each before you switch it off.
+
+- **Cost.** Helicone priced every request. Uncoil records token counts exactly as the provider returns them and leaves cost at zero until you pass your own rates with `calculateCost`. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+- **Gateway routing and fallbacks.** Uncoil is not a gateway. If you rely on Helicone's routing, fallbacks or caching, keep a gateway for that job, or call providers directly. Uncoil records the calls either way.
+- **Credits.** If you paid for model calls with Helicone credits, Helicone held the provider keys. Create your own provider keys and point your client at the provider before you turn Helicone off.
+- **Alerts and reports.** Recreate them in [Alerts](/docs/alerts).
+
+## Step 6: run both for a week, then switch Helicone off
+
+1. Compare request counts in Helicone with model call counts in Uncoil for a few days.
+2. Compare token totals per model. Cost matches only after you add your rates.
+3. Filter by end user and session in both, and check the same runs come back.
+4. Change the base URL to the provider's own address, or to the gateway you kept, and remove the `Helicone-*` headers.
+
+## What does not move
+
+Prompts, datasets, evaluators, alert rules and rate limit policies have no import. Recreate the ones you use. Keep a copy of the export file, since it is the only record of your Helicone history once your account is gone.
+
+## Sources
+
+Helicone facts on this page were read on 9 December 2026:
+
+- [Helicone joins Mintlify](https://www.helicone.ai/blog/joining-mintlify) (3 March 2026)
+- [Helicone export docs](https://docs.helicone.ai/tools/export) and the [export tool source](https://github.com/Helicone/helicone/tree/main/examples/export/typescript)
+- [Helicone header directory](https://docs.helicone.ai/helicone-headers/header-directory)
+- [Helicone pricing](https://www.helicone.ai/pricing)
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) to create a project and get a key.
+- [Move to Uncoil from another tool](/docs/switching) for the general plan.
+- [Uncoil vs Helicone](https://www.uncoil.dev/compare/helicone) for a side by side comparison.
