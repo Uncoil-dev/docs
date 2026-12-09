@@ -224,6 +224,8 @@ const client = new UncoilClient({
 
 Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
+Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+
 When a run wrapped in `traceAgent` ends in an interactive terminal, the SDK prints a link to it: `Uncoil: run done -> https://…`, or `Uncoil: run failed at step "..." -> https://…` on failure. Both are off in production; set `failureLinks: true` or `false` to choose, or `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
 
 ## Send spans before the process ends
