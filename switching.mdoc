@@ -29,7 +29,7 @@ If your current tool takes OpenTelemetry over HTTP, change the endpoint and key 
 
 ## Coming from LangSmith
 
-Replace the LangSmith tracing variables with an OpenTelemetry exporter that points at Uncoil. LangChain and LangGraph code stays as it is; only the destination of the traces changes. Run both side by side for a week, then turn LangSmith off.
+Replace the LangSmith tracing variables with an OpenTelemetry exporter that points at Uncoil. LangChain and LangGraph code stays as it is; only the destination of the traces changes. Run both side by side for a week, then turn LangSmith off. To keep your history, see [Move from LangSmith to Uncoil](/docs/migrate-from-langsmith).
 
 ## Coming from Helicone
 
@@ -37,7 +37,7 @@ Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use H
 
 ## Bring old traces with you
 
-For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `langfuse-json` (Langfuse observations, see [Move from Langfuse](/docs/migrate-from-langfuse)), `langsmith-json` (LangSmith runs, see [Move from LangSmith](/docs/migrate-from-langsmith)), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
