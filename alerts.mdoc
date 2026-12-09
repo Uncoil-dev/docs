@@ -83,6 +83,14 @@ The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time o
 - **Tags.** Up to 8 short labels per rule, lowercase, up to 24 characters each, for grouping and filtering.
 - **History.** Every alert is listed with its rule, message, time, and whether it is active or resolved. Alerts held back by a snooze or quiet hours are marked as such.
 
+## Cost budgets
+
+A budget is a spending limit for a calendar week (starting Monday, UTC) or month, for the whole project or one environment. Add one from the Alerts page. It warns once when spend reaches the percentage you pick and once more when it passes the limit, by email, Slack, or webhook, then stays quiet until the next week or month.
+
+Each budget message names the end user who spent the most in the period and that user's costliest run, with links to both (coming with the next release). Retries share their run, so the run link shows every attempt behind one action. Runs need an `endUserId` for the user to be named; see [tags and metadata](/docs/tags-and-metadata). Without one, the message links the costliest run in the period. A webhook receives the same as `topUser` and `topRun`, each with `id`, `costUsd`, and `url`, or `null`.
+
+To stop a single user's calls once they reach a daily amount, rather than be told about it, use the [per-user daily cap](/docs/spend-guard#cap-what-one-user-can-spend-per-day).
+
 ## Check your setup
 
 1. Create a rule with a low limit and a short window.

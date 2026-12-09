@@ -16,6 +16,7 @@ Send traces to `/api/otel` on the host of your key's region, for example `https:
 
 - **Headers:** `Authorization: Bearer <project API key>` and `Content-Type: application/json`.
 - **Format:** OTLP HTTP JSON, a body with a `resourceSpans` array. Protobuf and gRPC are not accepted.
+- **Traces only:** logs and metrics are not stored. Exporters that also post to `/api/otel/v1/logs` or `/api/otel/v1/metrics` get a `200` with a `partialSuccess` note that counts what was dropped, so they do not retry. Turn those exporters off, for example `OTEL_LOGS_EXPORTER=none` and `OTEL_METRICS_EXPORTER=none`.
 - **Batches:** up to 1,000 spans and 4 MB per request. The per-minute rate limit counts each span.
 - **Compression:** gzip bodies are accepted (`Content-Encoding: gzip`, or `OTEL_EXPORTER_OTLP_COMPRESSION=gzip`). The 4 MB limit applies after decompression. Any other encoding returns `415`.
 - **Response:** `202` with `{"ok": true, "accepted": 12, "failed": 0}`. Errors use the same statuses as the [Ingestion API](/docs/api): `401` for a bad or wrong-region key, `413` for a body over 4 MB (after decompression) or more than 1,000 spans, `415` for an unsupported `Content-Encoding`, `422` for invalid JSON, a body that is not valid gzip, or a missing `resourceSpans`, `429` for rate and plan limits, `503` when the quota service is down.

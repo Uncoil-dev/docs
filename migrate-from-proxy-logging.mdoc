@@ -19,7 +19,7 @@ A logging proxy sits between your app and the model provider. You change the bas
 | In the request path | Yes. Requests travel through it. | No. Spans are sent after the call finishes. |
 | What it sees | One request and one response. | The whole run: model calls, tool calls, retries and errors in order. |
 | Labels | Usually request headers. | Fields and metadata on the span. |
-| Cost | Often priced for you. | From your own rate card. Uncoil never guesses a price. |
+| Cost | Often priced for you. | Priced from public list prices, your project prices, or your own rate card. Unknown models are never guessed. |
 
 Because Uncoil is not in the request path, an Uncoil outage cannot slow down or break a model call. See [Trace and inspect agent runs](/docs/observability).
 
@@ -68,7 +68,7 @@ Use an opaque id for the user, not an email address. Values you set on one span 
 
 ## Step 3: check cost and caching
 
-A proxy often fills in a price for you. Uncoil records the model and the token counts exactly as the provider returns them, and leaves cost at zero until you pass your own rates with `calculateCost` (`calculate_cost` in Python). See "Cost is never guessed" in [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+A proxy often fills in a price for you, and so does Uncoil: it records the model and the token counts exactly as the provider returns them and prices them from public list prices. If you have negotiated rates, save them as project prices or pass your own rates with `calculateCost` (`calculate_cost` in Python). See "List prices until you set your own" in [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
 
 If you used the proxy's response cache, note that Uncoil does not cache model responses for you. Provider usage is stored as returned, including the provider's own cache counts in metadata. Prompt caching in Uncoil means fetched prompt versions, covered in [Prompt caching and reuse](/docs/prompt-caching). To see your own cache hits, record them with `step.set({ cacheHit: true })` as shown in [Tags and metadata](/docs/tags-and-metadata).
 
