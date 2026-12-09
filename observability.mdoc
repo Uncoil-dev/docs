@@ -32,6 +32,8 @@ To answer "why are runs failing?" in one click, press **Why are runs failing?** 
 
 The project home starts with **Yesterday's failures**: the three open error groups from the last whole day (UTC) that hit the most users. Each one says whether it is new, up, down or steady against the day before, shows its likely fix, and links to its failing traces. Resolved groups are left out until they come back.
 
+Below it, the **Agents** table lists your busiest agents over the last 7 days (grouped by trace name): runs, cost, error rate, and p50 and p99 duration. Click an agent to open its runs in Tracing. Traces without a name are left out, so name your traces to see them.
+
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
