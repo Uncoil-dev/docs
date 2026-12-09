@@ -16,6 +16,18 @@ These endpoints accept a project API key. Send the key as a bearer token from se
 
 A project key can read its own project's runs and spans through the read-only `/api/v1` endpoints. Other dashboard data, such as costs and exports, is read through the signed-in dashboard.
 
+## Key scopes and expiry
+
+When you make a key on the project's API keys page, you pick what it can do and when it expires. Keys made before scopes existed have full access and never expire.
+
+| Scope | Can do | Use it for |
+| --- | --- | --- |
+| Full access | Everything below, plus adding fix notes and setting Spend Guard halts and caps. | Your own machine and the CLI. |
+| Send data only | `/api/ingest`, `/api/otel`, `/api/feedback`, and the SDK calls an app makes while it runs: prompts, cost checks, guard checks and `whoami`. It cannot read runs. | Apps in production. |
+| Read only | The `/api/v1` read endpoints and the MCP server, plus the same SDK calls. It cannot send spans. | Scripts, reports and coding agents. |
+
+A key can expire after 30 days, 90 days or 1 year, or never. The API keys page shows the key's scope, its expiry date and when it was last used. Making a new key stops the old one at once.
+
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -217,7 +229,7 @@ An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily 
 
 ## Errors
 
-A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. A malformed JSON body or missing required field returns `422`. Keys belong on the server; rotate them from the project's API keys page.
+A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. An expired key returns `401` with code `key_expired`. A key whose scope does not cover the endpoint returns `403` with code `key_scope`. A malformed JSON body or missing required field returns `422`. Keys belong on the server; make a new one from the project's API keys page.
 
 ## Rate limits
 
