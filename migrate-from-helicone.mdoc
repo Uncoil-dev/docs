@@ -108,7 +108,7 @@ In Python, call `uncoil.init()` once at startup and put `end_user_id` and `sessi
 
 Helicone did a few jobs that are not logging. Decide on each before you switch it off.
 
-- **Cost.** Helicone priced every request. Uncoil records token counts exactly as the provider returns them and leaves cost at zero until you pass your own rates with `calculateCost`. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+- **Cost.** Helicone priced every request. In Uncoil a call's cost comes from your code, through `calculateCost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
 - **Gateway routing and fallbacks.** Uncoil is not a gateway. If you rely on Helicone's routing, fallbacks or caching, keep a gateway for that job, or call providers directly. Uncoil records the calls either way.
 - **Credits.** If you paid for model calls with Helicone credits, Helicone held the provider keys. Create your own provider keys and point your client at the provider before you turn Helicone off.
 - **Alerts and reports.** Recreate them in [Alerts](/docs/alerts).
@@ -116,7 +116,7 @@ Helicone did a few jobs that are not logging. Decide on each before you switch i
 ## Step 6: run both for a week, then switch Helicone off
 
 1. Compare request counts in Helicone with model call counts in Uncoil for a few days.
-2. Compare token totals per model. Cost matches only after you add your rates.
+2. Compare token totals per model, then cost once your prices are set.
 3. Filter by end user and session in both, and check the same runs come back.
 4. Change the base URL to the provider's own address, or to the gateway you kept, and remove the `Helicone-*` headers.
 
