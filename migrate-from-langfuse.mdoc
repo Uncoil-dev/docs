@@ -1,0 +1,60 @@
+---
+slug: migrate-from-langfuse
+title: Move from Langfuse to Uncoil
+description: Export your Langfuse observations, import them into Uncoil as runs, and map Langfuse fields to Uncoil fields.
+section: Connect
+order: 9.4
+contentType: guide
+---
+
+# Move from Langfuse to Uncoil
+
+This guide moves your Langfuse history into Uncoil. The importer reads a Langfuse observations export and turns it into runs.
+
+## Step 1: export observations
+
+Export observations, not only traces. Each observation becomes one step, so a traces-only export imports each trace as a single step. Download the observations from the Langfuse UI, or fetch them from its public observations API. The importer reads a JSON array, JSON lines, or `{"data": [...]}`. Both camelCase fields and the snake_case names used in blob-storage exports work.
+
+## Step 2: import
+
+`import` ships with the next SDK release and is not in the published package yet. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). Count first with `--dry-run`, which sends nothing and needs no API key, then send:
+
+```bash
+npx @uncoil.dev/sdk import observations.jsonl --format langfuse-json --dry-run
+npx @uncoil.dev/sdk import observations.jsonl --format langfuse-json
+```
+
+In Python, run `uncoil import observations.jsonl --format langfuse-json`.
+
+Importing the same file again does not create duplicates, because each step id is built from the Langfuse observation id.
+
+| Langfuse | In Uncoil |
+| --- | --- |
+| Trace id | The run. Observations with the same trace id become one run |
+| Parent observation | The parent step, so the tree is kept |
+| Type `GENERATION` | LLM call |
+| Type `TOOL` | Tool call |
+| Type `RETRIEVER` | Retrieval |
+| Any other type | Agent step |
+| Model, input, output | Model, input, output |
+| Input and output usage | Input and output tokens |
+| `calculatedTotalCost`, `total_cost` or `costDetails.total` | Cost in USD |
+| Start and end time | Time and duration |
+| `userId`, `sessionId` | End user, session |
+| Level `ERROR` with `statusMessage` | A failed step with that message |
+| Metadata | Metadata, plus `step` (the observation name) and `source: langfuse-import` |
+
+Imported runs are tagged `langfuse-import`. Your plan's retention still applies, so runs older than it are removed overnight. Keep the export file as your full copy.
+
+## Step 3: send new traces
+
+Add the Uncoil SDK ([TypeScript](/docs/typescript) or [Python](/docs/python)) or an OpenTelemetry exporter, and run both tools side by side for a week. Compare run counts, tokens and failures, then remove the old tracing. See [Move to Uncoil from another tool](/docs/switching).
+
+## What does not move
+
+Prompts, datasets, scores and dashboards have no import. Recreate the ones you use.
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) to create a project and get a key.
+- [Bring old data in with import](/docs/cli#bring-old-data-in-with-import) for every format.
