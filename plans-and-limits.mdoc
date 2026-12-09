@@ -37,6 +37,8 @@ Very large spans on the Free plan are shortened instead of refused, so a long pr
 
 Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room.
 
+Each member has one role: **Admin** (team and settings), **Developer** (everything in the project except team and secrets), **Annotator** (read traces, add notes and labels, work the [review line](/docs/annotation-queues)) or **Viewer** (read only). Every role takes a seat.
+
 ## Before you reach the limit
 
 The dashboard shows a notice when a project has used 80% of its monthly spans. A Free project owner also gets one email at 80% and one when the project reaches its monthly limit and new data is paused, each at most once a month, so the limit never comes as a surprise.

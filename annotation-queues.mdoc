@@ -8,7 +8,7 @@ order: 20
 
 # Human review queues
 
-Use human review when an automated evaluator cannot reliably judge the behavior. Each project has one review line. Anyone with access to the project can add traces to it and review them. Open it from **Evaluation → Human annotation** in the dashboard sidebar.
+Use human review when an automated evaluator cannot reliably judge the behavior. Each project has one review line. Everyone on the project except viewers can add traces to it and review them. Open it from **Evaluation → Human annotation** in the dashboard sidebar.
 
 ## Add traces to the line
 
@@ -41,6 +41,18 @@ Reviewers pick one of four labels, with keyboard shortcuts:
 | `4` | Unsure |
 
 Notes are optional free text, up to 2,000 characters. Ctrl+Enter (Cmd+Enter on Mac) saves from inside the notes box.
+
+## Reviewers who should only label
+
+Invite domain experts, support staff or contractors as **Annotator** from project **Settings → Members**. An annotator can:
+
+- open traces and read notes,
+- add notes and comments on runs and steps,
+- add traces to the review line, start reviewing, label, and give items back.
+
+An annotator can't change settings, alerts, budgets or keys, resolve error groups, share traces outside the team, define score types, or hand review items to other people. Owners, admins and developers can do all of that. Viewers can only read.
+
+An annotator takes a member seat like anyone else; see [plans and limits](/docs/plans-and-limits).
 
 ## Where results go
 
