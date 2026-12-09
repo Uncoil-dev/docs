@@ -56,6 +56,16 @@ The `type` you pass to `span` or `observe` is one of `agent`, `llm`, `tool`, `re
 
 The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runId>/spans/<spanId>`. It needs a signed-in session with access to the project, and returns `{ "span": { ... } }` with the span fields above, optional values filled with defaults. It returns `401` when not signed in, `404` when the run or span is not found, and `503` when step data is temporarily unavailable.
 
+## Quick filters on the Tracing page
+
+Three chips above the traces list narrow it in one click, and click a chip again to clear it:
+
+- **Failed** shows runs with at least one error.
+- **Slow** shows runs as slow as the slowest 5% on the page, using the p95 latency of the current results.
+- **Costly** shows runs that cost 3 times the median priced run or more.
+
+Slow and Costly are greyed out when the current results have no latency or priced runs to compare against. The chips set the same filters as the filter panel, so you can adjust the minimum latency or cost afterwards.
+
 ## Reading a trace in the dashboard
 
 1. Start at the root and confirm the session, user, environment and release.
