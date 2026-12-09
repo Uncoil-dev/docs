@@ -62,7 +62,7 @@ When you open a failed run in Tracing, the red bar at the top has **Fix with Cla
 
 The prompt uses the same redaction as stored payloads, so keys and personal data stay hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step. Claude Code opens in your home folder, so tell it which project to work in.
 
-Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run.
+Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off.
 
 ## Example prompt
 
