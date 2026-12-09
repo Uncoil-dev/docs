@@ -70,9 +70,12 @@ Replies are sent when a session goes idle. The plugin works with OpenCode 1.x pl
 | Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
+| Repo (Codex) | `UNCOIL_REPO` | name of the folder that holds `.git`, sent as a `repo:<name>` tag; empty turns it off |
 | Switch off | `UNCOIL_CODEX_ENABLED=false` or `UNCOIL_OPENCODE_ENABLED=false` | on |
 
 The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_CODEX_MAX_CHARS` and `UNCOIL_CODEX_DEBUG`. Each prompt, answer and tool output is cut at 20,000 characters.
+
+On the **Costs** page, group spend by **Session**, **User** or **Repo** to see which coding sessions, people and repositories cost the most.
 
 ## Keys and data
 
