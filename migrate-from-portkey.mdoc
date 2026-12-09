@@ -79,19 +79,19 @@ If you call Portkey through its own `portkey-ai` client instead of the OpenAI SD
 Uncoil records what your agent did. It does not route calls. Go through each gateway job you use:
 
 - **Provider keys.** Portkey held your provider keys in its catalog or as virtual keys. Create keys with each provider and keep them in your own secret store.
-- **Model names.** Portkey model names carry a provider prefix, such as `@openai/...`. Provider APIs take the plain model id, so drop the prefix when you call them directly, and use the plain id in your Uncoil rate card.
+- **Model names.** Portkey model names carry a provider prefix, such as `@openai/...`. Provider APIs take the plain model id, so drop the prefix when you call them directly, and in your Uncoil model prices.
 - **Retries and fallbacks.** If you relied on Portkey configs for retries or fallbacks, either keep a gateway for that job, including Portkey's MIT-licensed open-source gateway on your own server, or add retries to your own code. With the Uncoil wrapper inside your code, each attempt your code makes shows as its own model call in the run. Retries done inside a gateway happen out of sight of your code, so they show as one call.
 - **Caching and guardrails.** Uncoil does neither. Keep the gateway if you need them.
 - **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts) can warn you about spend.
 
 ## Step 5: set your prices
 
-Portkey priced each call for you. Uncoil records token counts exactly as the provider returns them and leaves cost at zero until you pass your own rates with `calculateCost` (`calculate_cost` in Python). See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+Portkey priced each call for you. In Uncoil a call's cost comes from your code, through `calculateCost` (`calculate_cost` in Python), or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
 
 ## Step 6: run both for a week, then switch Portkey off
 
 1. Compare Portkey's request count with the model calls in Uncoil for a few days.
-2. Compare token totals per model. Portkey shows cost in cents; Uncoil shows dollars, and only after you add your rates.
+2. Compare token totals per model, then cost once your prices are set. Portkey shows cost in cents and Uncoil in dollars.
 3. Filter both by user and check the same people come back.
 4. Point your client at the provider, or at the gateway you kept, and remove the Portkey key and headers.
 
