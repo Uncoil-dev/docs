@@ -50,7 +50,7 @@ You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json
 
 Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
 
-Cost comes from the [model prices](/docs/costs) in your project settings. Cached tokens count as input tokens, so with long sessions that reuse the cache the cost shown is an upper bound.
+Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the input price.
 
 ## See where the money goes
 
