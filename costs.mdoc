@@ -65,4 +65,8 @@ When a step arrives with token counts but no cost (or a cost of zero), Uncoil wo
 
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price and cache writes at 1.25 times the input price on Anthropic models (the normal input price elsewhere). The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the input price you saved.
 
+### See the token split and cache hits
+
+Open a trace and select an LLM step. When the step reports cache counts, its details list fresh input, cache read and cache write tokens, and the cache hit rate: the share of that step's input tokens read from the cache. The trace header shows the same rate for the whole run (for example "72% cached"); hover it for the full split of fresh input, cache read, cache write and output. Steps that report no cache counts show none of these rows.
+
 List prices are standard rates, without batch, priority, regional or long-prompt pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.
