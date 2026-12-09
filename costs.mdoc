@@ -54,7 +54,7 @@ with uncoil.span("chat", type="llm", input=question) as step:
 
 ## Project model prices
 
-You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit.
+You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
 
 When a step arrives with token counts but no cost (or a cost of zero), Uncoil works out the cost in this order:
 
