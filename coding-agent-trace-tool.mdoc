@@ -56,6 +56,14 @@ Each run line reads `runId | name | status | startedAt | duration | cost`, follo
 - **Small answers.** The agent gets summaries, not full prompts or outputs. Open the run in the dashboard when you need the whole trace.
 - **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
 
+## Start from a failed run
+
+When you open a failed run in Tracing, the red bar at the top has **Fix with Claude Code** and **Fix in Cursor** next to **Show failing step**. Each opens the app with a fix prompt already typed in: what broke, the failing step, its error and input, the models and tools used, and the run's link and id. Nothing runs until you press Enter.
+
+The prompt uses the same redaction as stored payloads, so keys and personal data stay hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step. Claude Code opens in your home folder, so tell it which project to work in.
+
+Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off.
+
 ## Example prompt
 
 ```text

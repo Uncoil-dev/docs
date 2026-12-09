@@ -47,6 +47,17 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, or Policy compliance. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
 
+### Use your own AI account
+
+AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+
+- **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
+- **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
+
+Keys are encrypted before they are stored and only their last four characters are shown again. Only project administrators can add or remove them.
+
+Claude, ChatGPT and Grok subscriptions can not be used to sign in here: those providers do not allow other services to use a subscription login, so use an API key from them, or OpenRouter.
+
 ## Score new steps automatically
 
 Turn on **Grade new steps automatically** to have an evaluator grade incoming steps as they are ingested. When it is off, the evaluator only runs when called by hand or from an experiment.
@@ -59,6 +70,8 @@ Turn on **Grade new steps automatically** to have an evaluator grade incoming st
 | Most grades per day | A cap from 1 to 100,000 grades per evaluator per day. The day starts at midnight UTC. |
 
 Each AI judge grade is one model call. The form shows an estimate per grade, and per day when a cap is set. Code rules are free and instant, so no cap is needed.
+
+On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free checks can also pause for the rest of the month when the shared monthly budget for them runs out. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil; your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
 
 ### Example
 

@@ -1,0 +1,114 @@
+---
+slug: migrate-from-agentops
+title: Move from AgentOps to Uncoil
+description: Swap agentops.init and the AgentOps decorators for Uncoil's, keep your CrewAI, AutoGen or OpenAI Agents code as it is, and run both SDKs side by side first.
+section: Connect
+order: 9.8
+contentType: guide
+---
+
+# Move from AgentOps to Uncoil
+
+This guide is for Python teams that trace agents with the AgentOps SDK. Both use one call at startup plus decorators on your own functions. So the move is mostly a one-to-one swap of names. This page lists each swap and shows how to run both SDKs while you check the results.
+
+## Why teams are moving
+
+As of 9 December 2026:
+
+- The last release of the `agentops` Python package is 0.4.21, from 29 August 2025. Before that it shipped about every two weeks.
+- The open-source repository has had very few commits since September 2025.
+
+An SDK that no longer ships falls behind the libraries it patches. When we ran `agentops` 0.4.21 with `openai` 3.66.0, it printed `Error setting up OpenAI streaming wrappers: No module named 'openai.resources.beta.chat'` at start-up. Check your own logs for warnings like this one.
+
+## Step 1: save the traces you want to keep
+
+Open each trace you want to keep in the AgentOps dashboard and export it as a JSON file from the trace view. The file is in AgentOps' own layout, so Uncoil cannot import it. Keep the files as an archive and let Uncoil start with new runs.
+
+## Step 2: map the AgentOps calls
+
+| AgentOps | Uncoil (Python) |
+| --- | --- |
+| `agentops.init(api_key=...)` | `uncoil.init()`, with `UNCOIL_API_KEY` in the environment |
+| `@agentops.trace`, `start_trace(trace_name, tags)` | `@uncoil.trace_agent(name=..., tags=[...])` around the function that runs the agent |
+| `end_trace(ctx, "Success")` or `"Error"` | Nothing to call. The run ends when the function returns, and fails if it raises |
+| `@agent` | `@uncoil.observe(type="agent")` |
+| `@tool` | `@uncoil.observe(type="tool")` |
+| `@operation`, `@task`, `@workflow` | `@uncoil.observe(type="span")`, or `with uncoil.span("name"):` for a block |
+| `default_tags` | `tags` on `trace_agent` |
+| `update_trace_metadata({...})` | `step.set(...)` inside `with uncoil.span("name") as step:`, or `metadata={...}` on `UncoilClient` for values every span shares |
+| `instrument_llm_calls` (on by default) | `uncoil.init()` records OpenAI, Anthropic and LangChain calls |
+
+Steps started inside another step become its children, so the tree in the trace view follows your code. The full Python API is in [Python SDK](/docs/python).
+
+AgentOps' `@session` decorator was already deprecated in favour of `@trace`. Treat it like `@trace`.
+
+## Step 3: run both SDKs side by side
+
+Add Uncoil next to AgentOps and leave AgentOps in place for now:
+
+```python
+import agentops
+import uncoil
+from openai import OpenAI
+
+agentops.init()   # unchanged
+uncoil.init()     # once, at startup
+
+client = OpenAI()
+orders = {"A1": {"status": "shipped"}}  # stands in for your own data
+
+@uncoil.observe(type="tool")
+def lookup_order(order_id: str) -> dict:
+    return orders.get(order_id)
+
+@agentops.trace(name="support-agent")
+@uncoil.trace_agent(name="support-agent", tags=["support"])
+def support_agent(question: str) -> str:
+    reply = client.chat.completions.create(
+        model="your-model-id",
+        messages=[{"role": "user", "content": question}],
+    )
+    return reply.choices[0].message.content
+```
+
+We ran this setup with `agentops` 0.4.21, `openai` 3.66.0 and the Uncoil Python SDK in one process. The model call went out once, and Uncoil recorded the run with its tool call and its model call with tokens.
+
+## Step 4: frameworks
+
+AgentOps instruments CrewAI, AutoGen and the OpenAI Agents SDK when you call `agentops.init()`. With Uncoil, `uncoil.init()` records the model calls these frameworks make through the OpenAI and Anthropic libraries. Wrap the entry point, such as `crew.kickoff()`, in `trace_agent` so each run becomes one trace. The setup pages show the code for each one:
+
+- [CrewAI](https://www.uncoil.dev/integrations/crewai)
+- [OpenAI Agents SDK](https://www.uncoil.dev/integrations/openai-agents-sdk)
+- [LangChain and LangGraph](/docs/provider-integrations)
+
+Your agent code does not change. Only the start-up lines and the decorators do.
+
+## Step 5: set your prices
+
+AgentOps showed a cost per trace. In Uncoil a call's cost comes from your code, through `calculate_cost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
+
+## Step 6: compare for a week, then remove AgentOps
+
+1. Compare the number of traces in AgentOps with the runs in Uncoil for a few days.
+2. Open a few failed runs in both and check that the failing step and its error show in Uncoil.
+3. Compare token totals per model, then cost once your prices are set.
+4. Remove `agentops.init()`, the `agentops` decorators and the package.
+
+## What you gain
+
+- Alerts on failures and cost, on the paid plans. See [Alerts](/docs/alerts).
+- A cap that stops a run before it costs too much or loops. See [Spend guard](/docs/spend-guard).
+- Evaluation datasets built from failed runs. See [Datasets](/docs/datasets).
+
+## Sources
+
+AgentOps facts on this page were read on 9 December 2026:
+
+- [agentops on PyPI](https://pypi.org/project/agentops/) (release history)
+- [AgentOps on GitHub](https://github.com/AgentOps-AI/agentops) (SDK decorators, commit history)
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) to create a project and get a key.
+- [Move to Uncoil from another tool](/docs/switching) for the general plan.
+- [Uncoil vs AgentOps](https://www.uncoil.dev/compare/agentops) for a side by side comparison.

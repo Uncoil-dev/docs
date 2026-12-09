@@ -12,11 +12,12 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 
 | | Free | Pro | Team |
 | --- | --- | --- | --- |
-| Spans per month | 10,000 | 200,000 | 1,000,000 |
-| Spans per day | 2,000 | No daily cap | No daily cap |
+| Spans per month | 50,000 | 200,000 | 1,000,000 |
+| Spans per day | 10,000 | No daily cap | No daily cap |
 | Projects | 2 per account | 1 | 1 |
-| Members | 1 | 3 | 10 |
-| History | 7 days | 30 days | 90 days |
+| Members | 2 | 3 | 10 |
+| History | 30 days | 90 days | 90 days |
+| Kept runs (90 days each) | 200 | 2,000 | 10,000 |
 | Requests per minute (per project) | 300 | Plan default | Plan default |
 | Alerts (email and Slack) | Not included | Included | Included |
 | Ask AI | Ready-made questions | Any question | Any question |
@@ -44,7 +45,30 @@ The dashboard shows a notice when a project has used 80% of its monthly spans. A
 
 - **Alerts.** Creating alert rules is part of Pro and Team. Rules that already exist on a Free project keep running.
 - **Ask AI.** On Free, the four ready-made questions in the trace viewer work as usual. Typing your own question needs Pro or Team.
-- **History.** Date ranges longer than the plan's history are not available. Free shows up to 7 days.
+- **History.** Date ranges longer than the plan's history are not available. Free shows up to 30 days.
+
+## Keeping a run longer
+
+Some runs are worth holding on to, such as a failure you are still fixing or a run you want to show a teammate. Open the run and press **Keep run**. A kept run stays for 90 days from that moment on every plan, even after your plan's history window has passed: it stays in the runs list, and its steps, scores and trace still open. The button then shows the date it is kept until; press it again to let the run go.
+
+Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. The billing page shows how many runs the project keeps.
+
+## AI checks
+
+AI checks are AI judge grades and AI test grades that run on Uncoil's model. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+
+| Plan | Included AI checks |
+| --- | --- |
+| Free | 50 a day per project |
+| Pro | 2,000 a month |
+| Team | 5,000 a month |
+
+Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
+
+- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of the **Billing** page. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. It stops automatically if the plan ends.
+- **Top-ups (every plan).** One-time packs: 10,000 checks for $10, 30,000 for $25 or 70,000 for $50. They are used after the plan's own checks, the one that expires soonest first, and last 12 months. There is no automatic top-up.
+- **Following your use.** The **Billing** page shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
+- **Emails.** On Pro and Team, the project owner gets one email at 80% of the month's checks and one when everything is used. Turn them off in the same section.
 
 ## Trying a paid plan
 
