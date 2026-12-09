@@ -84,13 +84,13 @@ Your agent code does not change. Only the start-up lines and the decorators do.
 
 ## Step 5: set your prices
 
-AgentOps showed a cost per trace. Uncoil records tokens exactly as the provider returns them, and leaves cost at zero until you pass your own rates with `calculate_cost`. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
+AgentOps showed a cost per trace. In Uncoil a call's cost comes from your code, through `calculate_cost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
 
 ## Step 6: compare for a week, then remove AgentOps
 
 1. Compare the number of traces in AgentOps with the runs in Uncoil for a few days.
 2. Open a few failed runs in both and check that the failing step and its error show in Uncoil.
-3. Compare token totals per model. Cost matches only after you add your rates.
+3. Compare token totals per model, then cost once your prices are set.
 4. Remove `agentops.init()`, the `agentops` decorators and the package.
 
 ## What you gain
