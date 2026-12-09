@@ -52,6 +52,17 @@ Tool calls sit under the model call that asked for them, so the waterfall reads 
 
 Cost comes from the [model prices](/docs/costs) in your project settings. Cached tokens count as input tokens, so with long sessions that reuse the cache the cost shown is an upper bound.
 
+## See where the money goes
+
+Open **Costs** in the project and group the spend by:
+
+- **Session**: each Claude Code session, so you can see which ones ran up the bill.
+- **User**: each person, when everyone sets `UNCOIL_USER_ID` (for example to their name).
+- **Repo**: each repository. The plugin tags every run with `repo:<name>`, the name of the folder that holds `.git`. Only the name is sent, never the path.
+- **Model**: Opus, Sonnet and Haiku side by side.
+
+Spend over time shows the cost per day. Click any row to see only those traces.
+
 ## Settings
 
 | Setting | Variable | Default |
@@ -60,10 +71,11 @@ Cost comes from the [model prices](/docs/costs) in your project settings. Cached
 | Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
+| Repo | `UNCOIL_REPO` | name of the folder that holds `.git`; empty turns it off |
 | Extra tags | `UNCOIL_CLAUDE_CODE_TAGS` (comma separated) | none |
 | Switch off | `UNCOIL_CLAUDE_CODE_ENABLED=false` | on |
 
-Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.json`, with keys `api_key`, `region`, `environment`, `user_id`, `tags` and `enabled`. Environment variables win. Each prompt, answer and tool output is cut at 20,000 characters (`UNCOIL_CLAUDE_CODE_MAX_CHARS`).
+Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.json`, with keys `api_key`, `region`, `environment`, `user_id`, `repo`, `tags` and `enabled`. Environment variables win. Each prompt, answer and tool output is cut at 20,000 characters (`UNCOIL_CLAUDE_CODE_MAX_CHARS`).
 
 ## Keys and data
 
