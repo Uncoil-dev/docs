@@ -57,7 +57,7 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 ## Reading a trace in the dashboard
 
 1. Start at the root and confirm the session, user, environment and release.
-2. Follow the waterfall to the slowest or failed child span.
+2. Follow the waterfall to the slowest or failed child span. In the Timeline view, the Critical path toggle underlines the steps that set the run's duration and dims the rest, so you can see which step is worth speeding up.
 3. Open the input and output at the step where behavior changed.
 4. Compare the prompt version, model and tool arguments against a known-good run.
 
