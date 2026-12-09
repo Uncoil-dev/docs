@@ -38,6 +38,8 @@ The project home starts with **Yesterday's failures**: the three open error grou
 
 Below it, the **Agents** table lists your busiest agents over the last 7 days (grouped by trace name): runs, cost, error rate, and p50 and p99 duration. Click an agent to open its runs in Tracing. Traces without a name are left out, so name your traces to see them.
 
+Open a session in the Sessions list to read it as a chat. Each turn shows what the user asked as a bubble on the right and the agent's reply as a bubble on the left, with its time, duration, cost and the running cost so far. A failed turn is marked in red, and every turn links to its trace.
+
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
