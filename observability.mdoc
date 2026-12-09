@@ -22,6 +22,12 @@ The trace panel summary also flags two patterns worth a look:
 - **Looped.** A tool called three or more times with the same input and the same result is shown as `Looped x<count> · <tool>`. Select it to jump to the first of those calls. Calls that return something new each time, such as polling or paging, are not counted. Key order and whitespace in JSON inputs and results do not matter.
 - **Empty tool results.** The number of tool calls that succeeded but returned nothing: a blank value, `null`, an empty array or object, or a "no results" message. Failed calls and calls whose content was not recorded are left out.
 
+## Find the errors that hit the most people
+
+Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
+
+When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
+
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
