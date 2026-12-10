@@ -97,6 +97,10 @@ These are hints, not verdicts. The rules are tuned for English, so sarcasm and o
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
 
+## Saved views
+
+Open **Saved views** on the Tracing page to jump straight to a common filter. **Errors** shows failed runs and **LLM errors** shows failed runs that include a model call, both over the time range you already have selected. They are ready-made filters, so nothing is stored; change them like any other filter and use **Save as new** to keep your own version. Your saved views, private or shared with the project, are listed below the ready-made ones.
+
 ## See what each user went through
 
 The **Users** page ranks everyone who sent an end user id, by runs, failures, cost or last activity. Each row ends with a **Runs** link that opens Tracing filtered to that user's runs from the last 90 days. Opening a user shows their profile with sessions and runs, and an **Asked again** count when they sent the same question twice or reworded it, which often means the first answer did not help.
