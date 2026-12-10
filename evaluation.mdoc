@@ -82,6 +82,14 @@ Each AI judge grade is one model call. The form shows an estimate per grade, and
 
 On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free checks can also pause for the rest of the month when the shared monthly budget for them runs out. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil; your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
 
+### Try a rule on real runs before saving it
+
+In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. Uncoil takes the five newest runs from the last 7 days that match your "When it grades" settings and shows pass or fail for each, with the start of the answer. Below the list it estimates how many grades a week the rule would make and what they would cost, using your run volume, the share you chose and the daily cap. Nothing is saved.
+
+- Code rules are checked in your browser and cost nothing.
+- Each AI judge test uses one AI check per run on Uncoil's model key, so the same daily and monthly limits apply. When they run out the test stops and says so. With your own model connection it runs on your key with no limit from Uncoil, and the estimate shows what your provider will bill.
+- A rule that matches no run from the last 7 days shows a message instead of results.
+
 ### Catch green runs that look wrong
 
 A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
