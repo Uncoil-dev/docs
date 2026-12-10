@@ -18,14 +18,16 @@ To replay a step from a trace, open the step in the trace panel and choose **Rep
 
 ## What it needs
 
-Runs use a model provider key set on the Uncoil server:
+Runs use your project's own model key first. Add one in **Settings → LLM Connections**; the playground uses the project's default connection, sends every model you pick through it, and the provider bills your key. Type model names the way that provider expects them (for example `openai/gpt-4o-mini` on OpenRouter).
+
+With no project connection, runs fall back to a key set on the Uncoil server:
 
 | Key | Models it runs |
 | --- | --- |
 | `OPENAI_API_KEY` | OpenAI models |
 | `ANTHROPIC_API_KEY` | Claude models (any model name starting with `claude`) |
 
-One is enough. If neither is set, the page says **Add a key to run prompts** and runs stay switched off; you can still write the prompt and fill in values. Models whose provider has no key are struck through. On a [self-hosted](/docs/self-hosting) install, set the key in the server environment. Keys added under project LLM connections are not used by the playground.
+If there is no project connection and no server key, the page says **Connect a model to run this** with a link to LLM Connections, and runs stay switched off; you can still write the prompt and fill in values. Models whose provider has no server key are struck through. On a [self-hosted](/docs/self-hosting) install, you can also set the keys in the server environment.
 
 ## Write and run a prompt
 
