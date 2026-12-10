@@ -37,6 +37,14 @@ Open any run in the trace panel and press **Add to test set** next to **Score th
 
 A run already in the set is not added twice. The button is disabled when the run has no recorded input.
 
+## Add many runs from the Tracing list
+
+Tick the box at the start of each run in the Tracing list (or the box in the header to tick the whole page), then press **Add to test set** in the bar that appears. Up to 50 runs can be ticked at once.
+
+- Each run's input becomes a row, the same as adding one run from the trace panel.
+- Runs with no recorded input are skipped, and runs already in the set are not added twice.
+- **Run a check** in the same bar scores every ticked run with one of your checks. AI checks on Uncoil's model count against your plan's AI check limit like any other; when it runs out the rest of the batch is skipped and the bar says so.
+
 ## Paste many rows
 
 The paste box accepts up to 500 rows at a time. It reads the pasted text in one of these formats:
@@ -77,6 +85,8 @@ creates three rows. The first two have an expected answer; the third has only an
 Every change to a dataset raises its version number: adding, editing, or deleting rows, renaming it, or changing who can open it. Keep a dataset unchanged while you compare candidates, so each run sees the same rows.
 
 When an experiment compares an output with the expected answer, the check ignores letter case, leading and trailing spaces, and repeated whitespace. `Thursday.` and ` thursday. ` count as the same answer; `Thursday` and `Thursday.` do not.
+
+On the Experiments page, every row of a comparison is labelled a regression (the candidate got worse or started failing), an improvement, a tie, or changed (the answers differ and there is no expected answer to judge by). The filter buttons show the counts, for example "3 regressions". Turn on "Show output diff" to see the candidate's answer with added words highlighted and dropped words struck through.
 
 ## Limits
 

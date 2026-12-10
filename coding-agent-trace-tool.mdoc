@@ -53,6 +53,7 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 | `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first |
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
 | `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
+| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, and a status: `fixed`, `better`, `still_failing`, `too_early` or `no_baseline`. With only `runId`, the check starts at the newest fix note saved for that failure |
 
 Each run line reads `runId | name | status | startedAt | duration | cost`, followed by the first error when the run failed. A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
 
@@ -80,7 +81,7 @@ read the worst one with get_run, and tell me which step failed first and why.
 Then fix it in this repo and explain what you changed.
 ```
 
-After the fix, ask the agent to call `find_failed_runs` again once new runs have come in, to check the same error is gone.
+After the fix, ask the agent to call `check_fix` with the run id once new runs have come in. It compares how often the same failure happened before and after the fix. See [Fix ledger](/docs/fix-ledger) for how the statuses are decided.
 
 ## Common questions
 

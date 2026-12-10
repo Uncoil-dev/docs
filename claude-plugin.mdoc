@@ -32,6 +32,17 @@ node skill/scripts/bundle.mjs ~/.cursor/plugins/local/uncoil
 
 Then run **Developer: Reload Window** and check that the skills and the `uncoil-docs` server show up in **Customize**.
 
+## Install in Antigravity
+
+The repository is also an Antigravity plugin with the same skills, the docs server and the read-only trace server. Clone it and install the folder:
+
+```bash
+git clone https://github.com/Uncoil-dev/skill uncoil-skill
+agy plugin install ./uncoil-skill
+```
+
+Antigravity asks for a project API key before it turns on the trace server, which only reads runs from that project.
+
 ## Other agents
 
 To install only the skills, or to use them in another agent that reads the Agent Skills format:
@@ -70,7 +81,7 @@ The skills never ask you to paste an API key into chat. Signing in runs `npx @un
 Only to see traces. Signing in during setup creates the free account if you do not have one.
 
 **Does it work outside Claude Code and Cursor?**
-The skills follow the Agent Skills format, so other agents that support it can use them. The plugin install steps are specific to Claude Code and Cursor.
+The skills follow the Agent Skills format, so other agents that support it can use them. The plugin install steps above cover Claude Code, Cursor and Antigravity.
 
 **Can I trace my Claude Code sessions?**
 Yes, with the separate tracing plugin. See [Claude Code observability](/docs/claude-code-observability).

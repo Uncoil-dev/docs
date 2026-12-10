@@ -1,0 +1,104 @@
+---
+slug: ai-gateway
+title: AI gateway
+description: Trace OpenAI and Anthropic calls with no code changes. Point Claude Code, Codex or your own app at the Uncoil gateway, and each call becomes a trace with its model, tokens, cost and caller.
+section: Connect
+order: 18.3
+---
+
+# AI gateway
+
+The gateway records model calls without an SDK. You change one base URL and add one header. Each call is forwarded to the provider unchanged, the answer streams straight back to you, and Uncoil records the call as a run with its model, prompt, reply, tokens, time to first token, cost and who made it.
+
+Your provider key is passed through to the provider on every call and is never stored. Your Uncoil key goes in the `x-uncoil-key` header and is never forwarded.
+
+| Provider | Base URL |
+| --- | --- |
+| Anthropic | `https://eu.cloud.uncoil.dev/api/gateway/anthropic` |
+| OpenAI | `https://eu.cloud.uncoil.dev/api/gateway/openai/v1` |
+
+Use your own region's host if your project is not in the EU. See [Data regions](/docs/data-regions).
+
+## Claude Code
+
+Set the base URL and the Uncoil header where Claude Code runs, with an Anthropic API key in `ANTHROPIC_API_KEY`:
+
+```bash
+export ANTHROPIC_BASE_URL=https://eu.cloud.uncoil.dev/api/gateway/anthropic
+export ANTHROPIC_CUSTOM_HEADERS="x-uncoil-key: uncoil_sk_live_..."
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:ANTHROPIC_BASE_URL="https://eu.cloud.uncoil.dev/api/gateway/anthropic"
+$env:ANTHROPIC_CUSTOM_HEADERS="x-uncoil-key: uncoil_sk_live_..."
+```
+
+To name the person, add a second line to the header list, for example `x-uncoil-user: dana`. For a full turn-by-turn view of tool calls as well as model calls, use the [Claude Code plugin](/docs/claude-code-observability) instead.
+
+## Codex
+
+Add a provider to `~/.codex/config.toml` and select it. Codex sends your `OPENAI_API_KEY` to the provider as usual:
+
+```toml
+model_provider = "uncoil"
+
+[model_providers.uncoil]
+name = "Uncoil gateway"
+base_url = "https://eu.cloud.uncoil.dev/api/gateway/openai/v1"
+env_key = "OPENAI_API_KEY"
+wire_api = "responses"
+env_http_headers = { "x-uncoil-key" = "UNCOIL_API_KEY" }
+```
+
+## Your own app
+
+Any OpenAI or Anthropic client works, in any language:
+
+```ts
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  baseURL: "https://eu.cloud.uncoil.dev/api/gateway/openai/v1",
+  defaultHeaders: {
+    "x-uncoil-key": process.env.UNCOIL_API_KEY,
+    "x-uncoil-user": currentUser.id,
+  },
+});
+```
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    base_url="https://eu.cloud.uncoil.dev/api/gateway/anthropic",
+    default_headers={"x-uncoil-key": os.environ["UNCOIL_API_KEY"]},
+)
+```
+
+## Headers
+
+| Header | Required | What it does |
+| --- | --- | --- |
+| `x-uncoil-key` | Yes | Your Uncoil project key. Calls without a valid key are refused with 401 and never reach the provider. |
+| `x-uncoil-user` | No | Who made the call. Shows as the user on the run, so you can filter and total cost per person. |
+| `x-uncoil-session` | No | Groups calls into one session. |
+
+## What is recorded
+
+Each call becomes one run, tagged `gateway`, with one model call inside it:
+
+- the request body as input, and the reply text (or the full reply when it is not streamed) as output, each cut at 200,000 characters;
+- the model, input and output tokens, and time to first byte for streamed replies;
+- cost, from your project's model prices, or from Uncoil's common price list when the project has none. Anthropic cache reads count at 0.1x and cache writes at 1.25x the input price.
+
+A call the provider refuses, such as a wrong provider key, is recorded as a failed run with the provider's status and message, and the provider's answer is passed back to you unchanged. Your project's redaction rules, rate limits and plan limits apply as they do for SDK traces. If recording fails, the call itself still goes through.
+
+For streamed Chat Completions calls the gateway asks OpenAI to include token usage, so the stream ends with one extra chunk that has usage and no choices. Official OpenAI clients handle this chunk.
+
+## Limits
+
+- Only OpenAI (`api.openai.com`) and Anthropic (`api.anthropic.com`) are supported today.
+- The gateway does not cache replies, retry failed calls or switch providers.

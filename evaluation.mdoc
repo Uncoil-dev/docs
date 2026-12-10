@@ -45,7 +45,16 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 ## AI judges
 
-Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, or Policy compliance. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+
+### Check an AI judge against your own labels
+
+Before you switch an AI judge on, see how often it agrees with you. Open the evaluator and press **Compare with my labels**. Uncoil runs the judge on your newest runs that you already marked Good or Bad, either with a thumbs up or down on a run or in Human review, and shows how many it got the same as you, for example "Agrees with you on 8 of 10 runs (80%)".
+
+- It looks at up to 10 runs and needs at least 3 labelled runs. Labels such as Needs work and Unsure are left out, because they do not say pass or fail.
+- Below the result you see which runs it passed that you marked Bad, which it failed that you marked Good, and a link to each run that you disagreed on.
+- Each run uses one AI check, counted against the same limits as live grading. If today's checks run out it stops and reports what it compared. On your own model account it is not counted.
+- If the number is low, change the rubric and compare again before switching the judge on.
 
 ### Use your own AI account
 
@@ -73,6 +82,30 @@ Each AI judge grade is one model call. The form shows an estimate per grade, and
 
 On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free checks can also pause for the rest of the month when the shared monthly budget for them runs out. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil; your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
 
+### Try a rule on real runs before saving it
+
+In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. Uncoil takes the five newest runs from the last 7 days that match your "When it grades" settings and shows pass or fail for each, with the start of the answer. Below the list it estimates how many grades a week the rule would make and what they would cost, using your run volume, the share you chose and the daily cap. Nothing is saved.
+
+- Code rules are checked in your browser and cost nothing.
+- Each AI judge test uses one AI check per run on Uncoil's model key, so the same daily and monthly limits apply. When they run out the test stops and says so. With your own model connection it runs on your key with no limit from Uncoil, and the estimate shows what your provider will bill.
+- A rule that matches no run from the last 7 days shows a message instead of results.
+
+### Catch green runs that look wrong
+
+A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
+
+Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
+
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
+
+## Run on past runs
+
+Open an evaluator on the Evaluators page and use **Run on past runs** to grade runs that already happened, for example after you write a new rubric. Pick the last day, 7 days or 30 days and choose **Count runs**. Uncoil shows how many finished runs match, how many this version of the evaluator has already graded, how many it will grade now, and a rough model cost. Nothing is graded until you choose **Grade**.
+
+- The evaluator grades each run's closing step, or its last step when the run never closed. It ignores the evaluator's live settings, so it works even when auto-scoring is off. The evaluator must be switched on.
+- One click grades the newest 200 ungraded runs. Run it again for more.
+- Runs this version already graded are skipped, so a second click never pays twice. Saving the rubric makes a new version, which grades the same runs again.
+- AI judge grades on Uncoil's model key use your AI checks and stop at the plan's limits, exactly like live grading. The count tells you when the checks left will not cover every run. With your own model connection, grades run on your key and your provider bills them. Code rules are free.
+
