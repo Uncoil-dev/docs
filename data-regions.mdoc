@@ -41,6 +41,8 @@ Use `region="eu"` or `region="us"` with the Python client. A custom `host` remai
 
 Accounts and data are not shared between regions. Selecting another region does not migrate an account, project, API key, trace, prompt, dataset, or subscription. Sign in to the region where the account was created.
 
+Once you are signed in, uncoil.dev remembers which region you use. The site menu shows **Dashboard** and **Sign out** instead of **Sign in**, and links into the app go straight to your region without asking you to pick one again. Only the region name is shared with uncoil.dev; your sign-in itself stays with the regional cloud. Signing out, or the sign-in expiring after 30 days, clears it.
+
 API keys issued before regional cloud belong to the original EU environment. Rotate an old key after opening the EU project if you want the key itself to show the region.
 
 For another region, create an account there or contact Uncoil before moving production telemetry. Export and migration must be completed deliberately so records are not split across two clouds.
