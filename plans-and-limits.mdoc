@@ -18,7 +18,7 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | Members | 2 | 3 | 10 |
 | History | 30 days | 90 days | 90 days |
 | Kept runs (90 days each) | 200 | 2,000 | 10,000 |
-| Requests per minute (per project) | 300 | Plan default | Plan default |
+| Requests per minute (per project) | 300 | 6,000 | 6,000 |
 | Alerts (email and Slack) | Not included | Included | Included |
 | Ask AI | Ready-made questions | Any question | Any question |
 | Remote kill switch | Not included | Included | Included |
@@ -35,11 +35,21 @@ Pro and Team projects get a 10% buffer above the included spans before new data 
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
 
-Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room.
+Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
+
+### Let teammates join by email domain
+
+Workspace owners and admins can let colleagues join without an invitation. In **Organization settings**, under **Join by email domain**, press **Let @yourcompany.com join**. The domain is always the one of your own confirmed email address, so you can only open a workspace to a company you belong to. It is off until you turn it on.
+
+After that, anyone who signs up with a confirmed email on that domain sees a **Your team is already on Uncoil** card on the first setup step and on the **Organizations** page, and can join as a member with one click. Joining follows the same seat limit as invitations: when the workspace is full, the card says there are no free seats and nobody is added until an admin makes room.
+
+Public email providers such as gmail.com, outlook.com or proton.me can never be used, because sharing them says nothing about working together. An address that is not confirmed yet cannot join either. Press **Turn off** to stop new people joining; members who already joined stay until you remove them.
 
 ## Before you reach the limit
 
-The dashboard shows a notice when a project has used 80% of its monthly spans. A Free project owner also gets one email at 80% and one when the project reaches its monthly limit and new data is paused, each at most once a month, so the limit never comes as a surprise.
+The dashboard shows a notice when a project has used 80% of its monthly spans. The project owner also gets one email at 80% and one at 100%, each at most once a month, so the limit never comes as a surprise. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
+
+The **Billing** page also charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
 ## Alerts, Ask AI, and history
 
@@ -52,6 +62,17 @@ The dashboard shows a notice when a project has used 80% of its monthly spans. A
 Some runs are worth holding on to, such as a failure you are still fixing or a run you want to show a teammate. Open the run and press **Keep run**. A kept run stays for 90 days from that moment on every plan, even after your plan's history window has passed: it stays in the runs list, and its steps, scores and trace still open. The button then shows the date it is kept until; press it again to let the run go.
 
 Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. The billing page shows how many runs the project keeps.
+
+## Choosing how long a project keeps data
+
+Project admins can shorten what a project keeps in **Project settings → Privacy**. There are two windows:
+
+- **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it.
+- **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
+
+Data older than a window is deleted once a day and cannot be brought back. Kept runs stay for their own 90 days whatever the traces window says.
+
+**Locking retention.** An organization admin can tick **Lock retention**. While it is locked, only organization admins can change either window; other project admins see them read-only, and their other privacy settings still save. On a personal project the owner can lock it. Locking and unlocking are recorded in the audit log.
 
 ## AI checks
 
@@ -74,4 +95,4 @@ Everything you buy is paid up front. Nothing is ever billed after use: when the 
 
 A new Pro or Team subscription starts with a 7-day free trial. You add a card at checkout, and the first charge happens when the trial ends. Each project gets one trial, so a project that has had any subscription before, even a trial it cancelled, is charged at checkout. Promotion codes go in the code box on the checkout page.
 
-See the [pricing page](https://www.uncoil.dev/pricing) for current prices.
+Every rate limit, including the API and AI feature limits, is listed on the [rate limits page](https://www.uncoil.dev/rate-limits). See the [pricing page](https://www.uncoil.dev/pricing) for current prices.

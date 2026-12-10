@@ -18,6 +18,21 @@ The costs endpoint behind the Costs page, `GET /api/projects/{projectId}/costs`,
 
 Each trace takes the first value its steps carry for the key. Traces without the key are grouped under `(unset)`. A key that is not valid is ignored. Like the rest of the dashboard data, the endpoint needs a signed-in session, not a project key.
 
+## Cost doctor
+
+The Costs page ends its top section with a **Cost doctor**: up to six fixes for the last 7 days, ranked by the dollars each would save in a week. It uses plain rules over the token counts and costs already stored. No model is called, and nothing is sent anywhere.
+
+| Fix | What triggers it | What the saving is |
+| --- | --- | --- |
+| Model too big | 20 or more calls on one model with at most 1,500 input and 300 output tokens | The same tokens priced on a cheaper model from the same provider (list prices) |
+| Repeated calls | The same prompt sent to the same model more than once inside one run | The cost of every call after the first |
+| Runaway retries | A run with three or more retried calls | The cost of those retried calls |
+| Huge prompts | Calls with 8,000 or more input tokens | An estimate: 30% of those input tokens at the model's input price |
+
+Savings are estimates, so the page says "up to". Models that are not in the list prices are left out of the model and prompt rules. Click **See ... spend** on a fix to filter the page to that model. If nothing crosses a threshold the section says so.
+
+Projects with the weekly summary on get the top three fixes in the Monday email and Slack message, with a link to this page.
+
 ## Record tokens and cost
 
 On a manual span, record what the call used with `step.set`:
@@ -54,7 +69,7 @@ with uncoil.span("chat", type="llm", input=question) as step:
 
 ## Project model prices
 
-You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit.
+You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
 
 When a step arrives with token counts but no cost (or a cost of zero), Uncoil works out the cost in this order:
 
@@ -64,5 +79,9 @@ When a step arrives with token counts but no cost (or a cost of zero), Uncoil wo
 4. Otherwise the step stays at zero. Uncoil does not guess.
 
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price and cache writes at 1.25 times the input price on Anthropic models (the normal input price elsewhere). The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the input price you saved.
+
+### See the token split and cache hits
+
+Open a trace and select an LLM step. When the step reports cache counts, its details list fresh input, cache read and cache write tokens, and the cache hit rate: the share of that step's input tokens read from the cache. The trace header shows the same rate for the whole run (for example "72% cached"); hover it for the full split of fresh input, cache read, cache write and output. Steps that report no cache counts show none of these rows.
 
 List prices are standard rates, without batch, priority, regional or long-prompt pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.

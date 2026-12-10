@@ -58,10 +58,10 @@ Each call of the decorated function is one trace. A key belongs to one region, E
 The package installs a setup check. Run it in the environment where your agent runs:
 
 ```bash
-uncoil-doctor
+uncoil doctor
 ```
 
-`python -m uncoil.doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
+`python -m uncoil doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
 
 ```text
 Uncoil setup check
@@ -83,7 +83,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
+The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
 
 For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
 
@@ -177,6 +177,19 @@ tool_call(
 
 `uncoil.wrap_openai`, `uncoil.wrap_anthropic`, `uncoil.wrap_google_genai` and `uncoil.langgraph_callback()` record provider calls without changing your code. See [OpenAI, Anthropic, Gemini and LangGraph](/docs/provider-integrations).
 
+## Trace LlamaIndex
+
+Install the extra with `pip install "uncoil-sdk[llamaindex]"`, then call `uncoil.llamaindex_instrument()` once at startup, before you build indexes or agents. It adds span and event handlers to LlamaIndex's instrumentation dispatcher, so each query, retrieval, embedding, model call and tool call becomes a step in one trace, linked to its parent, with the model name and token usage when the provider returns them. Calling it again replaces the earlier handlers instead of recording each step twice. Do not also call `uncoil.init()` for the same model calls, or they are recorded twice.
+
+```python
+import uncoil
+
+uncoil.llamaindex_instrument()
+
+index = VectorStoreIndex.from_documents(documents)
+response = index.as_query_engine().query("What changed in the refund policy?")
+```
+
 ## What the SDK sends
 
 Inputs and outputs have obvious secrets removed and are capped at 10,000 characters. Do not record anything you would not want stored. Delivery problems never interrupt your agent.
@@ -229,6 +242,8 @@ client = uncoil.UncoilClient(
 
 Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
+Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+
 ## Runtime policy, helpers and errors
 
 These names are exported from `uncoil` alongside the client:
@@ -249,6 +264,7 @@ These `UncoilClient` options, and the environment variables behind them, change 
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
 - `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
 - `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
+- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil has it, so the next start sends spans a crash or network outage left behind. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal
