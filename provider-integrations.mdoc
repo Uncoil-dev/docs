@@ -136,9 +136,11 @@ Supported calls:
 
 Calls made inside `traceAgent` or `span` (TypeScript), or `trace_agent` or `span` (Python), join that run under the current step. A standalone call outside any run gets its own completed root, so unrelated requests never share one run.
 
-## Cost is never guessed
+## List prices until you set your own
 
-Uncoil does not know your negotiated prices, so cost defaults to zero and the span is marked with `costKnown` false. To record USD cost, give the wrapper your own current rate card:
+The wrappers send token counts, and Uncoil prices each call from public list prices when it arrives, so cost shows from the first trace. Those costs are marked as list prices. A model that is not on the list shows tokens and no cost; Uncoil never prices it as a similar model. Your project's own prices under **Model Definitions** win over list prices (see [Track model cost and latency](/docs/costs)).
+
+List prices do not know your negotiated rates, batch or regional pricing. To record your exact cost, give the wrapper your own rate card. A cost your code sends is never changed:
 
 ```ts
 // Your own rates, in USD per token

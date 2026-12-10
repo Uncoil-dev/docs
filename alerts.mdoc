@@ -14,15 +14,20 @@ Uncoil checks every enabled rule on a schedule, about every five minutes. A rule
 
 ## Choose a metric
 
-Every rule uses one of five metrics. A rule fires when the value is greater than its limit.
+Every rule uses one of eight metrics. A rule fires when the value is greater than its limit.
 
 | Metric | What it measures | Limit is |
 | --- | --- | --- |
 | Failed runs | Runs with a failed status inside the window | A count |
+| Failed steps | Steps that errored inside the window, counting steps in runs a retry later saved | A count. The form suggests 0, so any failed step alerts. |
 | Cost | Total cost of runs inside the window | US dollars |
 | Slow runs (p95) | The duration that 95 percent of runs finish within, inside the window | Seconds |
 | Minutes without runs | Time since the most recent run | Minutes |
 | Steps | The number of steps (spans) in the longest run inside the window | Steps. The form suggests 100. |
+| Failures vs before | How many percent more failed runs the window has than the window just before it | A percent. The form suggests 50. |
+| Spend vs before | How many percent more spend the window has than the window just before it | A percent. The form suggests 50. |
+
+The two "vs before" metrics compare the window with the one of the same length right before it. If the earlier window had no failures or spend, there is nothing to compare to and the value stays 0.
 
 Failed runs counts only runs whose final status is failed. A run that hit an error and then finished after a retry ends completed and is not counted; see [Retries and recovered runs](/docs/trace-anatomy#retries-and-recovered-runs). Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
 
@@ -35,8 +40,9 @@ A rule has these settings:
 - **Name.** Up to 80 characters. It appears in notifications and history.
 - **Metric and limit.** The limit must be zero or more.
 - **Window.** Between 5 minutes and 1 day (1440 minutes). Values outside that range are adjusted to fit.
+- **Minimum runs.** Optional. When set, the rule only fires if at least that many runs started inside the window, so a quiet hour with one failed run does not trip a failure alert. Not available for minutes without runs.
 - **Environment.** Optional. When set, only runs from that environment are counted.
-- **Destinations.** At least one of email, Slack, or a webhook.
+- **Destinations.** At least one of email, Slack, a webhook, or PagerDuty.
 
 The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. A project can have up to 25 rules.
 
@@ -46,11 +52,26 @@ The new-rule form previews what the rule would have done over the last seven day
 | --- | --- |
 | Email | Up to 10 addresses per rule. Duplicates are removed and each address is validated. |
 | Slack | A Slack incoming webhook link. It must be an https link on `hooks.slack.com`. |
-| Webhook | Any public https address. Local, private, and credential-bearing addresses are refused. |
+| Webhook | Any public https address. Local, private, and credential-bearing addresses are refused. Add an optional signing secret to verify messages. |
+| PagerDuty | An Events API v2 integration key (32 letters and numbers) from a PagerDuty service. A fired alert opens an incident and recovery closes it. |
 
-Slack and webhook destinations also receive a message when the rule recovers. Email is sent when a rule fires.
+Slack, webhook, and PagerDuty destinations also receive a message when the rule recovers. Email is sent when a rule fires.
 
-Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack and webhook destination.
+Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
+
+### Verify webhook signatures
+
+If you set a signing secret (16 to 128 characters) on a rule, every webhook message carries an `X-Uncoil-Signature` header like `t=1760000000,v1=<hex>`. Compute HMAC-SHA256 over `<t>.<raw request body>` with your secret, compare it to `v1` in constant time, and reject messages whose `t` is more than a few minutes old.
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(secret, header, rawBody) {
+  const { t, v1 } = Object.fromEntries(header.split(",").map((part) => part.split("=")));
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
+  return v1.length === expected.length && timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
+}
+```
 
 ### Webhook payload
 
@@ -90,6 +111,16 @@ A budget is a spending limit for a calendar week (starting Monday, UTC) or month
 Each budget message names the end user who spent the most in the period and that user's costliest run, with links to both (coming with the next release). Retries share their run, so the run link shows every attempt behind one action. Runs need an `endUserId` for the user to be named; see [tags and metadata](/docs/tags-and-metadata). Without one, the message links the costliest run in the period. A webhook receives the same as `topUser` and `topRun`, each with `id`, `costUsd`, and `url`, or `null`.
 
 To stop a single user's calls once they reach a daily amount, rather than be told about it, use the [per-user daily cap](/docs/spend-guard#cap-what-one-user-can-spend-per-day).
+
+## Setup notices
+
+Uncoil also watches your setup and tells you when it breaks, without any rule to create. A yellow **Your setup broke** box appears at the top of the project overview, and the addresses used by your alert rules get one email per new problem. A project with no alert email only sees the box. A notice closes by itself when the problem is fixed. It opens when:
+
+- **An export is failing.** An active automation's last send failed. The notice includes the reason, for example a 404 from a webhook.
+- **An evaluator was switched off.** You switched an evaluator off in the last 7 days, so new runs are no longer scored by it.
+- **No data is arriving.** A project that used to send runs has sent none for 24 hours. Uncoil stops flagging it after 14 days.
+
+Checks run hourly.
 
 ## Check your setup
 

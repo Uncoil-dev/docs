@@ -1,0 +1,97 @@
+---
+slug: migrate-from-honeyhive
+title: Move from HoneyHive to Uncoil
+description: Send the OpenInference spans you already make for HoneyHive to Uncoil too, or swap the HoneyHive tracer for the Uncoil SDK, and map sessions, metadata and feedback.
+section: Connect
+order: 9.9
+contentType: guide
+---
+
+# Move from HoneyHive to Uncoil
+
+This guide is for teams that trace a Python app with the HoneyHive SDK. HoneyHive records your model calls through OpenTelemetry instrumentors, most often the OpenInference ones. Uncoil reads OpenInference spans as they are, so you can send the same spans to both tools without changing your instrumentation. Later you can keep that setup or move to the Uncoil SDK.
+
+## Why teams are looking
+
+As of 9 December 2026:
+
+- Elastic and HoneyHive announced on 19 November 2026 that Elastic has agreed to acquire HoneyHive. Elastic says it will bring HoneyHive's tracing and evaluation into Elastic Observability, and that it intends to keep supporting existing HoneyHive customers while it does.
+- Neither announcement says what happens to the free Developer plan.
+- HoneyHive's pricing page lists a free Developer plan and an Enterprise plan with no published price, and no plan in between.
+
+Nothing has been switched off. If you want a self-serve tool with published prices, the steps below let you try Uncoil without removing anything.
+
+## Option A: send your existing spans to Uncoil too
+
+`HoneyHiveTracer.init()` sets up a standard OpenTelemetry tracer provider. Add a second exporter to it, and every span your instrumentors make also goes to Uncoil. Uncoil only takes OTLP over HTTP as JSON, and the OpenTelemetry Python exporter sends protobuf, so use the small `UncoilJsonExporter` class from the [Python exporter section](/docs/integrations#python-exporter) of the OpenTelemetry page:
+
+```python
+import os
+from honeyhive import HoneyHiveTracer
+from openinference.instrumentation.openai import OpenAIInstrumentor
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from uncoil_exporter import UncoilJsonExporter  # copy the class from the OpenTelemetry page into uncoil_exporter.py
+
+tracer = HoneyHiveTracer.init(api_key=os.environ["HH_API_KEY"], source="production")
+
+# The new part: a second destination for the same spans.
+tracer.provider.add_span_processor(BatchSpanProcessor(UncoilJsonExporter(
+    "https://eu.cloud.uncoil.dev/api/otel",  # us.cloud.uncoil.dev for a US key
+    os.environ["UNCOIL_API_KEY"],
+)))
+
+OpenAIInstrumentor().instrument(tracer_provider=tracer.provider)
+```
+
+We ran this with `honeyhive` 1.11.0 and `openinference-instrumentation-openai`. One model call went out once, and its span was sent to both HoneyHive's endpoint and Uncoil's. Uncoil reads the OpenInference attributes on it (`llm.model_name`, `input.value`, `output.value` and the `llm.token_count.*` counts) as the model, input, output and tokens. See the [attribute table](/docs/integrations) for the full list.
+
+A few things do not carry over by themselves:
+
+- **Sessions.** HoneyHive's own session id arrives as the metadata key `honeyhive.session_id`. To group runs by conversation in Uncoil, wrap the work in OpenInference's `using_session(session_id)`, which sets `session.id`.
+- **Users.** Uncoil reads the end user from `enduser.id`. Set it on the span yourself; OpenInference's `using_user` writes `user.id`, which Uncoil keeps as plain metadata.
+- **Cost.** Instrumentor spans carry tokens but no cost. Uncoil prices them from the model prices in your project settings. See [Track model cost and latency](/docs/costs).
+
+## Option B: switch to the Uncoil SDK
+
+When you are ready to drop HoneyHive, replace its tracer and decorators with the Uncoil Python SDK. `uncoil.init()` records OpenAI, Anthropic and LangChain calls without separate instrumentors.
+
+| HoneyHive | Uncoil (Python) |
+| --- | --- |
+| `HoneyHiveTracer.init(api_key=..., source=...)` | `uncoil.init()`, with `UNCOIL_API_KEY` in the environment. `source` becomes `environment` on `trace_agent` |
+| One HoneyHive session per run | `@uncoil.trace_agent(name=...)` on the function that runs the agent |
+| `session_id` you pass to the tracer | `session_id` on `trace_agent`, to group runs into one conversation |
+| `@trace(event_type="tool")` | `@uncoil.observe(type="tool")` |
+| `@trace(event_type="model")` | Not needed for OpenAI, Anthropic and LangChain calls. Otherwise `@uncoil.observe(type="llm")` |
+| `@trace(event_type="chain")` | `@uncoil.observe(type="span")` |
+| `enrich_session(user_properties={"user_id": ...})` | `end_user_id` on `trace_agent` |
+| `enrich_span(metadata={...})` | `step.set(...)` inside `with uncoil.span("name") as step:` |
+| `enrich_session(feedback={...})` | `feedback()` on the client. See [Feedback and scores](/docs/feedback-and-scores) |
+
+Remove the OpenInference instrumentors and Option A's exporter at the same time. If you keep the exporter and also call `uncoil.init()`, each call shows up twice in Uncoil.
+
+## Save what you want to keep
+
+HoneyHive keeps traces for 30 days on the Developer plan. To keep older data, page through your events with the HoneyHive SDK's `client.events.export()`, up to 1,000 a page, and save the results as JSON. Uncoil does not import HoneyHive's event layout, so keep the file as an archive.
+
+Datasets, evaluators and prompts have no import either. Recreate the ones you use in [Datasets](/docs/datasets), [Evaluation](/docs/evaluation) and [Prompts](/docs/prompts). Evaluations, datasets and prompt versions are on every Uncoil plan; see [Plans and limits](/docs/plans-and-limits).
+
+## Compare for a week, then switch HoneyHive off
+
+1. Compare the number of model calls in HoneyHive and Uncoil for a few days.
+2. Compare token totals per model.
+3. Open a few failed runs in both and check that the failing step shows in Uncoil.
+4. Remove the HoneyHive tracer and the extra exporter, and keep the Uncoil SDK or the exporter.
+
+## Sources
+
+HoneyHive facts on this page were read on 9 December 2026:
+
+- [HoneyHive's announcement](https://www.honeyhive.ai/blog/elastic) and [Elastic's announcement](https://www.elastic.co/blog/elastic-and-honeyhive) (19 November 2026)
+- [HoneyHive pricing](https://www.honeyhive.ai/pricing)
+- [honeyhive on PyPI](https://pypi.org/project/honeyhive/) (tracer, decorators and `enrich_*` functions in version 1.11.0)
+
+## Next steps
+
+- [Start with your first trace](/docs/quickstart) to create a project and get a key.
+- [Connect through OpenTelemetry](/docs/integrations) for the exporter and the attribute list.
+- [Move to Uncoil from another tool](/docs/switching) for the general plan.

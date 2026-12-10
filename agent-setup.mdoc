@@ -21,7 +21,7 @@ Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast
 
 1. Detect the language and the model SDK (openai, @anthropic-ai/sdk, Vercel AI SDK, LangChain/LangGraph, or other).
 2. Install the SDK with the project's own package manager: "@uncoil.dev/sdk" (JS/TS) or "uncoil-sdk" (Python).
-3. Run: npx @uncoil.dev/sdk login
+3. Run: npx @uncoil.dev/sdk login (JavaScript or TypeScript) or uncoil login (Python)
    Show me the web address and code it prints, then wait. I'll approve in the browser. It saves UNCOIL_API_KEY to .env.local. Never ask me to paste a key, never print it, and make sure .env.local is in .gitignore.
 4. Add tracing at startup, once, server-side only:
    - openai / Anthropic SDK: import { init } from "@uncoil.dev/sdk"; init();
@@ -33,12 +33,20 @@ Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast
 7. Reply in 3 lines: files changed, the project name, and this link: https://www.uncoil.dev/dashboard
 ```
 
+## Setting up from a phone
+
+A coding agent runs on a computer. If you sign up on your phone, the install step shows **Email me the setup**. It sends the prompt and the steps to the email you signed up with, and only to that address. Open the email on your computer and paste the prompt as described below.
+
+## Setting up from a phone
+
+A coding agent runs on a computer. If you sign up on your phone, the install step shows **Email me the setup**. It sends the prompt and the steps to the email you signed up with, and only to that address. Open the email on your computer and paste the prompt as described below.
+
 ## What happens when you run it
 
 1. The agent reads your project and installs the Uncoil SDK.
-2. It runs `npx @uncoil.dev/sdk login`. The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. Nothing is typed into the terminal, so the agent never waits on input.
+2. It runs `npx @uncoil.dev/sdk login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. Nothing is typed into the terminal, so the agent never waits on input.
 3. The command saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in that folder and adds the file to `.gitignore` if needed. Each folder keeps its own project, so two repos can use two projects.
-4. The agent adds `init()` (or the matching helper for your framework), runs `npx @uncoil.dev/sdk doctor`, and runs your agent once.
+4. The agent adds `init()` (or the matching helper for your framework), runs `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python), and runs your agent once.
 5. Your first trace appears in the project you picked.
 
 No account means no key, and no key means no data: Uncoil refuses traces without a valid key from a signed-in account.
@@ -51,6 +59,8 @@ No account means no key, and no key means no data: Uncoil refuses traces without
 | Cursor | Open the project, open Agent chat, choose Agent mode, and paste the prompt. |
 | Codex | Run `codex` in your project folder (or open it in the Codex app) and paste the prompt. |
 
+In the dashboard setup, the Paste step also has **Open Claude Code** and **Open Cursor** buttons. They open the app with the prompt already typed in, so you only press Enter. Claude Code opens in your home folder, so tell it which project to set up.
+
 The agent may ask permission to run `npx`, install packages, and edit files. Approve those. If it asks for a key, tell it to run `npx @uncoil.dev/sdk login` instead.
 
 ## If something goes wrong
@@ -58,7 +68,7 @@ The agent may ask permission to run `npx`, install packages, and edit files. App
 - **No link appears.** Run `npx @uncoil.dev/sdk login --no-browser` yourself and open the printed link on any device. The code expires after 10 minutes; run the command again for a new one.
 - **Traces land in the wrong project.** Run `npx @uncoil.dev/sdk doctor`. It names the project the key belongs to. Run `npx @uncoil.dev/sdk login` in this folder to switch.
 - **`No Uncoil API key was found`.** Both SDKs print this as a warning and record nothing, so your app keeps running. Both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in, so run the agent from the folder where you ran `login`. Or set `UNCOIL_API_KEY` in the environment (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
-- **Python project.** `login` is part of the JavaScript package, so it runs with `npx` and needs Node 18 or newer. If Node is not installed, create a key on the API keys page and set `UNCOIL_API_KEY`. Then run `python -m uncoil doctor`.
+- **Python project.** Python projects use `uncoil login` and `uncoil doctor` from the installed package, so Node is not needed. If you cannot sign in from the terminal, create a key on the API keys page and set `UNCOIL_API_KEY`, then run `uncoil doctor`.
 - **Windows PowerShell.** The same `npx @uncoil.dev/sdk login` and `doctor` commands work. `login` opens the browser with `start`; add `--no-browser` if it does not.
 - **Nothing shows up after a minute.** Follow [Troubleshoot your first trace](/docs/troubleshooting).
 

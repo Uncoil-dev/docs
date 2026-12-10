@@ -17,15 +17,90 @@ An agent trace is the connected record of a run: the root request, child spans, 
 3. Inspect the input and output at the boundary where the behavior changed.
 4. Compare the prompt version, model, tool arguments, and quality scores.
 
-The trace panel summary also flags two patterns worth a look:
+The trace panel summary also flags a few patterns worth a look:
 
 - **Looped.** A tool called three or more times with the same input and the same result is shown as `Looped x<count> · <tool>`. Select it to jump to the first of those calls. Calls that return something new each time, such as polling or paging, are not counted. Key order and whitespace in JSON inputs and results do not matter.
+- **Said done, did nothing.** The agent's last answer claims it finished something ("I've updated…", "successfully", "all set"), but no tool step in the run succeeded with a result. Select the chip to jump to that answer. It sits next to the `Looped` chip and is not shown when content capture is off.
 - **Empty tool results.** The number of tool calls that succeeded but returned nothing: a blank value, `null`, an empty array or object, or a "no results" message. Failed calls and calls whose content was not recorded are left out.
 
+## Plain words to filters
+
+Type a request as a sentence in the Tracing search box, such as `failed runs from user bob yesterday`, and press **Words to filters**. Uncoil turns it into the same filters you could type (`status:error user:bob`) plus the time range, and applies them as filter chips you can edit or remove. The button shows once you have typed three or more words with no `field:value` in them.
+
+- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (50 a day per project on Free). With your own model key in project settings it runs on that key and is not limited.
+- **Data.** Only the sentence you typed is sent to the model, never trace content.
+- Anything the model returns that is not a known filter is dropped, so a bad answer cannot break the page.
+
+## Search by meaning
+
+Word search finds traces that contain the words you type. To find traces that *mean* something, in any words, type a short description in the Tracing search box, such as `angry customer asking for a human`, and pick **Search by meaning** at the top of the suggestions. Uncoil compares your words with the first message of up to 300 of the newest traces that match the current time range and filters, and lists the closest ones with how close each is (as a percentage) and whether it failed. Select one to open it. A trace that says "let me talk to a real person" is found even though it shares no words with your search.
+
+- **Limits.** 20 searches by meaning per project per day on Free and 200 on paid plans, reset at midnight UTC. They are counted on their own and do not use your AI checks. When the day's searches are used, word search keeps working.
+- **Cost.** It runs on Uncoil's key at no charge to you. Each search shows what it cost us to compare (a first search is about $0.0015; repeat searches cost almost nothing, because each trace is only compared once).
+- **Data.** The first message of each compared trace (after [redaction](/docs/redaction), cut to 1,000 characters) is sent to OpenAI's embeddings service to work out its meaning. Only the numbers that come back are stored, for 30 days, never the text.
+- The search needs at least two words and no `field:value` filters in the box; use the filters beside it to narrow the traces first.
+
+## See what changed when a prompt changed
+
+Uncoil fingerprints the prompt each model step is given (the system or developer message, the `instructions` of a responses call, or a top-level `system` field) and notices when an agent starts using a new one. Nothing needs to be added to your code, and it works on runs you have already sent.
+
+On the Tracing page, **Prompt versions** lists each agent's versions in the current time range, newest first. Each change shows when the new prompt was first seen, a preview of what the prompt now says, and the numbers before and after it: runs, success rate, p50 duration and average cost. Click a version to filter the trace list to the runs that ran on it.
+
+- **What counts as a change.** Emails, ids and numbers are ignored, so a prompt that only fills in a date, a name or an order number keeps one version. A new prompt starts a version once its step had run with another prompt before, and the new one then ran in at least 2 runs and 30% of that step's runs. A fallback or retry prompt used now and then, or a step that is new, is not a change.
+- **Which runs belong to a version.** Every run of the agent from a change until the next one, including runs that failed before reaching a model step. Going back to an earlier wording does not start a new version.
+- **Filters.** Where versions start depends only on the time range. Other filters change the counts but never move a change.
+- Agents are grouped by trace name, so name your traces to compare them. Up to 12 versions per agent and 20 agents are shown.
+
+## Find the errors that hit the most people
+
+Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
+
+When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
+
+If a likely fix doesn't fit your setup, press **Not useful** under it, pick why (wrong cause, already handled or not actionable) and, if you like, write what works for you. The verdict applies to every group the same rule explains in that project: without a note the likely fix is hidden, with a note your note is shown in its place as **Your note**. **Show likely fix again** takes it back. Owners and developers can set it; viewers see the result.
+
+To answer "why are runs failing?" in one click, press **Why are runs failing?** at the top of Error groups. It picks the open group that hit the most runs in the current range and filters, says how many failed runs it covers (for example `164 of 721 failed runs hit search_kb · ConnectionError`), filters the trace list to those runs and opens the newest one on its failing step. From that run, **Fix with Claude Code** or **Fix in Cursor** hands your coding agent a ready prompt about the failure. No model is called, so it works on every plan and does not count against AI checks; **Ask AI** on the open run is there when you want a written explanation.
+
+To ask a question from anywhere in the dashboard, press Ctrl+K (or ⌘K) and type it. If the text does not match a page, the first result is **Ask AI: your text**. Press Enter and Tracing opens your newest trace with Ask AI already asking it.
+
+Resolve a group once you have fixed it, and Uncoil keeps watching for it. If the same error shows up in a new run, the group comes back on the list and you get one alert in the dashboard and on the project's Discord, Slack and Teams channels, linked to that run. New runs are checked every 10 minutes. Resolve the group again to keep watching.
+
+The project home starts with a **Daily briefing** for the last whole day (UTC). A row at the top shows runs, the share of runs that failed, and cost, each against the day before; a day with no runs reads as quiet. Below it are the three open error groups from the last whole day (UTC) that hit the most users. Each one says whether it is new, up, down or steady against the day before, shows its likely fix, and links to its failing traces. Resolved groups are left out until they come back.
+
+Below it, the **Agents** table lists your busiest agents over the last 7 days (grouped by trace name): runs, cost, error rate, and p50 and p99 duration. Click an agent to open its runs in Tracing. Traces without a name are left out, so name your traces to see them.
+
+Open a session in the Sessions list to read it as a chat. Each turn shows what the user asked as a bubble on the right and the agent's reply as a bubble on the left, with its time, duration, cost and the running cost so far. A failed turn is marked in red, and every turn links to its trace.
+
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
+
+## See the paths your agent takes most
+
+Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that start in the same second are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
+
+Click a path to filter the trace list, chart, stats and error groups to the runs that took it; click it again or remove the chip to go back. It follows every other filter and the time range, so `status:error` shows the paths failing runs take. Paths longer than 30 steps are grouped by their first 30. The panel can be folded away and remembers that per browser.
+
+## Spot unhappy users in a session
+
+Uncoil reads the last user message of each run in a session with simple rules. No AI model or key is needed, and nothing leaves Uncoil. It marks a turn when the user:
+
+- **Said it was wrong.**
+- **Asked for a person.**
+- **Sounded frustrated.**
+- **Asked the same thing again.**
+- **Rephrased the last ask.**
+
+The session gets the label **Possible frustration** when any of the first three marks appear. It gets **Stuck x3** (or a higher count) when the same ask comes up three or more times in a row, repeated or rephrased.
+
+The same labels show on each session in the Sessions list, so you can spot unhappy users without opening every session. The list checks the first 40 runs of each session on the page.
+
+These are hints, not verdicts. The rules are tuned for English, so sarcasm and other languages can be missed.
 
 Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [OpenTelemetry](/docs/integrations) to preserve those relationships at ingestion time.
 
 ## Saved views
 
 Open **Saved views** on the Tracing page to jump straight to a common filter. **Errors** shows failed runs and **LLM errors** shows failed runs that include a model call, both over the time range you already have selected. They are ready-made filters, so nothing is stored; change them like any other filter and use **Save as new** to keep your own version. Your saved views, private or shared with the project, are listed below the ready-made ones.
+
+## See what each user went through
+
+The **Users** page ranks everyone who sent an end user id, by runs, failures, cost or last activity. Each row ends with a **Runs** link that opens Tracing filtered to that user's runs from the last 90 days. Opening a user shows their profile with sessions and runs, and an **Asked again** count when they sent the same question twice or reworded it, which often means the first answer did not help.

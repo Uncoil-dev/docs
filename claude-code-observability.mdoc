@@ -8,7 +8,7 @@ order: 18.2
 
 # Claude Code observability
 
-The `uncoil-tracing` plugin sends every finished Claude Code turn to your Uncoil project as one trace. You see each model call with its tokens, each tool call with its input, output, duration and errors, and the answer Claude gave. Turns from one session group into one conversation, so you can replay a whole session step by step.
+The `uncoil-tracing` plugin sends every finished Claude Code turn to your Uncoil project as one trace. You see each model call with its tokens, and each tool call with its name, duration and whether it failed. Prompts, answers and tool text stay on your machine unless you turn on full content. Turns from one session group into one conversation, so you can replay a whole session step by step.
 
 Use it to answer questions a terminal scrollback cannot:
 
@@ -44,13 +44,31 @@ You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json
 
 | Step | What it holds |
 | --- | --- |
-| Model call | Model, input tokens (cached tokens included), output tokens, the cache split and the text Claude wrote |
-| Tool call | Tool name (`Bash`, `Edit`, `Read`, MCP tools), its input and output, how long it took, and an error when the tool failed |
-| Run end | The prompt you typed and Claude's final answer |
+| Model call | Model, input tokens (cached tokens included), output tokens, the cache split, and with full content the text Claude wrote |
+| Tool call | Tool name (`Bash`, `Edit`, `Read`, MCP tools), how long it took and whether it failed, and with full content its input, output and error text |
+| Run end | With full content, the prompt you typed and Claude's final answer |
 
 Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
 
-Cost comes from the [model prices](/docs/costs) in your project settings. Cached tokens count as input tokens, so with long sessions that reuse the cache the cost shown is an upper bound.
+Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the input price.
+
+## See where the money goes
+
+Open **Coding agents** in the project sidebar for one page on Claude Code, Codex and OpenCode spend over the last 7, 30 or 90 days:
+
+- **Spend**: the total, split by agent, with sessions, cost per session, turns, people and failed tool calls.
+- **Where tokens go**: new input (full price), cache writes, cache reads (about a tenth of the price) and output.
+- **Savings tips**: worked out from the same numbers with no model call. For example Opus spent on short answers that Sonnet would handle for less, sessions that send over 100k tokens of conversation per call (run `/compact`), a cache that keeps going cold, or a tool that keeps failing.
+- **Costliest sessions** and **spend by repo**: click one to open it on Costs.
+
+For more detail, open **Costs** in the project and group the spend by:
+
+- **Session**: each Claude Code session, so you can see which ones ran up the bill.
+- **User**: each person, when everyone sets `UNCOIL_USER_ID` (for example to their name).
+- **Repo**: each repository. The plugin tags every run with `repo:<name>`, the name of the folder that holds `.git`. Only the name is sent, never the path.
+- **Model**: Opus, Sonnet and Haiku side by side.
+
+Spend over time shows the cost per day. Click any row to see only those traces.
 
 ## Settings
 
@@ -60,14 +78,20 @@ Cost comes from the [model prices](/docs/costs) in your project settings. Cached
 | Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
+| Repo | `UNCOIL_REPO` | name of the folder that holds `.git`; empty turns it off |
 | Extra tags | `UNCOIL_CLAUDE_CODE_TAGS` (comma separated) | none |
+| Content | `UNCOIL_CLAUDE_CODE_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
 | Switch off | `UNCOIL_CLAUDE_CODE_ENABLED=false` | on |
 
-Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.json`, with keys `api_key`, `region`, `environment`, `user_id`, `tags` and `enabled`. Environment variables win. Each prompt, answer and tool output is cut at 20,000 characters (`UNCOIL_CLAUDE_CODE_MAX_CHARS`).
+Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.json`, with keys `api_key`, `region`, `environment`, `user_id`, `repo`, `tags`, `content` and `enabled`. Environment variables win. Each prompt, answer and tool output is cut at 20,000 characters (`UNCOIL_CLAUDE_CODE_MAX_CHARS`).
 
 ## Keys and data
 
-Prompts, answers and tool inputs and outputs are sent to Uncoil. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. To stop tracing in one repository, put `{ "enabled": false }` in its `.claude/uncoil.json`.
+By default the plugin sends the shape of each turn only: model, tokens, timing, tool names, which tools failed, the session id and tags. Prompts, answers, tool input, tool output and error text show as `[hidden: N characters]`, so source code, `.env` files and command output never leave your machine. Cost, the Session and Repo views and failed-tool counts all work in this mode.
+
+To replay sessions word for word, set `UNCOIL_CLAUDE_CODE_CONTENT=full` (or `"content": "full"` in `.claude/uncoil.json` for one repository). Before text is sent, the plugin replaces API keys, tokens, `PASSWORD=`/`SECRET=`-style values, passwords in connection strings and private keys with `[secret]`, and Uncoil masks emails, phone numbers and card numbers on arrival (see [Redaction](/docs/redaction)). These catch common patterns, not every secret, so keep full content off for work you do not want stored.
+
+To stop tracing in one repository, put `{ "enabled": false }` in its `.claude/uncoil.json`.
 
 The plugin never blocks Claude Code. It runs after each answer, and if Uncoil cannot be reached the turn is sent after the next one.
 

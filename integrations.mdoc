@@ -16,6 +16,7 @@ Send traces to `/api/otel` on the host of your key's region, for example `https:
 
 - **Headers:** `Authorization: Bearer <project API key>` and `Content-Type: application/json`.
 - **Format:** OTLP HTTP JSON, a body with a `resourceSpans` array. Protobuf and gRPC are not accepted.
+- **Traces only:** logs and metrics are not stored. Exporters that also post to `/api/otel/v1/logs` or `/api/otel/v1/metrics` get a `200` with a `partialSuccess` note that counts what was dropped, so they do not retry. Turn those exporters off, for example `OTEL_LOGS_EXPORTER=none` and `OTEL_METRICS_EXPORTER=none`.
 - **Batches:** up to 1,000 spans and 4 MB per request. The per-minute rate limit counts each span.
 - **Compression:** gzip bodies are accepted (`Content-Encoding: gzip`, or `OTEL_EXPORTER_OTLP_COMPRESSION=gzip`). The 4 MB limit applies after decompression. Any other encoding returns `415`.
 - **Response:** `202` with `{"ok": true, "accepted": 12, "failed": 0}`. Errors use the same statuses as the [Ingestion API](/docs/api): `401` for a bad or wrong-region key, `413` for a body over 4 MB (after decompression) or more than 1,000 spans, `415` for an unsupported `Content-Encoding`, `422` for invalid JSON, a body that is not valid gzip, or a missing `resourceSpans`, `429` for rate and plan limits, `503` when the quota service is down.
@@ -28,16 +29,16 @@ Uncoil reads these span attributes. Values can be strings, integers or doubles.
 
 | Uncoil field | Span attributes |
 | --- | --- |
-| Model | `gen_ai.response.model`, `gen_ai.request.model`, `gen_ai.system`, `ai.model.id`, `llm.model_name` |
-| Input | `gen_ai.prompt`, `ai.input`, `input.value` |
-| Output | `gen_ai.completion`, `ai.output`, `output.value` |
+| Model | `gen_ai.response.model`, `gen_ai.request.model`, `gen_ai.system`, `llm.provider`, `llm.system`, `ai.model.id`, `llm.model_name` |
+| Input | `gen_ai.prompt`, `ai.input`, `input.value`, `traceloop.entity.input`, indexed `llm.input_messages.N.message.content` and `gen_ai.prompt.N.content` |
+| Output | `gen_ai.completion`, `ai.output`, `output.value`, `traceloop.entity.output`, indexed `llm.output_messages.N.message.content` and `gen_ai.completion.N.content` (a reply that only calls tools shows the calls) |
 | Input tokens | `gen_ai.usage.input_tokens`, `gen_ai.usage.prompt_tokens`, `ai.usage.input_tokens`, `llm.token_count.prompt` |
 | Output tokens | `gen_ai.usage.output_tokens`, `gen_ai.usage.completion_tokens`, `ai.usage.output_tokens`, `llm.token_count.completion` |
 | Cost (USD) | `gen_ai.usage.total_cost`, `ai.cost.usd` |
 | Tool name | `gen_ai.tool.name`, `ai.tool.name`, `tool.name` |
-| Span type | `ai.span.type`, `openinference.span.kind` (`LLM` or `TOOL`) |
+| Span type | `ai.span.type`, `openinference.span.kind` (`LLM`, `TOOL`; `AGENT` and `CHAIN` are shown as internal steps), `traceloop.span.kind` |
 | Session | `session.id`, `ai.session.id`, `gen_ai.conversation.id` |
-| End user | `enduser.id`, `ai.user.id` |
+| End user | `enduser.id`, `user.id`, `ai.user.id` |
 | Environment | `deployment.environment.name`, `environment` |
 | Release | `service.version`, `release` |
 | Trace name | `uncoil.trace.name`, `ai.trace.name` |
@@ -48,7 +49,7 @@ Uncoil reads these span attributes. Values can be strings, integers or doubles.
 | Timeout | `uncoil.timeout`, `ai.timeout` (`"true"`), `uncoil.timeout_ms`, `ai.timeout_ms` |
 | Stack trace | `exception.stacktrace`, `error.stacktrace` |
 
-Attributes named `llm.*`, `input.value`, `output.value`, `tool.name` and `openinference.span.kind` are the OpenInference conventions, so OpenInference instrumentors work without changes. `ai.span.type` wins over `openinference.span.kind`.
+Attributes named `llm.*`, `input.value`, `output.value`, `tool.name` and `openinference.span.kind` are the OpenInference conventions, so OpenInference instrumentors work without changes. The OpenLLMetry `traceloop.*` and indexed `gen_ai.prompt.N.*` attributes are read the same way. `ai.span.type` wins over `openinference.span.kind`.
 
 When a span sets several, the model is `gen_ai.response.model` (the version that answered), then the request model, then `gen_ai.system`.
 

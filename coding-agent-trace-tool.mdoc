@@ -16,7 +16,15 @@ This is different from two other pages. [Claude Code observability](/docs/claude
 
 Use the API key of the project whose runs you want the agent to read. Create one on the API keys page if you need a separate key for this.
 
-In Claude Code, add the server once:
+The quickest way is the SDK command, which writes the right file for your editor and refers to your key as `UNCOIL_API_KEY` by name, so the key is never written to disk:
+
+```bash
+npx @uncoil.dev/sdk mcp install --client claude-code
+```
+
+`--client` takes `claude-code` (`.mcp.json`), `cursor` (`.cursor/mcp.json`), `vscode` (`.vscode/mcp.json`), `codex` (`.codex/config.toml`) or `opencode` (`opencode.json`). Editors do not read `.env.local`, so set `UNCOIL_API_KEY` in the shell you start the editor from, or the server answers 401.
+
+To set it up by hand in Claude Code, add the server once:
 
 ```bash
 claude mcp add --transport http uncoil-traces https://www.uncoil.dev/api/mcp \
@@ -45,6 +53,7 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 | `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first |
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
 | `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
+| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, and a status: `fixed`, `better`, `still_failing`, `too_early` or `no_baseline`. With only `runId`, the check starts at the newest fix note saved for that failure |
 
 Each run line reads `runId | name | status | startedAt | duration | cost`, followed by the first error when the run failed. A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
 
@@ -56,6 +65,14 @@ Each run line reads `runId | name | status | startedAt | duration | cost`, follo
 - **Small answers.** The agent gets summaries, not full prompts or outputs. Open the run in the dashboard when you need the whole trace.
 - **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
 
+## Start from a failed run
+
+When you open a failed run in Tracing, the red bar at the top has **Fix with Claude Code** and **Fix in Cursor** next to **Show failing step**. Each opens the app with a fix prompt already typed in: what broke, the failing step, its error and input, the models and tools used, and the run's link and id. Nothing runs until you press Enter.
+
+The prompt uses the same redaction as stored payloads, so keys and personal data stay hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step. Claude Code opens in your home folder, so tell it which project to work in.
+
+Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off.
+
 ## Example prompt
 
 ```text
@@ -64,7 +81,7 @@ read the worst one with get_run, and tell me which step failed first and why.
 Then fix it in this repo and explain what you changed.
 ```
 
-After the fix, ask the agent to call `find_failed_runs` again once new runs have come in, to check the same error is gone.
+After the fix, ask the agent to call `check_fix` with the run id once new runs have come in. It compares how often the same failure happened before and after the fix. See [Fix ledger](/docs/fix-ledger) for how the statuses are decided.
 
 ## Common questions
 

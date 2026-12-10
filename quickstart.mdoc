@@ -100,7 +100,7 @@ First run the setup check from the folder where your agent runs. It checks your 
 npx @uncoil.dev/sdk doctor
 ```
 
-In Python, run `python -m uncoil doctor` (or `uncoil-doctor`) instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
+In Python, run `uncoil doctor` instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
 
 Then open the project dashboard and select the newest run. You will also see the test trace, named "Uncoil setup check". A healthy first trace has:
 
@@ -110,6 +110,10 @@ Then open the project dashboard and select the newest run. You will also see the
 - the input and output of each step, with obvious secrets already removed.
 
 If the run does not appear within a minute, open [Troubleshoot your first trace](/docs/troubleshooting).
+
+## Want to look around first?
+
+On an empty project, the Tracing page has a **Load sample data** button. It adds about two dozen labelled sample runs: failures, retries, slow steps and cost spikes from a support agent. They are stored in an environment called `sample`, show a yellow banner while they are there, and do not count toward your plan, alerts or the "first trace received" step. Click **Remove sample data** in the banner to delete them in one go. Your own traces are never touched, and the button is not offered once the project has real traces.
 
 ## What to do next
 

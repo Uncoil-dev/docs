@@ -1,7 +1,7 @@
 ---
 slug: fix-ledger
 title: Save what fixed a failure
-description: Record the fix for a failed run with uncoil fix, see how failures are grouped by fingerprint, and read the known fix on the next run that fails the same way.
+description: Record the fix for a failed run with uncoil fix, check that it worked with uncoil verify, and read the known fix on the next run that fails the same way.
 section: Improve
 order: 7
 ---
@@ -30,6 +30,37 @@ curl -X POST https://www.uncoil.dev/api/v1/fixes \
 ```
 
 Send a `fingerprint` instead of a `runId` if you already have one. `release` is optional text, such as a version or commit.
+
+## Check that the fix worked
+
+After the fix ships, ask whether the failure stopped:
+
+```bash
+npx @uncoil.dev/sdk verify run_123
+```
+
+```text
+Fix worked: no run has failed this way since.
+Since 2026-12-09T10:00:00.000Z: 0 of 140 runs failed this way. Before: 9 of 120 runs.
+```
+
+It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where it started. "Failed the same way" means the same error group you see on the Tracing page.
+
+The answer is one of:
+
+| Status | Meaning |
+| --- | --- |
+| Fix worked | 20 or more runs since, and none failed this way. |
+| Better | It still happens, at under half the earlier rate. |
+| Still failing | It happens about as often as before, or more. |
+| Too early to tell | Fewer than 20 runs since the fix. |
+| No earlier failures to compare | It did not fail this way before the fix either. |
+
+Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
+
+`verify` exits with 1 while the failure still happens, so it can fail a CI job after a deploy. It exits 0 for every other answer and 2 for a usage mistake or an error.
+
+The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it.
 
 ## How failures are grouped
 
