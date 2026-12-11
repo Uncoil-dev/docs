@@ -1,0 +1,41 @@
+---
+slug: dashboards
+title: Build your own dashboards
+description: Put the charts you check every day on one board, make your own from runs, cost, failures, tokens and run time, and arrange them by drag and drop.
+section: Operate
+order: 13.2
+---
+
+# Build your own dashboards
+
+A dashboard is a page of charts you pick for one project. Open **Dashboards** in the sidebar, start from a ready-made board (Overview, Reliability or Cost watch) or name an empty one, and add charts. Everyone in the project sees the same boards.
+
+## Add a chart
+
+Press **Edit board**, then **Add widget**. The gallery has ready-made charts (runs over time, failure rate, response time, cost per day, cost by model, tool or user, quality scores). Press **Add**, or drag a card onto a free spot on the board to place it there.
+
+## Make your own chart
+
+In the gallery, choose **Make your own chart** and pick:
+
+| Setting | Options |
+| --- | --- |
+| Measure | Runs, failed runs, failure rate, spend, cost per run, tokens, typical run time, slowest 5% run time |
+| Show as | A single number with a small trend, a line, or bars |
+| Only count runs where | Status (failed or healthy), agent, environment, user, model, tool, release or tag |
+
+The preview updates as you choose. Agent is the run name you send with each run; the fields suggest values seen in the board's time range. Each filter takes one value, and a chart counts only runs that match all of its filters, so "Cost per run, agent support-agent, environment production" shows what one production support run costs.
+
+To change a chart later, press **Edit board** and then **Edit** on that chart.
+
+## Arrange the board
+
+Drag a chart by the grip at the left of its title to move it, and pull its bottom-right corner to make it wider or taller. The other charts move out of the way, and the board saves the new layout right away. In edit mode the arrow buttons move a chart one place without a mouse.
+
+On a phone the board shows one chart per row, in the same order as on a wide screen.
+
+## Limits
+
+- Up to 40 charts per board.
+- The time range at the top (7, 30 or 90 days) applies to every chart on the board.
+- Charts read the same run data as Tracing, so a chart filtered to one agent matches the Tracing list filtered the same way.
