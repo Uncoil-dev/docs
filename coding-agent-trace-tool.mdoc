@@ -1,14 +1,14 @@
 ---
 slug: coding-agent-trace-tool
 title: Let your coding agent read failed runs
-description: Connect Claude Code or Cursor to the read-only Uncoil trace MCP so your coding agent can list runs, find failures and read the failing step before it fixes your code.
+description: Connect Claude Code or Cursor to the Uncoil trace MCP so your coding agent can list runs, find failures, read the failing step before it fixes your code, and grade your AI checks on its own plan.
 section: Connect
 order: 18.3
 ---
 
 # Let your coding agent read failed runs
 
-The Uncoil trace MCP is a read-only endpoint at `https://www.uncoil.dev/api/mcp`. It lets a coding agent such as Claude Code or Cursor look at your project's runs, find the ones that failed, and read the failing step. Then it can fix the code with the real error in front of it, instead of guessing from your description.
+The Uncoil trace MCP is an endpoint at `https://www.uncoil.dev/api/mcp`. It lets a coding agent such as Claude Code or Cursor look at your project's runs, find the ones that failed, and read the failing step. Then it can fix the code with the real error in front of it, instead of guessing from your description.
 
 This is different from two other pages. [Claude Code observability](/docs/claude-code-observability) sends your coding sessions to Uncoil. This page goes the other way: it lets the agent read the runs of your own app. The [docs MCP server](/docs/mcp-server) only serves documentation and never project data.
 
@@ -54,12 +54,14 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
 | `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
 | `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, and a status: `fixed`, `better`, `still_failing`, `too_early` or `no_baseline`. With only `runId`, the check starts at the newest fix note saved for that failure |
+| `list_ai_checks` | none | The project's AI checks, each with its `checkId`, rubric and pass mark |
+| `save_ai_check_grade` | `checkId`, `runId`, `score` (0 to 1) and `explanation` (all required), and optionally `spanId` | Saves your agent's grade. Leave `spanId` out to grade the whole run. A step already graded at that check version keeps its first grade |
 
 Each run line reads `runId | name | status | startedAt | duration | cost`, followed by the first error when the run failed. A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
 
 ## Keys and safety
 
-- **Read-only.** There are no tools that change, delete or create anything.
+- **Reads, plus one write.** The only tool that saves anything is `save_ai_check_grade`, and it needs a full-access key. Nothing can be changed or deleted.
 - **One project.** The key decides which project the agent sees. It cannot read other projects.
 - **Redacted.** Error text passes through your [redaction](/docs/redaction) rules before it is returned, and obvious secrets are removed.
 - **Small answers.** The agent gets summaries, not full prompts or outputs. Open the run in the dashboard when you need the whole trace.
