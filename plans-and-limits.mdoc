@@ -47,6 +47,21 @@ After that, anyone who signs up with a confirmed email on that domain sees a **Y
 
 Public email providers such as gmail.com, outlook.com or proton.me can never be used, because sharing them says nothing about working together. An address that is not confirmed yet cannot join either. Press **Turn off** to stop new people joining; members who already joined stay until you remove them.
 
+### Company sign-in (SAML)
+
+On **Team** and **Enterprise**, people with your company email can sign in through your identity provider: Okta, Microsoft Entra, Google Workspace or any SAML 2.0 provider. Only workspace owners can set it up, in **Organization settings** under **Company sign-in (SAML)**. It covers the domain of your own confirmed company email.
+
+1. In your identity provider, create a SAML app. Give it the **Single sign-on URL (ACS)** and the **Audience / entity ID** shown in the panel. Send the email as an attribute named `email`, or as the name ID.
+2. Paste the provider's **Sign-in URL**, **Issuer (entity ID)** and **Signing certificate** into the panel and press **Save**.
+3. Add the TXT record the panel shows (name `_uncoil-verification.yourcompany.com`) where your domain's DNS lives, then press **Check DNS**. This proves the workspace controls the domain. Proving it also takes the domain from any other workspace that claimed it.
+4. Press **Save and turn on**.
+
+People then type their work email on the sign-in page and press **SSO / SAML** next to GitHub and Google. Sign-ins started from your provider's app dashboard work too. Someone new gets an account and a member seat on their first sign-in, as long as the workspace has a free seat. An open invitation to them uses its own seat.
+
+Someone who already has an Uncoil account with that email links it once. They sign in the usual way, open **Organization settings** and press **Link company sign-in**. Uncoil never links an existing account on its own, so a misconfigured provider cannot take over an account.
+
+Company sign-in stops working if the workspace moves below Team. **Turn off** or **Remove** stops new sign-ins; people keep their accounts and can still sign in the other ways they set up. OIDC and SCIM provisioning are not built yet.
+
 Each member has one role: **Admin** (team and settings), **Developer** (everything in the project except team and secrets), **Annotator** (read traces, add notes and labels, work the [review line](/docs/annotation-queues)) or **Viewer** (read only). Every role takes a seat.
 
 ## Before you reach the limit
