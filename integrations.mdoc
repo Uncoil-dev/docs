@@ -15,7 +15,7 @@ Use OpenTelemetry when your framework already emits standard spans or when you w
 Send traces to `/api/otel` on the host of your key's region, for example `https://eu.cloud.uncoil.dev/api/otel` or `https://us.cloud.uncoil.dev/api/otel`. Use this full address as the exporter URL; do not add `/v1/traces`.
 
 - **Headers:** `Authorization: Bearer <project API key>` and `Content-Type: application/json`.
-- **Format:** OTLP HTTP JSON, a body with a `resourceSpans` array. Protobuf and gRPC are not accepted.
+- **Format:** OTLP over HTTP, as JSON (a body with a `resourceSpans` array) or protobuf (`Content-Type: application/x-protobuf`). gRPC is not accepted. Exporters that add `/v1/traces` to the address are served at `/api/otel/v1/traces`.
 - **Traces only:** logs and metrics are not stored. Exporters that also post to `/api/otel/v1/logs` or `/api/otel/v1/metrics` get a `200` with a `partialSuccess` note that counts what was dropped, so they do not retry. Turn those exporters off, for example `OTEL_LOGS_EXPORTER=none` and `OTEL_METRICS_EXPORTER=none`.
 - **Batches:** up to 1,000 spans and 4 MB per request. The per-minute rate limit counts each span.
 - **Compression:** gzip bodies are accepted (`Content-Encoding: gzip`, or `OTEL_EXPORTER_OTLP_COMPRESSION=gzip`). The 4 MB limit applies after decompression. Any other encoding returns `415`.
@@ -30,11 +30,11 @@ Uncoil reads these span attributes. Values can be strings, integers or doubles.
 | Uncoil field | Span attributes |
 | --- | --- |
 | Model | `gen_ai.response.model`, `gen_ai.request.model`, `gen_ai.system`, `llm.provider`, `llm.system`, `ai.model.id`, `llm.model_name` |
-| Input | `gen_ai.prompt`, `ai.input`, `input.value`, `traceloop.entity.input`, indexed `llm.input_messages.N.message.content` and `gen_ai.prompt.N.content` |
-| Output | `gen_ai.completion`, `ai.output`, `output.value`, `traceloop.entity.output`, indexed `llm.output_messages.N.message.content` and `gen_ai.completion.N.content` (a reply that only calls tools shows the calls) |
+| Input | `gen_ai.input.messages`, `gen_ai.prompt`, `ai.input`, `input.value`, `traceloop.entity.input`, indexed `llm.input_messages.N.message.content` and `gen_ai.prompt.N.content` |
+| Output | `gen_ai.output.messages`, `gen_ai.completion`, `ai.output`, `output.value`, `traceloop.entity.output`, indexed `llm.output_messages.N.message.content` and `gen_ai.completion.N.content` (a reply that only calls tools shows the calls) |
 | Input tokens | `gen_ai.usage.input_tokens`, `gen_ai.usage.prompt_tokens`, `ai.usage.input_tokens`, `llm.token_count.prompt` |
 | Output tokens | `gen_ai.usage.output_tokens`, `gen_ai.usage.completion_tokens`, `ai.usage.output_tokens`, `llm.token_count.completion` |
-| Cost (USD) | `gen_ai.usage.total_cost`, `ai.cost.usd` |
+| Cost (USD) | `gen_ai.usage.total_cost`, `gen_ai.usage.cost`, `gen_ai.cost.total_cost` (LiteLLM), `llm.cost.total`, `llm.usage.total_cost`, `ai.cost.usd` |
 | Tool name | `gen_ai.tool.name`, `ai.tool.name`, `tool.name` |
 | Span type | `ai.span.type`, `openinference.span.kind` (`LLM`, `TOOL`; `AGENT` and `CHAIN` are shown as internal steps), `traceloop.span.kind` |
 | Session | `session.id`, `ai.session.id`, `gen_ai.conversation.id` |
@@ -51,6 +51,8 @@ Uncoil reads these span attributes. Values can be strings, integers or doubles.
 
 Attributes named `llm.*`, `input.value`, `output.value`, `tool.name` and `openinference.span.kind` are the OpenInference conventions, so OpenInference instrumentors work without changes. The OpenLLMetry `traceloop.*` and indexed `gen_ai.prompt.N.*` attributes are read the same way. `ai.span.type` wins over `openinference.span.kind`.
 
+`gen_ai.input.messages` and `gen_ai.output.messages` follow the current GenAI conventions: a JSON list of `{ role, parts }`. The text parts are stored like GenAI events below: one input message as its text, several as a JSON list of `{ role, content }`, and output messages joined.
+
 When a span sets several, the model is `gen_ai.response.model` (the version that answered), then the request model, then `gen_ai.system`.
 
 Any other attribute is kept as metadata on the span and passes through the project's redaction rules.
@@ -64,6 +66,23 @@ The rest comes from the span itself:
 - **Errors:** a span with status `ERROR` is recorded with the error type `otel_error`, and its status message becomes the error message and, when no output attribute is set, the output.
 - **Span type:** without `ai.span.type`, a `CLIENT` span is recorded as `llm_call`, and other kinds keep their kind name, such as `internal`. Set `ai.span.type` to `llm_call` or `tool_call` to be explicit.
 - **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model.
+
+## LiteLLM proxy
+
+LiteLLM's built-in `otel` callback traces every request the proxy handles, whichever provider answers, with no change to the apps that call it. Add it to the proxy config and set three environment variables on the proxy:
+
+```yaml
+litellm_settings:
+  callbacks: ["otel"]
+```
+
+```bash
+OTEL_EXPORTER="otlp_http"
+OTEL_ENDPOINT="https://eu.cloud.uncoil.dev/api/otel"
+OTEL_HEADERS="Authorization=Bearer uncoil_sk_live_..."
+```
+
+Each request becomes a run named `litellm_request` with the model, provider, tokens, LiteLLM's own cost, the prompt and the reply. The `raw_gen_ai_request` child span carries no content and is skipped. Write the header with a plain space after `Bearer`. To see the calls inside your agent's own runs instead, wrap the client in your app: see [Provider integrations](/docs/provider-integrations). Do not use both for the same calls, or each call is recorded twice.
 
 ## Node.js exporter
 
@@ -107,7 +126,7 @@ await provider.shutdown();
 
 ## Python exporter
 
-The OpenTelemetry Python HTTP exporter sends protobuf, which this endpoint does not read. Use a small JSON exporter instead:
+The standard OpenTelemetry Python HTTP exporter (`opentelemetry-exporter-otlp-proto-http`) sends protobuf, which the endpoint reads. If you would rather not add that package, this small JSON exporter does the same job:
 
 ```bash
 pip install opentelemetry-sdk requests
