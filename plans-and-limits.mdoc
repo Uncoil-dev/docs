@@ -14,7 +14,7 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | --- | --- | --- | --- |
 | Spans per month | 50,000 | 200,000 | 1,000,000 |
 | Spans per day | 10,000 | No daily cap | No daily cap |
-| Projects | 2 per account | 1 | 1 |
+| Projects | 2 | 3 | 10 |
 | Members | 2 | 3 | 10 |
 | History | 30 days | 90 days | 90 days |
 | Kept runs (90 days each) | 200 | 2,000 | 10,000 |
@@ -23,15 +23,17 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | Ask AI | Ready-made questions | Any question | Any question |
 | Remote kill switch | Not included | Included | Included |
 
-Paid plans are billed per project. A Pro or Team plan covers the one project you pick at checkout. For more paid projects, start a plan for each one. Free projects do not count toward a paid plan, and you can keep up to 2 of them beside it.
+Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The Projects page shows your plan and the shared count. Only the person who created a project can pay for the plan that covers it.
+
+To upgrade, pick a plan on the pricing page. If you are not signed in, you sign up first; then Stripe opens, and after paying you land on your Projects page with the plan already on.
 
 ## What happens at a limit
 
-When a Free project reaches its monthly or daily span limit, Uncoil stops saving new data until the limit resets. Data that is already saved stays. Monthly counts reset at the start of each UTC month, and daily counts reset at midnight UTC.
+When a Free account reaches its monthly or daily span limit, Uncoil stops saving new data until the limit resets. Data that is already saved stays. Monthly counts reset at the start of each UTC month, and daily counts reset at midnight UTC.
 
 The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans.
 
-Pro and Team projects get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
+Pro and Team accounts get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
 
@@ -66,7 +68,7 @@ Each member has one role: **Admin** (team and settings), **Developer** (everythi
 
 ## Before you reach the limit
 
-The dashboard shows a notice when a project has used 80% of its monthly spans. The project owner also gets one email at 80% and one at 100%, each at most once a month, so the limit never comes as a surprise. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
+The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month, so the limit never comes as a surprise. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
 
 The **Billing** page also charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
@@ -112,6 +114,6 @@ Everything you buy is paid up front. Nothing is ever billed after use: when the 
 
 ## Trying a paid plan
 
-A new Pro or Team subscription starts with a 7-day free trial. You add a card at checkout, and the first charge happens when the trial ends. Each project gets one trial, so a project that has had any subscription before, even a trial it cancelled, is charged at checkout. Promotion codes go in the code box on the checkout page.
+A new Pro or Team subscription starts with a 7-day free trial. You add a card at checkout, and the first charge happens when the trial ends. Each account gets one trial, so an account that has had any subscription before, even a trial it cancelled, is charged at checkout. Promotion codes go in the code box on the checkout page.
 
 Every rate limit, including the API and AI feature limits, is listed on the [rate limits page](https://www.uncoil.dev/rate-limits). See the [pricing page](https://www.uncoil.dev/pricing) for current prices.
