@@ -65,7 +65,16 @@ AI judges can run on your own model account instead of Uncoil's. Open **Project 
 
 Keys are encrypted before they are stored and only their last four characters are shown again. Only project administrators can add or remove them.
 
-Claude, ChatGPT and Grok subscriptions can not be used to sign in here: those providers do not allow other services to use a subscription login, so use an API key from them, or OpenRouter.
+### Use your Claude, ChatGPT, Grok or OpenCode plan
+
+Your own coding agent (Claude Code, Codex, OpenCode or any agent that supports MCP) can grade your AI checks on the plan you already pay for. Uncoil calls no model for these grades, so nothing is billed here and they do not use your daily AI checks.
+
+1. Connect the agent once by telling it: `Connect this agent to Uncoil using uncoil.dev/connect.md`.
+2. Ask it to grade. **Project settings**, then **Providers**, has the prompt ready: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
+
+The agent reads each check's rubric with `list_ai_checks`, reads runs with `get_run` and `get_span`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
+
+There is no "Sign in with Claude, ChatGPT or Grok" button. Anthropic does not allow other services to use Claude plan logins, and ChatGPT and SuperGrok plan sign-in is open only to partners those companies pick. Grading inside your own agent, a pasted API key, or OpenRouter are the ways they allow.
 
 ## Score new steps automatically
 
