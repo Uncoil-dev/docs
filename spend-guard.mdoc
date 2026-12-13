@@ -79,6 +79,16 @@ curl -X DELETE https://eu.cloud.uncoil.dev/api/guard/halts \
 
 `scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project. Use the US host for US keys.
 
+## From the dashboard
+
+Open the project's **Settings** and pick **Spend guard** (under **Safety**). It shows the same flags the SDK, CLI and API use:
+
+- **Stop every agent.** A switch for the project-wide kill switch. Turning it on stops every guarded run at its next step; turning it off lets new runs start.
+- **Cost cap per run.** The project cost cap described below. Leave the box empty to remove it.
+- **Stopped runs and agents.** Every run or agent halt in force, each with **Let it run** to lift it.
+
+Turning the switch or a cap on is part of Pro and Team. Lifting a halt or removing a cap works on every plan. Viewers and annotators can see the page but not change it.
+
 ## Project cost cap
 
 Coming soon: the project cost cap ships with the next release. Until then `uncoil guard set-cap` and `PUT /api/guard/cap` are not available.
