@@ -70,7 +70,9 @@ Each member has one role: **Admin** (team and settings), **Developer** (everythi
 
 The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month, so the limit never comes as a surprise. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
 
-The **Billing** page also charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
+Your plan and usage live in the project's **Settings**, under **Plan**: **Billing** (plan, AI checks, the billing portal), **Usage** (spans this month, the daily chart, the ingest rate) and **Spend alerts**.
+
+The **Usage** tab charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
 ## Alerts, Ask AI, and history
 
@@ -82,7 +84,7 @@ The **Billing** page also charts the spans saved each day this month (UTC days).
 
 Some runs are worth holding on to, such as a failure you are still fixing or a run you want to show a teammate. Open the run and press **Keep run**. A kept run stays for 90 days from that moment on every plan, even after your plan's history window has passed: it stays in the runs list, and its steps, scores and trace still open. The button then shows the date it is kept until; press it again to let the run go.
 
-Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. The billing page shows how many runs the project keeps.
+Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. **Settings → Billing** shows how many runs the project keeps.
 
 ## Choosing how long a project keeps data
 
@@ -107,9 +109,9 @@ AI checks are AI judge grades and AI test grades that run on Uncoil's model. [Se
 
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
-- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of the **Billing** page. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. It stops automatically if the plan ends.
+- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. It stops automatically if the plan ends.
 - **Top-ups (every plan).** One-time packs: 10,000 checks for $10, 30,000 for $25 or 70,000 for $50. They are used after the plan's own checks, the one that expires soonest first, and last 12 months. There is no automatic top-up.
-- **Following your use.** The **Billing** page shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
+- **Following your use.** **Settings → Billing** shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
 - **Emails.** On Pro and Team, the project owner gets one email at 80% of the month's checks and one when everything is used. Turn them off in the same section.
 
 ## Trying a paid plan
