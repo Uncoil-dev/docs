@@ -73,6 +73,8 @@ Open a session in the Sessions list to read it as a chat. Each turn shows what t
 
 On the session page, the feedback line adds up thumbs from every run in the session: thumbs up, thumbs down and the net. It links to the first run with a thumbs down and shows its turn number. See [feedback and scores](/docs/feedback-and-scores) for how thumbs are recorded.
 
+For a full incident walk-through, from the first report to a verified fix, read [how to debug AI agents in production](/blog/debug-ai-agents-in-production).
+
 ## See the paths your agent takes most
 
 Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that start in the same second are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
