@@ -35,6 +35,8 @@ The app also needs these settings:
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |
 
+Emails (sign-up confirmation, password reset, invites and alerts) go through Resend when `RESEND_API_KEY` is set, in both the app and Convex. Set `BREVO_API_KEY` as well to send through Brevo when Resend refuses an email because of its daily limit or an outage. With only `BREVO_API_KEY`, Brevo sends everything. With neither, no email is sent.
+
 Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
 
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
