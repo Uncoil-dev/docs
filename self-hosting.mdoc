@@ -40,3 +40,9 @@ Emails (sign-up confirmation, password reset, invites and alerts) go through Res
 Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
 
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
+
+## Check that background jobs run
+
+`GET /api/health/region` reports each service. Under `inngest`, `ok` is `false` when a scheduled job has not finished a run in time: 15 minutes for the five-minute label sweep, 25 minutes for the ten-minute "error came back" check, about two hours for the hourly error digest and about 26 hours for the daily jobs. Each job records its last finished run in Redis, so `ok` is also `false` while Redis is down. A run that skips its work because a secret is missing is not recorded, so it shows up here too.
+
+`stalled` lists the late jobs and `lastRunAgeS` gives the seconds since each job last finished. A late job does not change the top-level `ok` or the HTTP status, because the app and ingestion keep working while background jobs wait.
