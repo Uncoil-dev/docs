@@ -160,20 +160,15 @@ curl https://eu.cloud.uncoil.dev/api/sdk/whoami \
 
 `/api/ingest` and `/api/otel` return an `X-Request-Id` header on every response, including errors. If your request sends an `X-Request-Id` of 8 to 64 characters from `A-Z a-z 0-9 . _ : -`, the same value comes back. Otherwise Uncoil generates one. Quote it when you contact support.
 
-## OTLP partial success
+## OTLP responses and retries
 
-When some spans in an OTLP request cannot be queued, `/api/otel` still returns `202`. The body counts them in `failed` and adds a `partialSuccess` object that OpenTelemetry exporters log:
+`/api/otel` stores every span of a request before it answers. A `202` (JSON) or `200` (protobuf) means the spans are saved and will show on the Runs page, even if alerts and online evaluations for them run late.
 
 ```json
-{
-  "ok": true,
-  "accepted": 11,
-  "failed": 1,
-  "partialSuccess": { "rejectedSpans": 1, "errorMessage": "1 span could not be queued. Retry them later." }
-}
+{ "ok": true, "accepted": 12, "failed": 0 }
 ```
 
-`partialSuccess` is left out when nothing failed.
+If storage is down, the whole request gets a `503` with `Retry-After: 5` and the code `storage_unavailable`. OpenTelemetry exporters retry a `503` on their own. Spans from the failed request that were already saved are skipped on the retry for 24 hours, so they are not counted twice.
 
 ## Resource metadata on OTLP spans
 
