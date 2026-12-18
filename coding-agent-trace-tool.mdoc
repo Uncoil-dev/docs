@@ -53,7 +53,7 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 | `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first |
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
 | `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
-| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, and a status: `fixed`, `better`, `still_failing`, `too_early` or `no_baseline`. With only `runId`, the check starts at the newest fix note saved for that failure |
+| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, a status (`fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline` or `not_comparable`), and `latestRunFailed`, which says whether the newest run since the fix failed this way. See [the fix ledger](/docs/fix-ledger) for the thresholds. With only `runId`, the check starts at the newest fix note saved for that failure |
 | `list_ai_checks` | none | The project's AI checks, each with its `checkId`, rubric and pass mark |
 | `save_ai_check_grade` | `checkId`, `runId`, `score` (0 to 1) and `explanation` (all required), and optionally `spanId` | Saves your agent's grade. Leave `spanId` out to grade the whole run. A step already graded at that check version keeps its first grade |
 

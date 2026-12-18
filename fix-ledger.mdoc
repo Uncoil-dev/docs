@@ -55,20 +55,40 @@ The answer is one of:
 
 | Status | Meaning |
 | --- | --- |
-| Fixed | 20 or more runs since, and none failed this way. |
-| Better | It still happens, at under half the earlier rate. |
-| Still failing | It happens about as often as before, or more. |
+| Fixed | 20 or more runs since, none failed this way, and the earlier rate is solid (see below). |
+| Better | It still happens, at under half the earlier rate, and the earlier rate is solid. |
+| Still failing | It happens at half the earlier rate or more. |
 | Too early to tell | Fewer than 20 runs since the fix. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
-| Came back | The whole window looks fine, but the last 24 hours failed at over half the earlier rate. Only checked when the fix is over two days old. |
-| Too few earlier failures to tell | The earlier failures were too few to expect 3 since the fix at the same rate, so a quiet period proves little. |
+| Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
+| Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
+
+The thresholds:
+
+- The earlier rate is solid when the earlier window has at least 20 runs and at least 3 of them failed this way, and the earlier rate times the number of runs since is at least 3. One failure in four runs is not a rate you can improve on: it could be 5% or 70%.
+- "Half the earlier rate" is inclusive. With 20 failures in 100 earlier runs, 10 failures in 100 runs since is still failing and 9 is better.
+- Two failures since the fix are enough for "Still failing" without waiting for 20 runs, when they sit at half the earlier rate or more. A single failure is not.
+
+The checks run in this order and the first match wins:
+
+1. It never failed before the fix: "Still failing" if it failed since, otherwise "No earlier failures to compare".
+2. Two or more failures since, at half the earlier rate or more: "Still failing".
+3. Fewer than 20 runs since: "Too early to tell".
+4. Any failure since, at half the earlier rate or more: "Still failing".
+5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
+6. A baseline that is not solid: "Earlier baseline too small to tell".
+7. No failures since: "Fixed". Otherwise "Better".
+
+So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
+
+Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the API and JSON, and a "The latest run failed this way." line in the CLI and on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
 
 Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
 
-`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Too early to tell", "Too few earlier failures to tell" and "Cannot compare", because those say nothing about whether the fix worked. It exits 2 for a usage mistake or an error.
+`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
+The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 
 ## How failures are grouped
 
