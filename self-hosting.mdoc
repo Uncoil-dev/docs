@@ -26,6 +26,8 @@ Uncoil runs on four services. Set each one up and put its settings in server-sid
 | Inngest | Background jobs that move ingested spans into ClickHouse and Convex | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` |
 | Redis | Cache between ClickHouse and the dashboard | `REDIS_URL` |
 
+When you run your own Inngest server, set `INNGEST_BASE_URL` to its address. After each deploy, open `/api/health/inngest-jobs` on your app. It answers `200` when the Inngest server has every background job of that build, and `503` with the `missing` job names when it does not. A missing job does not run until you re-sync the app in the Inngest dashboard.
+
 The app also needs these settings:
 
 | Setting | Where | Purpose |
