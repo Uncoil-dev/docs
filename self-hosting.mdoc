@@ -39,6 +39,8 @@ Emails (sign-up confirmation, password reset, invites and alerts) go through Res
 
 Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
 
+If you run your own Inngest server, set `INNGEST_BASE_URL` to it and `INNGEST_SERVE_ORIGIN` to an address where that server can reach the app, such as `http://uncoil-app:3000` on a shared Docker network. With `INNGEST_SERVE_ORIGIN` set, the app registers its background jobs with Inngest each time it starts, so a new deploy needs no manual sync. Start Inngest with `--sdk-url` pointing at the same address plus `/api/inngest`.
+
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
 
 ## Check that background jobs run
