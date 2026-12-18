@@ -63,6 +63,7 @@ The answer is one of:
 | Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
 | Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
+| Runs recover | The error still happens, but a retry saved every run that hit it since the fix, and runs used to end on it. |
 
 The thresholds:
 
@@ -82,13 +83,15 @@ The checks run in this order and the first match wins:
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 
+A run that hit the error and still ended with `run_end`, because a retry saved it, counts as failed this way, the same as on the Tracing page where it shows as finished with failed steps. So a fix that adds a retry would read "Better", "Still failing" or "Came back". When every run that hit the error since the fix was saved like this, the check runs the same steps again on only the runs that ended on the error. If they give "Fixed", the answer is "Runs recover". If runs were already saved by retries before the fix, that second pass has no solid baseline and the first answer stands. `recoveredBefore` and `recoveredAfter` count the saved runs on each side, and the CLI and the Tracing page show them.
+
 Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the API and JSON, and a "The latest run failed this way." line in the CLI and on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
 
 Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
 
-`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
+`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Runs recover", "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
+The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recoveredBefore` and `recoveredAfter` count runs a retry saved. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 
 ## How failures are grouped
 
