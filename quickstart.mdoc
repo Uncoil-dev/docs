@@ -90,7 +90,27 @@ export const answer = traceAgent(
 await answer("Where is my order?");
 ```
 
-Replace `searchDocs` and `callModel` with your own functions. If you already use the OpenAI or Anthropic SDK, you can skip the manual `span` calls and wrap the client once instead. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
+In Python, the same run looks like this:
+
+```python
+import uncoil
+
+
+@uncoil.trace_agent(name="support-agent", environment="development", release="quickstart")
+def answer(question: str):
+    with uncoil.span("search-docs", type="tool", input=question):
+        docs = search_docs(question)
+
+    with uncoil.span("chat", type="llm", input=question) as step:
+        reply = call_model(question, docs)
+        step.set(model="your-model-id", input_tokens=reply.usage.input, output_tokens=reply.usage.output)
+    return reply.text
+
+
+answer("Where is my order?")
+```
+
+Replace `searchDocs` and `callModel` (`search_docs` and `call_model` in Python) with your own functions. If you already use the OpenAI or Anthropic SDK, you can skip the manual `span` calls and wrap the client once instead. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
 
 ## 4. Verify the result
 
