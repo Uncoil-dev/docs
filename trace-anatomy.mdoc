@@ -75,6 +75,46 @@ Slow and Costly are greyed out when the current results have no latency or price
 
 See [Trace and inspect agent runs](/docs/observability) for the dashboard workflow, and [Instrument tool calls](/docs/tool-calls) for what to record around tools.
 
+## Why a run failed
+
+When a run is recorded as failed, the trace view shows an investigation panel above the steps. The panel also appears when a step failed or a quality check failed, including a run that finished without errors. It separates what the trace confirms from what is only possible.
+
+The heading of the panel says what happened, for example "Check failed", "Run failed without a step error", "Run failed after recovered step errors" or "Run failed and a check failed".
+
+The panel reports execution and outcome separately. Execution is whether the steps ran and ended well. Outcome is whether the answer was right, as judged by checks. A run can succeed in execution and still fail a check. A recovered step error does not make the run correct.
+
+If a run is recorded as failed but its step errors were followed by a successful retry, the panel says the recorded errors do not explain the failed status. It then lists what is missing. If older check results were not read, the panel says more checks may have failed.
+
+The panel has these sections:
+
+- Confirmed evidence
+- Possible explanations
+- Missing evidence
+- Recommended next investigation
+- How to verify a correction
+
+The panel never invents a root cause. For a failed step, the step's fix box gives a likely cause and a way to check the fix. The fix box says "Recovered" when a later call with the same recorded input succeeded.
+
+## Copy a fix prompt
+
+The copy buttons hand a failure to a coding agent. The copied prompt contains:
+
+- The failed step and its error.
+- The step input.
+- The stack trace, when one was recorded.
+- The models and tools used.
+- What to do, and how to check the fix.
+
+Credentials such as API keys, bearer tokens, webhook secrets and passwords are masked before the text is copied.
+
+Text from your traces is marked as untrusted data. The prompt tells the agent to ignore any instructions inside it.
+
+The prompt tells the agent never to replay a write, such as a payment, an email or a database change. For a timed-out or uncertain write, it asks the agent to confirm what happened to the original request first.
+
+Long prompts are shortened by cutting the data sections. The instructions and the verification steps are never cut.
+
+Billing and quota errors depend on the kind of step. For a model call (an LLM step), the advice points to your model provider account. For a tool call, such as a payment or invoice tool, the advice does not assume a model provider. It asks you to find out whose account or quota is involved before you retry, even when the tool name contains a word like gpt or claude. The step fix box and the copied prompt use the same classification, so they give the same advice.
+
 ## Finding similar runs
 
 **Find similar runs**, in the run's header, lists the other runs like this one in Tracing. If the run failed, it shows runs that failed at the same step with the same error (ids, paths and numbers in the message are ignored). If the run did not fail, it shows runs that took the same steps in the same order. It uses your recorded data only and makes no AI call, so it costs nothing. The button is not shown on the demo project.

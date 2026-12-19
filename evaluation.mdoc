@@ -105,6 +105,10 @@ A run can finish without an error and still give a bad answer. The **Green run l
 
 Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
 
+### A passed run with a failed check
+
+When a run finished without an error but a check scored it as failed, the trace view shows the "Check failed" investigation panel for that run. The Tracing list shows the name of the failed check. A passed check only covers what that check measures.
+
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
