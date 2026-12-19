@@ -60,7 +60,7 @@ The answer is one of:
 | Still failing | It happens at half the earlier rate or more. |
 | Too early to tell | Fewer than 20 runs since the fix. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
-| Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
+| Came back | The fix held for a clean stretch and then the failure returned, or two or more of the last 24 hours' runs failed at half the earlier rate or more (only checked when the fix is over two days old). |
 | Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
 | Runs recover | The error still happens, but a retry saved every run that hit it since the fix, and runs used to end on it. |
@@ -74,14 +74,17 @@ The thresholds:
 The checks run in this order and the first match wins:
 
 1. It never failed before the fix: "Still failing" if it failed since, otherwise "No earlier failures to compare".
-2. Two or more failures since, at half the earlier rate or more: "Still failing".
-3. Fewer than 20 runs since: "Too early to tell".
-4. Any failure since, at half the earlier rate or more: "Still failing".
-5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
-6. A baseline that is not solid: "Earlier baseline too small to tell".
-7. No failures since: "Fixed". Otherwise "Better".
+2. The fix held for a clean stretch, then the failure returned (see below): "Came back".
+3. Two or more failures since, at half the earlier rate or more: "Still failing".
+4. Fewer than 20 runs since: "Too early to tell".
+5. Any failure since, at half the earlier rate or more: "Still failing".
+6. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
+7. A baseline that is not solid: "Earlier baseline too small to tell".
+8. No failures since: "Fixed". Otherwise "Better".
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
+
+Step 2 catches a fix that held and then regressed, which an average over the whole window would hide. Take 12 failures in 100 runs before the fix, then 90 clean runs over 9 days, then 10 failures in the next 60 runs. Over all 150 runs since, that is 6.7%, still over half of 12%, so the steps after it would say "Still failing". The clean stretch counts when its runs alone would have read "Fixed": 20 or more runs, a solid baseline, and at least 3 failures expected at the earlier rate. From the first failure since then, 2 or more runs must have failed at half the earlier rate or more. A slow, steady decline has failures from the start, so it gets "Better" or "Still failing" as before.
 
 A run that hit the error and still ended with `run_end`, because a retry saved it, counts as failed this way, the same as on the Tracing page where it shows as finished with failed steps. So a fix that adds a retry would read "Better", "Still failing" or "Came back". When every run that hit the error since the fix was saved like this, the check runs the same steps again on only the runs that ended on the error. If they give "Fixed", the answer is "Runs recover". If runs were already saved by retries before the fix, that second pass has no solid baseline and the first answer stands. `recoveredBefore` and `recoveredAfter` count the saved runs on each side, and the CLI and the Tracing page show them.
 
@@ -91,7 +94,7 @@ Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a
 
 `verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Runs recover", "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recoveredBefore` and `recoveredAfter` count runs a retry saved. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
+The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recoveredBefore` and `recoveredAfter` count runs a retry saved. `cleanRunsAfter` counts the runs since the fix before the first one that failed this way, `runsSinceReturn` the runs from that one on, and `returned` is true when that return made the answer "Came back". `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 
 ## How failures are grouped
 
