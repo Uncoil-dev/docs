@@ -8,7 +8,7 @@ order: 18.3
 
 # AI gateway
 
-The gateway records model calls without an SDK. You change one base URL and add one header. Each call is forwarded to the provider unchanged, the answer streams straight back to you, and Uncoil records the call as a run with its model, prompt, reply, tokens, time to first token, cost and who made it.
+The gateway records model calls without an SDK. You change one base URL and add one header. Each call is forwarded to the provider unchanged, the answer streams straight back to you, and Uncoil (AI agent tracing for developers) records the call as a run with its model, prompt, reply, tokens, time to first token, cost and who made it.
 
 Your provider key is passed through to the provider on every call and is never stored. Your Uncoil key goes in the `x-uncoil-key` header and is never forwarded.
 

@@ -100,7 +100,7 @@ When a step arrives with token counts and no cost, Uncoil prices it from your pr
 
 - The model is not on the list, for example a new model, a fine-tune or a self-hosted model. Add its price under **Model Definitions** in the project settings, or pass `calculateCost` (`calculate_cost` in Python). See [Track model cost and latency](/docs/costs).
 - The step has no token counts. For manual spans, pass `inputTokens` and `outputTokens`, or `costUsd` yourself.
-- Your code sent a zero and marked it as known (`costKnown: true`), which Uncoil keeps.
+- Your code sent a zero and marked it as known (`costKnown: true`), which Uncoil (AI agent tracing for developers) keeps.
 
 Steps recorded before list pricing was added are not re-priced.
 

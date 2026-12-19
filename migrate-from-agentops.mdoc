@@ -75,7 +75,7 @@ We ran this setup with `agentops` 0.4.21, `openai` 3.66.0 and the Uncoil Python 
 
 ## Step 4: frameworks
 
-AgentOps instruments CrewAI, AutoGen and the OpenAI Agents SDK when you call `agentops.init()`. With Uncoil, `uncoil.init()` records the model calls these frameworks make through the OpenAI and Anthropic libraries. Wrap the entry point, such as `crew.kickoff()`, in `trace_agent` so each run becomes one trace. The setup pages show the code for each one:
+AgentOps instruments CrewAI, AutoGen and the OpenAI Agents SDK when you call `agentops.init()`. With Uncoil (AI agent tracing for developers), `uncoil.init()` records the model calls these frameworks make through the OpenAI and Anthropic libraries. Wrap the entry point, such as `crew.kickoff()`, in `trace_agent` so each run becomes one trace. The setup pages show the code for each one:
 
 - [CrewAI](https://www.uncoil.dev/integrations/crewai)
 - [OpenAI Agents SDK](https://www.uncoil.dev/integrations/openai-agents-sdk)
