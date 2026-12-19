@@ -51,7 +51,7 @@ Send to the host of the key's region: `https://eu.cloud.uncoil.dev` or `https://
 | `payloadFormat` | string | Format of `input` and `output`. Defaults to `json`. |
 | `promptVersionId` | string | Links the trace to a deployed prompt version. See [Prompt deployment](/docs/prompts). |
 
-A field with the wrong type is refused with `422` and a message such as `inputTokens must be a non-negative number`. When `inputTokens`, `outputTokens`, `ttftMs`, `retryCount`, `errorType` or `errorMessage` are missing at the top level, Uncoil reads them from `metadata` instead.
+A field with the wrong type is refused with `422` and a message such as `inputTokens must be a non-negative number`. When `inputTokens`, `outputTokens`, `ttftMs`, `retryCount`, `errorType` or `errorMessage` are missing at the top level, Uncoil (AI agent tracing for developers) reads them from `metadata` instead.
 
 Inputs, outputs, attachments and metadata pass through the project's redaction rules before they are stored, unless redaction is turned off. See [Redaction](/docs/redaction).
 

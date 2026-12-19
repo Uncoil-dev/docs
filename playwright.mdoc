@@ -51,7 +51,7 @@ reporter.recordNetworkRequest("POST /api/orders", { statusCode: 201 });
 reporter.recordConsoleError("Unhandled page error", { page: "/checkout" });
 ```
 
-Each event preserves its status, timing, parent relationship, metadata, and error details. `traceArtifactUrl` links the original Playwright artifact; Uncoil does not reimplement the Playwright Trace Viewer.
+Each event preserves its status, timing, parent relationship, metadata, and error details. `traceArtifactUrl` links the original Playwright artifact; Uncoil (AI agent tracing for developers) does not reimplement the Playwright Trace Viewer.
 
 ## Data boundaries
 
