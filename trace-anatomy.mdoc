@@ -77,7 +77,7 @@ See [Trace and inspect agent runs](/docs/observability) for the dashboard workfl
 
 ## Why a run failed
 
-When a run is recorded as failed, the trace view shows an investigation panel above the steps. The panel also appears when a step failed or a quality check failed, including a run that finished without errors. It separates what the trace confirms from what is only possible.
+A failed step with an error you can act on shows a fix box under that step, with a likely cause and a way to check the fix. The run-level investigation panel above the steps covers three other cases: a quality check failed (including on a run that finished without errors), a run is recorded as failed but no step recorded an error, and a run is recorded as failed but all of its recorded step errors were followed by a successful retry. A run with an ordinary failed step does not open the panel automatically. The panel separates what the trace confirms from what is only possible.
 
 The heading of the panel says what happened, for example "Check failed", "Run failed without a step error", "Run failed after recovered step errors" or "Run failed and a check failed".
 
