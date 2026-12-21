@@ -27,7 +27,7 @@ Or add the marketplace and install in two steps, in a shell or a session:
 
 Run `claude plugin details uncoil` to check the install. It lists 15 skills and two servers. Then open your agent's project and ask "Add Uncoil tracing to this project." The `instrument-with-uncoil` skill installs the SDK, opens a browser sign-in and checks that a first trace arrives.
 
-The plugin also registers the read-only trace server. It reads the project key from `UNCOIL_API_KEY`, so `/mcp` shows it as failed (HTTP 401) until you set that variable in the shell that starts Claude Code. The docs server and the skills work without it.
+The plugin also registers the trace server. It reads the project key from `UNCOIL_API_KEY`, so `/mcp` shows it as failed (HTTP 401) until you set that variable in the shell that starts Claude Code. The docs server and the skills work without it. Through the trace server Claude can list and read runs and AI checks in your project, and one tool, `save_ai_check_grade`, saves a grade you ask for.
 
 ## Install in Cursor
 
@@ -44,7 +44,7 @@ Then run **Developer: Reload Window** and check that the skills and the `uncoil-
 
 ## Install in Antigravity
 
-The repository is also an Antigravity plugin with the same skills, the docs server and the read-only trace server. Clone it and install the folder:
+The repository is also an Antigravity plugin with the same skills, the docs server and the trace server. Clone it and install the folder:
 
 ```bash
 git clone https://github.com/Uncoil-dev/skill uncoil-skill
