@@ -112,7 +112,7 @@ Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit unde
 Uncoil counts each model call once, also when you resume or fork a session. From plugin version 0.4.3, the calls that summarize a conversation count too, whether you ran `/compact` or Claude Code did it by itself. Their tokens and cost are sent, never the summary. A summary made after the last answer of a session is sent only when you go on with that session.
 
 **Why does Claude Code show a higher total?**
-Some calls are not in the files Claude Code keeps, so the plugin cannot count them: the model call and search fee behind each web search, and the short calls that name a session. Before version 0.4.3 the plugin could also leave out the last answer of a turn in the terminal. To add answers that are missing, run [`uncoil-spend --send`](/docs/uncoil-spend).
+Some calls are not in the files Claude Code keeps, so the plugin cannot count them: the model call and search fee behind each web search, and small calls it makes on its own, such as naming the session. Before version 0.4.3 the plugin could also leave out the last answer of a turn in the terminal. To add answers that are missing, run [`uncoil-spend --send`](/docs/uncoil-spend). It cannot add an answer Claude gave after a Stop hook sent it back to work.
 
 **Can I trace Codex or OpenCode too?**
 Yes. See [Plugins for Codex and OpenCode](/docs/coding-agent-plugins).
