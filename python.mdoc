@@ -61,7 +61,7 @@ The package installs a setup check. Run it in the environment where your agent r
 uncoil doctor
 ```
 
-`python -m uncoil doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
+`python -m uncoil doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`, then looks for a run from your own agent. It stops at the first check that fails.
 
 ```text
 Uncoil setup check
@@ -73,8 +73,9 @@ Uncoil setup check
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
 ✓ Project: Traces will land in: support-bot
 ✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
+✓ Your agent: Newest run: "support-bot", 2 minutes ago, 7 steps. Check that this is the run you just made.
 
-All good. Your setup is ready to send traces.
+All good. A run from your own agent arrived.
 ```
 
 Each line starts with a mark:
@@ -83,9 +84,11 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
+The last line passes only when a run from your agent arrived in the last 24 hours, as one run with its tool calls. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
+
 The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
 
-For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
+For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did, which includes your agent's run not being there yet. Wrong options, such as an unknown region, exit with `2`.
 
 ## Watch runs from the terminal
 

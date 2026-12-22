@@ -12,7 +12,7 @@ relatedDocs:
 
 # Set up Uncoil with your coding agent
 
-Paste the prompt below into Claude Code, Cursor or Codex, run inside your agent project. It installs the SDK, signs you in, adds one line of code and checks that a trace arrives. You do the one thing an agent cannot do for you: approve the sign-in in your browser.
+Paste the prompt below into Claude Code, Cursor or Codex, run inside your agent project. It installs the SDK, signs you in, adds tracing and checks that a run from your own agent arrives. You do the one thing an agent cannot do for you: approve the sign-in in your browser.
 
 ## The prompt
 
@@ -24,13 +24,21 @@ Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast
 3. Run: npx @uncoil.dev/sdk login (JavaScript or TypeScript) or uncoil login (Python)
    Show me the web address and code it prints, then wait. I'll approve in the browser. It saves UNCOIL_API_KEY to .env.local. Never ask me to paste a key, never print it, and make sure .env.local is in .gitignore.
 4. Add tracing at startup, once, server-side only:
-   - openai / Anthropic SDK: import { init } from "@uncoil.dev/sdk"; init();
-   - Vercel AI SDK: wrap the model with uncoilMiddleware()
-   - LangChain/LangGraph: callbacks: [new UncoilLangGraphHandler()]
-   - Python: follow https://www.uncoil.dev/docs/python
-5. Run: npx @uncoil.dev/sdk doctor  (Python: uncoil-doctor). It must send a test trace. If it fails, fix what it says and run it again.
-6. Run my agent once for real.
-7. Reply in 3 lines: files changed, the project name, and this link: https://www.uncoil.dev/dashboard
+   One agent run must become one run with its tool calls. init() alone records each model call as its own run.
+   JavaScript or TypeScript:
+   - My own loop with openai or Anthropic: await init().ready; then wrap the agent function with traceAgent(fn, { name }) and each tool call with span(name, fn, { type: "tool" })
+   - Vercel AI SDK: wrap the model with uncoilMiddleware(), the tools with traceTools(tools) and the agent function with traceAgent
+   - LangChain/LangGraph: callbacks: [new UncoilLangGraphHandler()], without init()
+   - OpenAI Agents SDK: addTraceProcessor(new UncoilTracingProcessor()), without init()
+   Python:
+   - My own loop with openai or Anthropic: uncoil.init(), then @uncoil.trace_agent(name=...) on the agent function and with uncoil.span(name, type="tool"): around each tool call
+   - LangChain/LangGraph: uncoil.init()
+   - OpenAI Agents SDK: add_trace_processor(uncoil.openai_agents_processor()), without uncoil.init()
+   Another library: follow https://www.uncoil.dev/docs/provider-integrations
+5. Run my agent once for real, on a task that uses a tool. Ask me first if that could send a message, spend money or change live data.
+6. Run: npx @uncoil.dev/sdk doctor  (Python: uncoil doctor). Fix any line marked ✗ and run it again. Its test trace is not my agent, so a pass is not the finish.
+7. Run: npx @uncoil.dev/sdk runs --since 30m --json  (Python: uncoil runs --since 30m --json). Setup is done only when the run from step 5 is there as one run and its spanCount covers its model and tool calls. If not, go back to step 4.
+8. Reply in 3 lines: files changed, the run's name, and this link: https://www.uncoil.dev/dashboard. If step 7 did not pass, say plainly that setup is not finished and why.
 ```
 
 ## Setting up from a phone
@@ -46,8 +54,8 @@ A coding agent runs on a computer. If you sign up on your phone, the install ste
 1. The agent reads your project and installs the Uncoil SDK.
 2. It runs `npx @uncoil.dev/sdk login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. Nothing is typed into the terminal, so the agent never waits on input.
 3. The command saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in that folder and adds the file to `.gitignore` if needed. Each folder keeps its own project, so two repos can use two projects.
-4. The agent adds `init()` (or the matching helper for your framework), runs `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python), and runs your agent once.
-5. Your first trace appears in the project you picked.
+4. The agent adds `init()` or the helper for your framework, wraps the function that runs your agent, and runs your agent once.
+5. It runs `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python) to check the key and connection, then looks for the run your agent just made. The test trace from `doctor` does not count.
 
 No account means no key, and no key means no data: Uncoil refuses traces without a valid key from a signed-in account.
 

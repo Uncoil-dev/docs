@@ -8,7 +8,7 @@ order: 17
 
 # CLI workflows
 
-The TypeScript SDK ships a command line tool with `init`, `login`, `doctor`, `topics`, `status`, `open` and `tail`. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your setup and sends one test trace. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
+The TypeScript SDK ships a command line tool with `init`, `login`, `doctor`, `topics`, `status`, `open` and `tail`. `init` looks at your project and says where tracing goes. `login` signs you in through your browser and saves an API key for the current folder. `doctor` checks your key and connection, sends one test trace and looks for a run from your own agent. `status` shows which project, key and host the folder uses. `topics` lists what your traces are about. They need Node 18 or newer.
 
 Run them with `npx`:
 
@@ -108,8 +108,9 @@ Uncoil setup check
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
 ✓ Project: Traces will land in: Support agent
 ✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
+✓ Your agent: Newest run: "support-agent", 2 minutes ago, 7 steps. Check that this is the run you just made.
 
-All good. Your setup is ready to send traces.
+All good. A run from your own agent arrived.
 ```
 
 The checks are:
@@ -124,10 +125,12 @@ The checks are:
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
-| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. |
-| Test trace | One trace named "Uncoil setup check" was accepted. |
+| Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
+| Your agent | A run from your own agent arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, or when a tool ran without a step. Setup checks and test traces do not count. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
+
+Until your agent's run is there, `doctor` exits with `1` and ends with `Setup is not finished. The key and connection work, but your agent is not confirmed; see the Fix line above.` In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
 
 | Option | What it does |
 | --- | --- |
@@ -167,7 +170,7 @@ The Python SDK installs an `uncoil` command with the same commands as the TypeSc
 
 | Command | What it does | Options |
 | --- | --- | --- |
-| `uncoil doctor` | Checks your setup and sends one test trace. | `--key`, `--region`, `--host`, `--no-send`, `--json` |
+| `uncoil doctor` | Checks your key and connection, sends one test trace and looks for a run from your own agent. | `--key`, `--region`, `--host`, `--no-send`, `--json` |
 | `uncoil topics` | Lists your project's topics. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil status` | Shows the project, key prefix and host in use, and whether the host accepts the key. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil tail` | Prints runs from the last hour, then each new run as it arrives. Ctrl+C stops. | `--key`, `--region`, `--host`, `--json` |
@@ -251,7 +254,7 @@ These commands are written but not released yet. They are not in the published p
 
 ## Exit codes
 
-- `0`: the command succeeded. For `doctor`, no check failed.
+- `0`: the command succeeded. For `doctor`, no check failed and a run from your own agent arrived.
 - `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
 - `1` from `verify`: the failure still happens after the fix; `verify` uses `2` for errors too.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.

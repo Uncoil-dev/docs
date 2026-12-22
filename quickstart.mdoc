@@ -94,15 +94,15 @@ Replace `searchDocs` and `callModel` with your own functions. If you already use
 
 ## 4. Verify the result
 
-First run the setup check from the folder where your agent runs. It checks your API key, region and network, then sends one test trace.
+Run your agent once, then run the setup check from the same folder. It checks your API key, region and network, sends one test trace, and looks for the run your agent made.
 
 ```bash
 npx @uncoil.dev/sdk doctor
 ```
 
-In Python, run `uncoil doctor` instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
+In Python, run `uncoil doctor` instead. It ends with `All good. A run from your own agent arrived.` only when it found your agent's run. If a check fails, it prints a `Fix:` line. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run. See [CLI workflows](/docs/cli) for every check and option.
 
-Then open the project dashboard and select the newest run. You will also see the test trace, named "Uncoil setup check". A healthy first trace has:
+Then open the project dashboard and select the newest run. The test trace is there too, named "Uncoil setup check". It is not from your agent. A healthy first trace has:
 
 - a root run named after your agent,
 - one child span per `span` you recorded, in the order they ran,

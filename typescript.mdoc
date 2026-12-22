@@ -59,7 +59,7 @@ A key belongs to one region. If the key and the configured region disagree, the 
 
 ## Check your setup
 
-Before you instrument anything, run the setup check from your project folder:
+Run the setup check from your project folder, once to check the key and again after your agent has run:
 
 ```bash
 npx @uncoil.dev/sdk doctor
@@ -75,10 +75,10 @@ It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environme
 - `OpenTelemetry exporter`: only when `OTEL_EXPORTER_OTLP_*` variables would not reach Uncoil.
 - `Network`: the Uncoil host can be reached.
 - `Project`: the project your traces will land in, when the server reports it.
-- `Recent traces`: whether a trace arrived with this key in the last 24 hours, when the server reports it.
 - `Test trace`: one trace named "Uncoil setup check" was accepted.
+- `Your agent`: a run from your own agent arrived in the last 24 hours, as one run with its tool calls. This line fails until then.
 
-Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. For every option and exit code, see [CLI workflows](/docs/cli).
+Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run. For every option and exit code, see [CLI workflows](/docs/cli).
 
 ## Record steps with span and observe
 
