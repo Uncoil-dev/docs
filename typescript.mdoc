@@ -245,6 +245,8 @@ export async function POST(request: Request) {
 
 `flush(timeoutMs)` changes the wait, and `client.flush()` waits for one client.
 
+A run can go over your plan's spans per minute. The rest then wait and are sent when the minute is over, and you get one `rate_limited` warning. If the pause is longer than the `flush` timeout, `flush` returns `false` at once. See [when a run is over the per-minute limit](/docs/troubleshooting#a-run-over-the-per-minute-limit).
+
 ## List topics from the terminal
 
 ```bash

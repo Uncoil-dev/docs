@@ -22,8 +22,14 @@ Most first-trace problems come down to the API key, the region, or where the run
 - **The run is in a different project.** A key sends to the project it was created for. Run `npx @uncoil.dev/sdk doctor`: its project line names where traces will land. If `UNCOIL_PROJECT_ID` is set and differs from the key's project, doctor fails the project check; run `npx @uncoil.dev/sdk login` in the folder again so the key and project are saved together.
 - **The process exited too early.** Both SDKs send spans in the background so tracing never slows your agent down. A short script, serverless handler or worker that is frozen between requests can stop before the last spans are sent. Wait for them before returning:
   - TypeScript: `await flush()` waits for every pending span, up to 10 seconds by default (`await uncoil.flush()` waits for one client). It resolves to `false` if some spans were still sending when the time ran out.
-  - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. When the program exits, queued spans are sent for up to 5 seconds, or until Uncoil accepts nothing for two seconds. Python sends spans one at a time, so a script with many quick steps can still run out of time. It then prints how many were left (`unsent_at_exit`), and the copies on disk are sent on the next start. To wait for all of them, end the script with `uncoil.flush(timeout=None)`. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
+  - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. When the program exits, queued spans are sent for up to 5 seconds, or until Uncoil accepts nothing for two seconds. A script with many hundreds of quick steps can still run out of time. It then prints how many were left (`unsent_at_exit`), and the copies on disk are sent on the next start. To wait for all of them, end the script with `uncoil.flush(timeout=None)`. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
 - **The run was sampled out.** See the next section.
+
+## A run over the per-minute limit
+
+Free projects can send 300 spans a minute and paid projects 6,000. When a run records more than that, the SDK keeps the rest (up to 1,000) and sends them when the minute is over, so the last steps can show up a minute or two late. Update the SDK if steps go missing instead: older versions dropped them.
+
+A program that ends during that pause does not wait for it. The remaining spans stay on disk and are sent the next time a program on that machine starts with the same key. In a container that is deleted afterwards, wait for them before you exit: `uncoil.flush(timeout=None)` in Python, or `await flush(180_000)` in TypeScript.
 
 ## The run is there, but steps are missing or flat
 
@@ -48,7 +54,7 @@ Every problem the SDK finds carries a short `code`. When the client is created w
 | `odd_key` | The key does not start with `uncoil_sk_`. | Copy the key again from the API keys page, and check that another service's key was not pasted by mistake. |
 | `bad_key` | Uncoil rejected the key (401). | The key is wrong, was revoked, or belongs to another region. Check `UNCOIL_API_KEY` and `UNCOIL_REGION`. |
 | `forbidden` | The key is not allowed to send data (403). | Check that the key belongs to the project you expect and has not been disabled. |
-| `rate_limited` | Uncoil is receiving too much data from this app (429). | Lower the volume with `sampleRate` (`sample_rate`), for example 0.2, or upgrade your plan. |
+| `rate_limited` | The project reached its spans per minute limit (429). | Nothing for a single busy run: the SDK sends the rest when the minute is over. If it happens often, lower the volume with `sampleRate` (`sample_rate`), for example 0.2, or upgrade your plan. |
 | `region_mismatch` | The key belongs to one region, but the client points at the other. Nothing is recorded; your agent runs as usual. | Set `region` (or `UNCOIL_REGION`) to the key's region, or create a key in the other region. |
 | `bad_host` | The `host` is not a valid web address. Nothing is recorded; your agent runs as usual. | Use a full address such as `https://eu.cloud.uncoil.dev`, or drop `host` and set `region` to `eu` or `us`. |
 | `insecure_host` | The `host` starts with `http://`, so the API key is sent unencrypted. Spans are still sent. | Use an `https://` address. Plain `http` is only safe for local development. |
