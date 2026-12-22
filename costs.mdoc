@@ -88,7 +88,7 @@ List prices are standard rates, without batch, priority, regional or long-prompt
 
 ### When a cost is unknown
 
-A step whose cost Uncoil does not know, because there is no price for its model or your code sent a cost that is not a number, shows "cost unknown". A run or total with some known cost shows the known part followed by "+ unknown", for example "$0.0275 + unknown". A real $0, such as a local model, shows $0. To fix it, add a price for the model or check your cost function. This applies to new runs. Stored runs keep "cost unknown".
+A step whose cost Uncoil does not know, because there is no price for its model or your code sent a cost that is not a number, shows "cost unknown". A run or total with some known cost shows the known part followed by "+ unknown", for example "$0.0275 + unknown". A real $0, such as a local model, shows $0. If your code passes 0 itself for a model with no price, also set `costKnown: true` in the step's metadata, or save a price of 0 for the model. Otherwise a step with tokens shows "cost unknown". To fix it, add a price for the model or check your cost function. This applies to new runs. Stored runs keep "cost unknown".
 
 An agent or wrapper step that names no model and only repeats the token totals of its child calls is not counted as unknown.
 
