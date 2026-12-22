@@ -33,7 +33,7 @@ From the dashboard, open **Billing** and press **Change plan** (or **Choose Pro*
 
 When a Free account reaches its monthly or daily span limit, Uncoil stops saving new data until the limit resets. Data that is already saved stays. Monthly counts reset at the start of each UTC month, and daily counts reset at midnight UTC.
 
-The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans.
+The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans. After you upgrade, a running agent sends new steps again within about a minute, without a restart. Steps from before the upgrade may be missing.
 
 Pro and Team accounts get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
 
