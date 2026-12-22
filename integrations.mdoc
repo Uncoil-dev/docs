@@ -25,6 +25,10 @@ Model, tool and agent spans are always stored, also when the exporter leaves out
 
 Every span Uncoil stores counts once toward your plan, the same as a step from the SDKs. Resent, rejected and skipped spans do not count. An exporter that leaves out prompts and results can therefore use more of your plan than before, because its model and tool spans used to be skipped. An agent span often repeats the tokens and cost of the model calls inside it, so Uncoil takes off what those calls already count.
 
+A framework and the model client under it can both report the same call, for example Pydantic AI together with the OpenAI instrumentation. When both spans arrive in one export with the same `gen_ai.response.id` and the same token counts, the call is counted on one of them and the other shows no tokens or cost. If the id is missing, the two spans count as one call only when one sits directly inside the other. Both spans stay in the trace and count toward your plan.
+
+When the exporter leaves out prompts and results, the trace view shows "Content not recorded" for that text. Model, tokens and cost are still shown.
+
 ## Attribute mapping
 
 Uncoil (AI agent tracing for developers) reads these span attributes. Values can be strings, integers or doubles.
