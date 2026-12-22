@@ -28,8 +28,8 @@ Each project has a redaction switch, which is on unless it is explicitly turned 
 | Rule | Matches | Replaced with |
 | --- | --- | --- |
 | `email` | Email addresses | `[REDACTED_EMAIL]` |
-| `phone` | Phone-number-like digit runs, with optional `+`, spaces, dots, dashes, or parentheses | `[REDACTED_PHONE]` |
-| `credit_card` | Runs of 13 to 19 digits, optionally separated by spaces or dashes | `[REDACTED_CARD]` |
+| `phone` | Numbers written like a phone number, and bare digits when a field name or nearby word points at one (see [Phone numbers and look-alikes](#phone-numbers-and-look-alikes)) | `[REDACTED_PHONE]` |
+| `credit_card` | 13 to 19 digits that pass the card checksum, digits grouped like a card (`4-4-4-4`), and numbers in a field or sentence about a card | `[REDACTED_CARD]` |
 | `api_key` | Text starting with `sk`, `pk`, `uncoil_sk_live`, or `api_key` / `api-key` / `apikey`, followed by at least eight letters, digits, or `_ - .` | `[REDACTED_API_KEY]` |
 | `ssn` | Nine digits written as `123-45-6789` | `[REDACTED_SSN]` |
 
@@ -41,13 +41,27 @@ Matching ignores letter case for `email` and `api_key`.
 - Unknown rule names are ignored. If none of the names in a list are known, all five rules apply.
 - You cannot end up with redaction enabled and zero active rules. To send values unmasked, turn the project redaction switch off.
 
-Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. Broad rules such as `phone` and `credit_card` can also match long numeric values such as identifiers, so review a few traces after changing the rule list.
+Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. About one in ten 16-digit identifiers passes the card checksum by chance and is masked as a card, so review a few traces after changing the rule list.
+
+### Phone numbers and look-alikes
+
+Always masked: nine or more digits that start with `+`, start with a single `0` or with `00`, or are split by spaces, dots, dashes, or parentheses, such as `+47 912 34 567`, `(415) 555-0132`, or `07911123456`.
+
+Bare digits such as `4155550132` can be a phone number or an order number. They are masked when something close by points at a person's number:
+
+- The field name, for example `phone`, `mobile`, `customerPhone`, `to`, `wa_id`, `ssn`, or `account_number`.
+- The words before or after it, for example "my number is" or "text me at", or an email address right beside it.
+- The previous chat message in the same payload, when it asks for a phone number.
+
+Without such a sign, bare digits are stored as they are. If your agent handles phone numbers without a `+` in unnamed fields or plain text, rename the field, or mask them with `patterns` or `fn` in the SDK.
+
+Not treated as phone numbers: dates with times, Unix timestamps, decimals, durations, IPv4 addresses, and ids in fields such as `order_id`. IP addresses have no rule of their own, so mask them in the SDK if you must not store them.
 
 ### What is redacted
 
 When the switch is on, ingestion applies the active rules to a span's input, output, and attachments, and to its metadata.
 
-- Input, output, and attachments are converted to text first. A non-string value is serialized as JSON, then the rules run over the whole string.
+- Input, output, and attachments are converted to text first. A non-string value is serialized as JSON. When the text is JSON, the rules run on each value, including JSON inside a string, so the result is always valid JSON. Other text is checked as one string.
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
 
