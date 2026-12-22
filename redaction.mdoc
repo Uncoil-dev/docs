@@ -74,7 +74,7 @@ When the switch is on, ingestion applies the active rules to a span's input, out
 
 Failed-run and returned-error alerts, including the email, go through all five rules even when the project's redaction switch is off. The run page then still shows the text as it was sent.
 
-While the switch is on, the run page also applies the rules to the errors and outputs of failed steps that were stored earlier, for example before you turned it on. This changes what the page shows, not what is stored, and it covers failed steps only: everything else appears as it was stored. A change to the switch can take a minute to reach a run you have open.
+While the switch is on, the run page also applies the rules to the errors and outputs of failed steps that were stored earlier, for example before you turned it on. The shortened inputs, outputs and errors in the trace list are covered too. This changes what the pages show, not what is stored. Everything else on the run page, such as the input and metadata of a failed step, appears as it was stored. A change to the switch can take a minute to reach a run you have open.
 
 Placeholder example, shown before and after:
 

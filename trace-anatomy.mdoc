@@ -29,7 +29,7 @@ Recovered runs do not count toward the failed-run total, the project error rate 
 
 On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden. A run with errors and no closing span yet counts as failed.
 
-The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, the bar names the first failed step that no retry got past.
+The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, or failed without saying why, the bar names the first failed step that no retry got past.
 
 When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
 
