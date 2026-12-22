@@ -77,7 +77,7 @@ curl -X DELETE https://eu.cloud.uncoil.dev/api/guard/halts \
   -d '{"scope": "agent", "target": "planner"}'
 ```
 
-`scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project. Use the US host for US keys.
+`scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project.
 
 ## From the dashboard
 
@@ -105,7 +105,7 @@ curl -X PUT https://eu.cloud.uncoil.dev/api/guard/cap \
   -d '{"maxCostUsd": 5}'
 ```
 
-Send `{"maxCostUsd": null}` to remove the cap. The value must be a number above 0. The response returns the cap that is now saved. Use the US host for US keys.
+Send `{"maxCostUsd": null}` to remove the cap. The value must be a number above 0. The response returns the cap that is now saved.
 
 How runs use it:
 

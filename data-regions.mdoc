@@ -1,18 +1,18 @@
 ---
 slug: data-regions
 title: EU data region for LLM and agent observability
-description: Keep LLM and agent traces in the EU. Where Uncoil stores each kind of data in the EU region, how to pick a region, and what passes outside it.
+description: Keep LLM and agent traces in the EU. Where Uncoil stores each kind of data in the EU region, how regions work, and what passes outside it.
 section: Deploy
 order: 8
 ---
 
 # EU data region for LLM and agent observability
 
-Uncoil Cloud runs in the EU region today, so you can keep LLM traces, prompts and tool output in the EU. Select a region before creating an account so the application, account, projects, API keys, and telemetry use the same regional backend.
+Uncoil Cloud runs in the EU region today, so you can keep LLM traces, prompts and tool output in the EU. Your account, projects, API keys and traces all belong to that region, and signing in or up takes you straight to it.
 
 | Region | Application URL | Location | SDK value |
 | --- | --- | --- | --- |
-| Europe | `https://eu.cloud.uncoil.dev` | Lauterbourg, France and Dublin, Ireland | `eu` |
+| Europe | `https://eu.cloud.uncoil.dev` | Traces in Lauterbourg, France; accounts in Ireland | `eu` |
 | United States | Not offered yet | Virginia (planned) | `us` |
 
 ## Connect the SDK
@@ -35,7 +35,7 @@ const uncoil = new UncoilClient({
 });
 ```
 
-Use `region="eu"` or `region="us"` with the Python client. A custom `host` remains available for self-hosted installations.
+Use `region="eu"` with the Python client. A custom `host` remains available for self-hosted installations.
 
 ## Understand the boundary
 
@@ -78,6 +78,6 @@ If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/
 
 ## Next steps
 
-- [Sign in from a terminal](/docs/cli) with `login --region eu` or `--region us`, so the saved key matches your region.
-- [Send your first trace](/docs/quickstart) to the region you picked.
+- [Sign in from a terminal](/docs/cli) with `login`, which saves a key for your project.
+- [Send your first trace](/docs/quickstart) to your project.
 - [Run Uncoil yourself](/docs/self-hosting) if your data must stay on your own servers.
