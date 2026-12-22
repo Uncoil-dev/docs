@@ -20,30 +20,28 @@ Paste the prompt below into Claude Code, Cursor or Codex, run inside your agent 
 Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast, keep the diff small, and stop to tell me if any step fails.
 
 1. Detect the language and the model SDK (openai, @anthropic-ai/sdk, Vercel AI SDK, LangChain/LangGraph, or other).
-2. Install the SDK with the project's own package manager: "@uncoil.dev/sdk" (JS/TS) or "uncoil-sdk[login]" (Python).
+2. Install the SDK with the project's own package manager: "@uncoil.dev/sdk" (JS/TS) or "uncoil-sdk[login]" (Python). For Python, install into the project's virtual environment and add uncoil-sdk to requirements.txt or pyproject.toml.
 3. Run: npx @uncoil.dev/sdk login (JavaScript or TypeScript) or uncoil login (Python)
-   Show me the web address and code it prints, then wait. I'll approve in the browser. It saves UNCOIL_API_KEY to .env.local. Never ask me to paste a key, never print it, and make sure .env.local is in .gitignore.
+   It waits for me for up to 10 minutes, so run it in the background and show me the web address and code it prints. I'll approve in the browser. It saves UNCOIL_API_KEY to .env.local. Never ask me to paste a key, never print it, and make sure .env.local is in .gitignore.
 4. Add tracing at startup, once, server-side only:
    One agent run must become one run with its tool calls. init() alone records each model call as its own run.
    JavaScript or TypeScript:
-   - My own loop with openai or Anthropic: await init().ready; then wrap the agent function with traceAgent(fn, { name }) and each tool call with span(name, fn, { type: "tool" })
+   - My own loop with openai or Anthropic: await init().ready; then wrap the agent function with traceAgent(fn, { name }) and each tool call with span(name, fn, { type: "tool", input: args })
+   - Model calls with plain fetch: skip init(), wrap each call with span(name, fn, { type: "llm" }) and set the model and tokens from the reply, or the cost is missing: step.set({ model, inputTokens, outputTokens })
    - Vercel AI SDK: wrap the model with uncoilMiddleware(), the tools with traceTools(tools) and the agent function with traceAgent
    - LangChain/LangGraph: callbacks: [new UncoilLangGraphHandler()], without init()
    - OpenAI Agents SDK: addTraceProcessor(new UncoilTracingProcessor()), without init()
    Python:
-   - My own loop with openai or Anthropic: uncoil.init(), then @uncoil.trace_agent(name=...) on the agent function and with uncoil.span(name, type="tool"): around each tool call
+   - My own loop with openai or Anthropic: uncoil.init(), then @uncoil.trace_agent(name=...) on the agent function and with uncoil.span(name, type="tool", input=args) as step: around each tool call, with step.set_output(result) inside it
+   - Model calls with plain requests: skip uncoil.init(), use uncoil.span(name, type="llm") and step.set(model=..., input_tokens=..., output_tokens=...)
    - LangChain/LangGraph: uncoil.init()
    - OpenAI Agents SDK: add_trace_processor(uncoil.openai_agents_processor()), without uncoil.init()
    Another library: follow https://www.uncoil.dev/docs/provider-integrations
 5. Run my agent once for real, on a task that uses a tool. Ask me first if that could send a message, spend money or change live data.
-6. Run: npx @uncoil.dev/sdk doctor  (Python: uncoil doctor). Fix any line marked ✗ and run it again. Its test trace is not my agent, so a pass is not the finish.
-7. Run: npx @uncoil.dev/sdk runs --since 30m --json  (Python: uncoil runs --since 30m --json). Setup is done only when the run from step 5 is there as one run and its spanCount covers its model and tool calls. If not, go back to step 4.
-8. Reply in 3 lines: files changed, the run's name, and this link: https://www.uncoil.dev/dashboard. If step 7 did not pass, say plainly that setup is not finished and why.
+6. Run: npx @uncoil.dev/sdk doctor  (Python: uncoil doctor). Fix any line marked ✗ and run it again. Ignore a hint to install a model library this project does not use. Its test trace is not my agent, so a pass is not the finish.
+7. Run: npx @uncoil.dev/sdk runs --since 30m --json  (Python: uncoil runs --since 30m --json). Setup is done only when the run from step 5 is there as one run (check its start time, older runs are listed too) and its spanCount covers its model and tool calls. If not, go back to step 4.
+8. Reply in 3 lines: files changed, the run's name, and this link: https://www.uncoil.dev/dashboard. If step 7 did not pass, say plainly that setup is not finished and why. Also tell me to set UNCOIL_API_KEY where this app is hosted, because .env.local stays on this computer.
 ```
-
-## Setting up from a phone
-
-A coding agent runs on a computer. If you sign up on your phone, the install step shows **Email me the setup**. It sends the prompt and the steps to the email you signed up with, and only to that address. Open the email on your computer and paste the prompt as described below.
 
 ## Setting up from a phone
 
@@ -58,6 +56,11 @@ A coding agent runs on a computer. If you sign up on your phone, the install ste
 5. It runs `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python) to check the key and connection, then looks for the run your agent just made. The test trace from `doctor` does not count.
 
 No account means no key, and no key means no data: Uncoil refuses traces without a valid key from a signed-in account.
+
+## After setup
+
+- Set `UNCOIL_API_KEY` where your app is hosted. `.env.local` stays on your computer, so a deployed app records nothing until its host has the key.
+- To let the agent read your runs, connect the [trace tools](/docs/coding-agent-trace-tool). Editors do not read `.env.local`, so start the editor with `UNCOIL_API_KEY` set.
 
 ## Where to paste it
 
