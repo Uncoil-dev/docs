@@ -10,7 +10,7 @@ order: 19
 
 These plugins trace the coding agent itself. Each finished turn becomes one run in your Uncoil project, with the model call, every tool call (and its errors), token use and the answer. Sessions group into one conversation, and runs carry a `codex` or `opencode` tag so you can filter them.
 
-Both plugins have no dependencies and read the same `UNCOIL_API_KEY` as the SDKs. If Uncoil cannot be reached, the turn is sent later. The Codex plugin sends from the background, so Codex does not wait for it. It tries again every minute for ten minutes, and after that with the next turn.
+Both plugins have no dependencies and read the same `UNCOIL_API_KEY` as the SDKs. If Uncoil cannot be reached, the turn is sent later. The Codex plugin sends from the background, so Codex does not wait for it. It tries again every minute, until ten minutes after the newest turn, and after that with the next turn.
 
 ## Codex
 
