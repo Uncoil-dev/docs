@@ -78,6 +78,12 @@ The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_COD
 
 On the **Costs** page, group spend by **Session**, **User** or **Repo** to see which coding sessions, people and repositories cost the most.
 
+Codex counts cached tokens inside its input tokens. From version 0.2.2 the Codex plugin also sends how many were read from the prompt cache and how many were written to it, so each part gets its own price (see [Costs](/docs/costs)). Older versions left those counts out, so Codex turns looked more expensive than they were. Turns that were already sent keep their old cost. To price new turns right, update the plugin and restart Codex:
+
+```bash
+codex plugin marketplace upgrade
+```
+
 ## Keys and data
 
 The Codex plugin sends only the model, tokens, timing, tool names and exit codes by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.

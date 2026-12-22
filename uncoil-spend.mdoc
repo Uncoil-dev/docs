@@ -22,7 +22,7 @@ A plain total tells you the bill, not the cause. After the table, `uncoil-spend`
 
 | Flag | What happened |
 | --- | --- |
-| `cold-cache` | You were idle for more than five minutes, the prompt cache expired, and the whole conversation was written to the cache again. The amount shown is the extra you paid over a cache read. |
+| `cold-cache` | Claude Code only. You were idle for more than five minutes, the prompt cache expired, and the whole conversation was written to the cache again. The amount shown is the extra you paid over a cache read. |
 | `big-context` | Some calls carried more than 150k tokens of context. Every one of them reads all of it again. Running `/compact` earlier helps. |
 | `subagents` | Subagents made up a quarter or more of the session. |
 
@@ -44,7 +44,7 @@ A repo is the folder that holds `.git` above the folder the session ran in.
 
 ## How costs are worked out
 
-Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when they are kept for an hour. Models that charge more for long prompts are priced that way. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
+Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when Claude keeps them for an hour. OpenAI models before GPT-5.6 have no extra charge for cache writes. Models that charge more for long prompts are priced that way. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
 
 ## Send the history to Uncoil
 
