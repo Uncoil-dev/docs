@@ -53,7 +53,7 @@ On the Tracing page, **Prompt versions** lists each agent's versions in the curr
 
 ## Find the errors that hit the most people
 
-Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
+Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. A group shows the message of its newest error, taken out of a JSON error body when there is one, with secrets masked. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
 
 When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
 
