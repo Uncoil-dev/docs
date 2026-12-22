@@ -153,11 +153,11 @@ def answer(question):
 - Call it inside the agent, where you hand over the work. The steps hang from the step that is open at that moment. A function wrapped outside a run, for example at import time, is left as it is.
 - `max_steps` and the [Spend Guard](/docs/spend-guard) count these steps too, so a limit can now stop a tool in a thread. The error comes back through `result()` or `map`, like any other error.
 - Runs can share one pool. Each thread gets its own values back after every call, so steps never land in another run.
-- Wait for the results before the agent returns, because the run ends at that point.
+- Wait for the results before the agent returns, because the run ends at that point. If a limit stops work that is still going after that, the finished run changes to failed.
 
 Uncoil does not patch Python's thread pools. A background job that your agent starts and leaves running would otherwise be counted in that run for as long as it lives, so you choose which work belongs to the run.
 
-A `ProcessPoolExecutor` runs in other processes and is not covered.
+A `ProcessPoolExecutor` runs in other processes and is not covered. A generator function, or a lambda that returns a coroutine, is not covered either: its code runs after the call has returned. Wrap a function that reads the generator to the end instead.
 
 ## Trace an agent that streams
 
