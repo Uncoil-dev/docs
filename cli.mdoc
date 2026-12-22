@@ -108,7 +108,7 @@ If the file has an `UNCOIL_REGION` line, copy that too. Treat the key like a pas
 
 A key from `login` has full access and never expires, so anyone who gets it can also read the project's runs. For a production server, it is safer to make a separate project and give it a [Send data only](/docs/public-api#key-scopes-and-expiry) key from its API keys page.
 
-To keep the two apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). It gets its own key and the first project is not affected. Each plan has a [project limit](/docs/plans-and-limits).
+To keep the two computers apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). It gets its own key and the first project is not affected. Each plan has a [project limit](/docs/plans-and-limits).
 
 If you already signed in twice and the first computer stopped recording, copy the lines from the computer that signed in last, then restart the agent.
 
