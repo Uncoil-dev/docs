@@ -152,6 +152,24 @@ A normal generator agent starts when its first item is read, so wrong arguments 
 
 Decorate the function that has the `yield` in it. A function that only returns another generator ends its run at once.
 
+## Agents that call other agents
+
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs a version newer than 0.8.1.
+
+```python
+@uncoil.trace_agent(name="researcher")
+def research(topic):
+    return search_docs(topic)
+
+@uncoil.trace_agent(name="planner", session_id="session-42")
+def plan(question):
+    return [research(topic) for topic in topics(question)]  # one run, called "planner"
+```
+
+If the inner agent fails and the outer one carries on, the inner step shows the error and the run completes. An inner agent's `max_steps` and `guard` cover its own steps. The outer agent's limits also count the steps and spend of the agents it calls, so leave room for them.
+
+Pass `separate_run=True` to the inner `trace_agent` to give each call a run of its own, for example when a traced batch script starts many unrelated jobs. An agent that uses another API key, or that starts after the outer one has ended, is always a run of its own. So is one started in a plain thread, because Python does not tell a new thread which run is current.
+
 ## Stop runaway loops
 
 Pass `max_steps` to `trace_agent` to cap how many steps one run may start. Nested steps count. When the next step would go over the limit, the SDK records a `loop_aborted` step with the reason, the limit and the step it tried to start, then raises `uncoil.StepLimitError`, which fails the run, so the trace shows why it stopped. It is off unless you set it.

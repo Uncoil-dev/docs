@@ -58,7 +58,7 @@ $env:UNCOIL_API_KEY="uncoil_sk_live_..."
 
 ## 3. Wrap one run
 
-`traceAgent` turns every call of your function into one trace. Each call gets a new run, and everything you record inside it hangs from that run.
+`traceAgent` turns every call of your function into one trace. Each call gets a new run, and everything you record inside it hangs from that run, including other traced agents it calls.
 
 ```ts
 import { traceAgent, span } from "@uncoil.dev/sdk";
