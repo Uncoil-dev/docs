@@ -54,6 +54,20 @@ import { UncoilTracingProcessor } from "@uncoil.dev/sdk";
 addTraceProcessor(new UncoilTracingProcessor());
 ```
 
+Each trace becomes one run, with its agents, model calls, tools and handoffs as steps. To fill in the session and user, set them on the trace:
+
+```ts
+import { Runner } from "@openai/agents";
+
+const runner = new Runner({ groupId: "chat-42", traceMetadata: { user_id: "user-7" } });
+await runner.run(agent, "Where is my order?");
+```
+
+A failed step shows the SDK's message and the cause, for example `Error running tool: Error: order missing`. Two things depend on the Agents SDK:
+
+- Newer versions hide the reason when a tool fails and you use their default error handler. Pass your own `errorFunction` to `tool()` to keep it.
+- Before version 0.24, a run that throws is never closed by the Agents SDK, so its failed steps arrive without a final step. Streamed runs are not affected.
+
 Do not combine it with `init()` or a provider wrapper for the same calls, or each model call is recorded twice.
 
 For the Google Gen AI SDK (`@google/genai`), wrap the client once. `models.generateContent` and `models.generateContentStream` are traced, with reasoning tokens counted as output:
