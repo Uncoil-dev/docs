@@ -80,6 +80,8 @@ The dashboard shows a notice when your account has used 80% of its monthly spans
 
 Your plan and usage live in the project's **Settings**, under **Plan**: **Billing** (plan, AI checks, the billing portal), **Usage** (spans this month, the daily chart, the ingest rate) and **Spend alerts**.
 
+On Free, the same notice appears when your account has used 80% of its daily spans, and again when the daily limit stops new data. It says when the count resets, in UTC and in your own time, and links to the upgrade. The **Usage** tab shows today's count next to the monthly one while the notice is up. There is no email for the daily limit. A large OpenTelemetry batch is refused whole when it does not fit in what is left of the day, so the notice can say that data was not saved a little before the count reaches 10,000.
+
 The **Usage** tab charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
 ## Alerts, Ask AI, and history
