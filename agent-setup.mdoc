@@ -44,7 +44,7 @@ A coding agent runs on a computer. If you sign up on your phone, the install ste
 ## What happens when you run it
 
 1. The agent reads your project and installs the Uncoil SDK.
-2. It runs `npx @uncoil.dev/sdk login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. Nothing is typed into the terminal, so the agent never waits on input.
+2. It runs `npx @uncoil.dev/sdk login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. The setup prompt copied from a project names that project. In the browser where you had its setup page open, it is already selected until it receives data. Nothing is typed into the terminal, so the agent never waits on input.
 3. The command saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in that folder and adds the file to `.gitignore` if needed. Each folder keeps its own project, so two repos can use two projects.
 4. The agent adds `init()` (or the matching helper for your framework), runs `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python), and runs your agent once.
 5. Your first trace appears in the project you picked.
