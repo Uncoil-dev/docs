@@ -10,7 +10,7 @@ contentType: guide
 
 # OpenSpans
 
-[OpenSpans](https://github.com/openspans/openspans) is an open-source router for agent traces. Your agents send OpenTelemetry to it once, and it passes the traces on to the tools you choose. Its `uncoil` preset holds the address, the key header and the size limit for Uncoil. You need an OpenSpans version that includes that preset. OpenSpans 1.0.1 does not.
+[OpenSpans](https://github.com/openspans/openspans) is an open-source router for agent traces. Your agents send OpenTelemetry to it once, and it passes the traces on to the tools you choose. Its `uncoil` preset holds the address, the key header and the size limit for Uncoil. You need an OpenSpans version that includes that preset. OpenSpans 1.1.0 does not.
 
 ## Set it up
 
@@ -66,7 +66,9 @@ routing:
     transforms: [no_prompts]
 ```
 
-You still get every model, tool and agent step with its order, timing, model and tokens. The inputs and outputs are empty. From OpenSpans 1.0.1 the error text is removed too, so a failed step shows only that it failed.
+You still get every model, tool and agent step with its order, timing, model and tokens. The inputs and outputs are empty. The error text is removed too, so a failed step shows only that it failed.
+
+From OpenSpans 1.1.0 your own text attributes, tags and metadata are removed as well. To keep some of them, list their names under `redact`, next to `content`: `keep: [team, app.*]`.
 
 ## Try it with a failing agent
 
