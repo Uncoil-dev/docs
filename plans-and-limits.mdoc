@@ -23,7 +23,15 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | Ask AI | Ready-made questions | Any question | Any question |
 | Remote kill switch | Not included | Included | Included |
 
-Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count, and **Spans this month by project** shows each project's share of the pool, so you can see which project fills it. Only the person who created a project can pay for the plan that covers it.
+Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count, and **Spans this month by project** shows each project's share of the pool, so you can see which project fills it.
+
+In a workspace, the owner's paid plan also covers the projects teammates make there. Those projects count toward the owner's spans and project limit, and not toward the teammate's own plan. Projects outside the workspace are not affected. A few cases to know:
+
+- If a teammate pays for a better plan themselves, their projects stay on it.
+- If a workspace has several owners, the best paid plan among them covers it.
+- When the owner's plan ends, or that person is no longer an owner, each project goes back to the plan of the person who created it.
+
+To pay for a project's plan you need to be an owner of its workspace or the person who created it. On a project the workspace owner already pays for, Billing says so and has nothing to buy.
 
 To upgrade, pick a plan on the pricing page. If you are not signed in, you sign up first; then Stripe opens, and after paying you land on your All projects page with the plan already on.
 
