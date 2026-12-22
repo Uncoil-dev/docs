@@ -43,7 +43,7 @@ Matching ignores letter case for `email` and `api_key`.
 
 Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. About one in ten 16-digit identifiers passes the card checksum by chance and is masked as a card, so review a few traces after changing the rule list.
 
-The `api_key` rule also covers fields named like a secret, such as `password`, `apiKeys`, `access_token`, or `credentials`. The whole value is replaced with `[REDACTED_SECRET]`, including any object or list inside it. A plain `tokens` field often holds usage counts, so only credential-like strings in it are hidden.
+The `api_key` rule also covers fields named like a secret, such as `password`, `apiKeys`, `access_token`, or `credentials`. The whole value is replaced with `[REDACTED_SECRET]`, including any object or list inside it. This holds for JSON. In log lines and other plain text it is best effort, so keep secrets out of text your agent prints. A plain `tokens` field often holds usage counts, so only credential-like strings in it are hidden.
 
 ### Phone numbers and look-alikes
 
