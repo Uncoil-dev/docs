@@ -100,5 +100,6 @@ For streamed Chat Completions calls the gateway asks OpenAI to include token usa
 
 ## Limits
 
+- The gateway only sees model calls. Tool calls run inside your app, so they are not recorded, and one agent run shows up as several separate runs. To find the step that broke an agent, use the [SDK](/docs/quickstart), which records the whole run.
 - Only OpenAI (`api.openai.com`) and Anthropic (`api.anthropic.com`) are supported today.
 - The gateway does not cache replies, retry failed calls or switch providers.
