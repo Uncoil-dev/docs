@@ -10,7 +10,7 @@ order: 19
 
 These plugins trace the coding agent itself. Each finished turn becomes one run in your Uncoil project, with the model call, every tool call (and its errors), token use and the answer. Sessions group into one conversation, and runs carry a `codex` or `opencode` tag so you can filter them.
 
-Both plugins have no dependencies, read the same `UNCOIL_API_KEY` as the SDKs, and never block the agent: if Uncoil cannot be reached, the turn is sent later.
+Both plugins have no dependencies and read the same `UNCOIL_API_KEY` as the SDKs. If Uncoil cannot be reached, the turn is sent later. The Codex plugin then gives up after about a second (eight when the server does not answer) and waits a minute before it tries again.
 
 ## Codex
 
@@ -84,9 +84,11 @@ Codex counts cached tokens inside its input tokens. From version 0.2.2 the Codex
 codex plugin marketplace upgrade
 ```
 
+Codex 0.150 changed how it writes its session files. Codex plugins before 0.2.3 sent those turns without the prompt and did not mark failed commands, so update the plugin with the command above. With newer models Codex runs its commands from a script: the trace shows one `exec` step per script, marked as failed when the script or any command, file change or MCP call in it failed.
+
 ## Keys and data
 
-The Codex plugin sends only the model, tokens, timing, tool names and exit codes by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
+The Codex plugin sends only the model, tokens, timing, tool names and whether a tool failed (such as `exit code 1`) by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
 
 The OpenCode plugin sends prompts, answers and tool inputs and outputs. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
 
