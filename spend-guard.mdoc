@@ -83,7 +83,7 @@ curl -X DELETE https://eu.cloud.uncoil.dev/api/guard/halts \
 
 Open the project's **Settings** and pick **Spend guard** (under **Safety**). It shows the same flags the SDK, CLI and API use:
 
-- **Stop every agent.** A switch for the project-wide kill switch. Turning it on stops every guarded run at its next step; turning it off lets new runs start.
+- **Stop every agent.** A switch for the project-wide kill switch. Turning it on stops guarded runs that have `remoteKillSwitch` on (`remote_kill_switch` in Python): each one refuses its next step once it sees the switch. Runs without that option keep going. Turning it off lets new runs start.
 - **Cost cap per run.** The project cost cap described below. Leave the box empty to remove it.
 - **Stopped runs and agents.** Every run or agent halt in force, each with **Let it run** to lift it.
 
@@ -91,10 +91,10 @@ Turning the switch or a cap on is part of Pro and Team. Lifting a halt or removi
 
 ## Project cost cap
 
-A project cost cap is one dollar limit per run for every guarded run in the project, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
+A project cost cap is one dollar limit per run for the guarded runs in the project that have `remoteKillSwitch` on, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
 
 ```bash
-uncoil guard set-cap 5      # cap every guarded run at $5
+uncoil guard set-cap 5      # cap those runs at $5
 uncoil guard set-cap off    # remove the cap
 
 # The same call over the API
