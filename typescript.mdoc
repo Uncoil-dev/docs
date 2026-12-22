@@ -50,7 +50,7 @@ Every option is optional. These are the ones you will use most:
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
 - `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
-- `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, the next start sends what was left. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, what was left is sent when the app next starts and records a step. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
 - `enabled`: set `false` to make the client a no-op. Your code still runs, but nothing is sent and no warnings are printed.
 
 To turn tracing off without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. An explicit `enabled` option wins over the variable, and the variable is read when the client is created.
@@ -76,7 +76,7 @@ It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environme
 - `Network`: the Uncoil host can be reached.
 - `Project`: the project your traces will land in, when the server reports it.
 - `Test trace`: one trace named "Uncoil setup check" was accepted.
-- `Your agent`: a run from your own agent arrived in the last 24 hours, as one run with its tool calls. This line fails until then.
+- `Your agent`: a run from the agent in this folder arrived in the last 24 hours, as one run with its tool calls. This line fails until then. If your agent runs in a container or on a server, add `--agent` with the name of its run.
 
 Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run. For every option and exit code, see [CLI workflows](/docs/cli).
 

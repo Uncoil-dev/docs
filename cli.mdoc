@@ -25,7 +25,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 | --- | --- |
 | `init` | `--write`, `--json`, `-h` |
 | `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
-| `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
+| `doctor` | `--key`, `--region`, `--host`, `--agent`, `--no-send`, `--json`, `-h` |
 | `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
 | `status` | `--key`, `--region`, `--host`, `--json`, `-h` |
 | `open [runId]` | `--print`, `--region`, `--host`, `-h` |
@@ -126,17 +126,26 @@ The checks are:
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
-| Your agent | A run from your own agent arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks and test traces do not count. |
+| Your agent | A run from the agent in this folder arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks, test traces and runs of other agents in the project do not count. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
 Until your agent's run is there, `doctor` exits with `1` and ends with `Setup is not finished. The key and connection work, but your agent is not confirmed; see the Fix line above.` In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
+
+Several agents can share one project, so `doctor` looks for a run made by the code in the folder you run it from. The SDK adds a short hash of the computer's name and the project folder to each step for this; the name and path themselves are not sent. If your agent runs in a container, on a server, in another folder or on Node.js before 20.16, tell `doctor` the name of its run instead:
+
+```bash
+npx @uncoil.dev/sdk doctor --agent "support-agent"
+```
+
+In Python: `uncoil doctor --agent "support-agent"`.
 
 | Option | What it does |
 | --- | --- |
 | `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
 | `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. |
 | `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
+| `--agent <name>` | Look for a run with this name instead of a run made from this folder. |
 | `--no-send` | Skip the test trace. |
 | `--json` | Print the report as JSON with `ok`, `host`, `checks` and, after a sent trace, `runId`. |
 
@@ -170,7 +179,7 @@ The Python SDK installs an `uncoil` command with the same commands as the TypeSc
 
 | Command | What it does | Options |
 | --- | --- | --- |
-| `uncoil doctor` | Checks your key and connection, sends one test trace and looks for a run from your own agent. | `--key`, `--region`, `--host`, `--no-send`, `--json` |
+| `uncoil doctor` | Checks your key and connection, sends one test trace and looks for a run from your own agent. | `--key`, `--region`, `--host`, `--agent`, `--no-send`, `--json` |
 | `uncoil topics` | Lists your project's topics. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil status` | Shows the project, key prefix and host in use, and whether the host accepts the key. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil tail` | Prints runs from the last hour, then each new run as it arrives. Ctrl+C stops. | `--key`, `--region`, `--host`, `--json` |
