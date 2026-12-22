@@ -71,7 +71,7 @@ The guard counts a turn when your code reads its messages from `watch()`. Read t
 
 Many failed tools read the same whatever the cause, such as `Exit code 1` or `File does not exist`. For Claude, the loop stop therefore only counts a failure as a repeat when the tool and its input are the same too.
 
-A dollar cap needs `calculateCost` (Python: `calculate_cost`) on the tracer, because Claude reports its own cost only when the run is over. Claude can also report too few output tokens during a run. Set `includePartialMessages: true` (Python: `include_partial_messages=True`) for the full count. The Agent SDK's own `maxBudgetUsd` (Python: `max_budget_usd`) is a good second cap.
+A dollar cap needs `calculateCost` (Python: `calculate_cost`) on the tracer, because Claude reports its own cost only when the run is over. Claude can also report too few output tokens during a run. Set `includePartialMessages: true` (Python: `include_partial_messages=True`) for the full count. Token caps count cached input tokens too, so a long run reaches them sooner than its uncached tokens suggest. The Agent SDK's own `maxBudgetUsd` (Python: `max_budget_usd`) is a good second cap.
 
 ### Mastra
 
