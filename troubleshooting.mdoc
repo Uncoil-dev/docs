@@ -40,7 +40,7 @@ When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receivi
 
 ## SDK warning codes
 
-Every problem the SDK finds carries a short `code`. Problems found when the client is created are thrown as `UncoilError`, so the client does not start. A prompt that cannot be loaded makes `getPrompt` throw an `UncoilError` too. Problems found while sending are reported once per code per client, as an `Uncoil Warning:` line or through `onError` (`on_error` in Python), and never break your agent. Read `error.code` in your handler to tell them apart.
+Every problem the SDK finds carries a short `code`. When the client is created with a wrong key, region or host, it reports the problem once and records nothing. Only an invalid sample rate is thrown as an `UncoilError`. A prompt that cannot be loaded makes `getPrompt` throw an `UncoilError` too. Problems found while sending are reported once per code per client, as an `Uncoil Warning:` line or through `onError` (`on_error` in Python), and never break your agent. Read `error.code` in your handler to tell them apart.
 
 | Code | What happened | Fix |
 | --- | --- | --- |
