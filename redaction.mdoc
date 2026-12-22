@@ -65,11 +65,14 @@ Public share pages are stricter: they hide every run of nine or more digits, inc
 
 ### What is redacted
 
-When the switch is on, ingestion applies the active rules to a span's input, output, and attachments, and to its metadata.
+When the switch is on, ingestion applies the active rules to a span's input, output, and attachments, to its error type, error message, and stack trace, and to its metadata.
 
 - Input, output, and attachments are converted to text first. A non-string value is serialized as JSON. When the text is JSON, the rules run on each value, including JSON inside a string, so the result is always valid JSON. Other text is checked as one string.
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
+- Error codes, field names, order numbers, and the reason stay readable. `password: must be at least 8 characters` is kept, and `password=...` with a value is not.
+
+Failed-run and returned-error alerts, including the email, go through all five rules even when the project's redaction switch is off. The run page then still shows the text as it was sent.
 
 Placeholder example, shown before and after:
 
