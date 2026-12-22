@@ -95,7 +95,7 @@ The command waits until the code expires, plus two minutes, before it gives up.
 
 Run `login` on the second computer and pick the same project. It gets a key of its own, and the keys the project already has keep working, so both computers record.
 
-On the sign-in page you can name the key, for example "Work laptop". Without a name it is called "Terminal" plus the date. Project admins see these keys under "Extra keys" on the API keys page, with who made each one and when it was last used, and can rename or revoke them there. A revoked key stops working within about 30 seconds; the other keys are not affected. The project owner gets an email when a sign-in adds a key, except for the first one in a project that has no data yet.
+On the sign-in page you can name the key, for example "Work laptop". Without a name it is called "Terminal" plus the date. Project admins see these keys under "Extra keys" on the API keys page, with who made each one and when it was last used, and can rename or revoke them there. A revoked key stops working within about 30 seconds; the other keys are not affected. A key also keeps working after the person who made it is removed from the workspace, so revoke a former teammate's keys when they leave. The project owner gets an email when a sign-in adds a key.
 
 A project can have 10 extra keys. At the limit, `login` asks you to revoke one first. If the project's keys are paused, turn them back on from the API keys page before you sign in.
 
