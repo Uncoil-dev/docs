@@ -59,6 +59,14 @@ When the error matches a common cause, such as a rate limit, a timeout, a contex
 
 If a likely fix doesn't fit your setup, press **Not useful** under it, pick why (wrong cause, already handled or not actionable) and, if you like, write what works for you. The verdict applies to every group the same rule explains in that project: without a note the likely fix is hidden, with a note your note is shown in its place as **Your note**. **Show likely fix again** takes it back. Owners and developers can set it; viewers see the result.
 
+### Likely cause on a failed run
+
+An error often shows up a few steps after the mistake that caused it. Open a failed run and press **Find the likely cause** in the yellow box on the failing step. It names the earlier step the error most likely comes from, quotes what that step recorded and links to it. If the earlier steps do not show a cause, it says **Not enough evidence** instead of guessing.
+
+The cause is written by AI, so check the step before you change code. Uncoil only shows it when the quote really is in that step and the step ran before the failure.
+
+Each look uses one [AI check](/docs/plans-and-limits#ai-checks), or your own model connection if the project has one. The answer is kept with that run for 30 days, so opening it again is free. Steps sent without their input and output can't be read, so those runs show **Not enough evidence** and use no check.
+
 To answer "why are runs failing?" in one click, press **Why are runs failing?** at the top of Error groups. It picks the open group that hit the most runs in the current range and filters, says how many failed runs it covers (for example `164 of 721 failed runs hit search_kb · ConnectionError`), filters the trace list to those runs and opens the newest one on its failing step. From that run, **Fix with Claude Code** or **Fix in Cursor** hands your coding agent a ready prompt about the failure. No model is called, so it works on every plan and does not count against AI checks; **Ask AI** on the open run is there when you want a written explanation.
 
 To ask a question from anywhere in the dashboard, press Ctrl+K (or ⌘K) and type it. If the text does not match a page, the first result is **Ask AI: your text**. Press Enter and Tracing opens your newest trace with Ask AI already asking it.
