@@ -70,7 +70,7 @@ People then type their work email on the sign-in page and press **SSO / SAML** n
 
 Someone who already has an Uncoil account with that email links it once. They sign in the usual way, open **Organization settings** and press **Link company sign-in**. Uncoil never links an existing account on its own, so a misconfigured provider cannot take over an account.
 
-Company sign-in stops working if the workspace moves below Team. **Turn off** or **Remove** stops new sign-ins; people keep their accounts and can still sign in the other ways they set up. OIDC and SCIM provisioning are not built yet.
+Company sign-in stops working if the workspace moves below Team. It also pauses, and member seats drop to the Free limit, when a payment is more than seven days late. Both come back once the payment goes through. **Turn off** or **Remove** stops new sign-ins; people keep their accounts and can still sign in the other ways they set up. OIDC and SCIM provisioning are not built yet.
 
 Each member has one role: **Admin** (team and settings), **Developer** (everything in the project except team and secrets), **Annotator** (read traces, add notes and labels, work the [review line](/docs/annotation-queues)) or **Viewer** (read only). Every role takes a seat.
 
