@@ -133,6 +133,32 @@ def answer(question):
 
 `type` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. Exceptions are recorded with their type and message and then raised again. `observe` also accepts `name`, `capture_input=False` and `capture_output=False` when arguments or results should stay out of the trace.
 
+## Trace tools that run in parallel
+
+Tools started with `asyncio.gather` or `asyncio.to_thread` stay in the run on their own. A `ThreadPoolExecutor` is different: Python does not tell its threads which run is current. Without help, each tool ends up in a run of its own, without the session or user, and the agent's run looks incomplete and too cheap.
+
+Wrap the function you hand to the pool with `in_current_run`. This needs a version newer than 0.8.1.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+@uncoil.trace_agent(session_id="session-42")
+def answer(question):
+    queries = plan_queries(question)
+    with ThreadPoolExecutor() as pool:
+        return list(pool.map(uncoil.in_current_run(search_docs), queries))
+```
+
+- It also works with `pool.submit(uncoil.in_current_run(search_docs), query)`, `threading.Thread(target=uncoil.in_current_run(work))` and `loop.run_in_executor`.
+- Call it inside the agent, where you hand over the work. The steps hang from the step that is open at that moment. A function wrapped outside a run, for example at import time, is left as it is.
+- `max_steps` and the [Spend Guard](/docs/spend-guard) count these steps too, so a limit can now stop a tool in a thread. The error comes back through `result()` or `map`, like any other error.
+- Runs can share one pool. Each thread gets its own values back after every call, so steps never land in another run.
+- Wait for the results before the agent returns, because the run ends at that point.
+
+Uncoil does not patch Python's thread pools. A background job that your agent starts and leaves running would otherwise be counted in that run for as long as it lives, so you choose which work belongs to the run.
+
+A `ProcessPoolExecutor` runs in other processes and is not covered.
+
 ## Trace an agent that streams
 
 An agent that streams its answer with `yield` is one run, async or not. The run stays open until the stream ends, with every model call and tool inside it, also when a web framework such as FastAPI reads the stream. This needs a version newer than 0.8.1.

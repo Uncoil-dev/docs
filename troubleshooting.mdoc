@@ -28,6 +28,7 @@ Most first-trace problems come down to the API key, the region, or where the run
 ## The run is there, but steps are missing or flat
 
 - Steps must be started inside the traced function, using `span`, `observe`, or a wrapped provider client. Work started in a detached process or an unrelated queue consumer has no parent.
+- In Python, tools that run in a `ThreadPoolExecutor` or another thread show up as separate runs without a session or user. Wrap them with `uncoil.in_current_run`: see [Trace tools that run in parallel](/docs/python#trace-tools-that-run-in-parallel).
 - If steps appear but not nested, make sure the work is awaited inside the `span` callback (or inside the `with` block in Python). A step ends when its function settles.
 
 ## Runs are missing because of sampling
