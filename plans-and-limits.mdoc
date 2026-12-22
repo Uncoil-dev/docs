@@ -101,7 +101,7 @@ Project admins can shorten what a project keeps in **Project settings → Privac
 - **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it.
 - **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
 
-Data older than a window is deleted once a day and cannot be brought back. Kept runs stay for their own 90 days whatever the traces window says.
+Data older than a window is deleted once a day and cannot be brought back. The traces window does not cover alerts, comments, datasets, AI check results or AI-written summaries. Those stay until you delete the project. [Deleting one person's data](/docs/export) also removes the alerts, comments, AI check results and summaries of their runs. Kept runs stay for their own 90 days whatever the traces window says.
 
 **Locking retention.** An organization admin can tick **Lock retention**. While it is locked, only organization admins can change either window; other project admins see them read-only, and their other privacy settings still save. On a personal project the owner can lock it. Locking and unlocking are recorded in the audit log.
 

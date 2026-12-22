@@ -17,7 +17,7 @@ You do not need a big migration. Send traces to Uncoil while your current tool k
 3. Run your agent. Check that each run shows its model calls, tool calls, cost and errors.
 4. After a week of matching results, turn the old tool off.
 
-Uncoil receives traces after the work is done, so it is never in your request path.
+With the SDK or OpenTelemetry, Uncoil receives traces after the work is done, so it is not in your request path. Only the optional [AI gateway](/docs/ai-gateway) puts Uncoil between your app and the provider.
 
 ## If you already use OpenTelemetry
 
