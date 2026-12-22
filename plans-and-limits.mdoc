@@ -115,6 +115,8 @@ AI checks are AI judge grades and AI test grades that run on Uncoil's model. [Se
 | Pro | 2,000 a month |
 | Team | 5,000 a month |
 
+On Free, test-set runs on costlier models or with very long rows can stop before 50 checks, because they also have a [daily cost limit](#free-ai-budget).
+
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
 - **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. It stops automatically if the plan ends.
@@ -131,6 +133,8 @@ If the budget runs out, free AI features pause until the 1st of the next month (
 The playground and experiments also share a daily limit of $0.10 of model use per Free project, so one project can't use up the budget for everyone. It is counted at what each answer really costs and starts over at midnight UTC. On `gpt-5.6-luna`, the playground's default, $0.10 is roughly 170 answers of a few hundred words. Dearer models use it up faster. A run is refused if the most it could cost is more than what is left of the day, and a very long prompt on a dear model can be too large for the limit on its own. An experiment that reaches the limit stops and says how many rows it finished. Running it again starts from the first row.
 
 Test-set runs have their own daily limit of $0.05 per Free project, next to the 50 checks. On `gpt-4o-mini`, the default, 50 ordinary checks cost about $0.02, so the checks run out first. With a dearer model or very long rows the cost limit can come first, and the run stops with a message. The playground never uses up what is left for test sets.
+
+Deleting a project and making a new one doesn't start the day over. Projects you deleted that day still count toward what your Free projects can use together.
 
 To carry on right away, add your own key in **Project settings → LLM Connections**. Calls on your own key, on a paid plan or on a prepaid top-up don't use the shared budget and don't pause with it, and the daily cost limits don't apply to your own key or a paid plan. Prepaid checks carry a test-set run past its limit.
 
