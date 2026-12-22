@@ -192,7 +192,7 @@ def answer(question):
 
 A Flask view may also return the generator itself, alone or with a status and headers, and `stream_with_context` works too. Files from `send_file` and `FileResponse` are left alone, and their run ends at once.
 
-After `uncoil.flush()`, a normal (not async) Flask or Django answer is not held up at all: its last spans are waited for when the server closes the response.
+After `uncoil.flush()`, the end of the answer can wait for up to 2 seconds here too. When a normal (not async) view returns a response object, the wait comes while the server closes the response. Over HTTP/1.1 the visitor then usually has the whole answer already. Over HTTP/1.0, which some proxies use, the connection closes after the wait. A server worker that handles one request at a time is busy until then.
 
 For other frameworks, decorate the generator that writes the answer.
 
