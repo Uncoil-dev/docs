@@ -27,6 +27,8 @@ With no project connection, runs fall back to a key set on the Uncoil server:
 | `OPENAI_API_KEY` | OpenAI models |
 | `ANTHROPIC_API_KEY` | Claude models (any model name starting with `claude`) |
 
+On Uncoil's key, a Free project has a [small daily limit](/docs/plans-and-limits#free-ai-budget) that the playground shares with experiments. When a run doesn't fit, its lane says so. Your own key and paid plans have no such limit.
+
 If there is no project connection and no server key, the page says **Connect a model to run this** with a link to LLM Connections, and runs stay switched off; you can still write the prompt and fill in values. Models whose provider has no server key are struck through. On a [self-hosted](/docs/self-hosting) install, you can also set the keys in the server environment.
 
 ## Write and run a prompt
