@@ -59,6 +59,14 @@ Slack, webhook, and PagerDuty destinations also receive a message when the rule 
 
 Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
 
+### Who can see and change the addresses
+
+Project settings, notifications and automations show a saved webhook address in a short form such as `https://hooks.slack.com/services/••••`, enough to tell which service the alerts go to (coming with the next release). To change it, paste a new address. An empty field keeps the saved one.
+
+Owners, admins and developers can add alert rules, change them and send tests. Annotators and viewers see the rules, with email addresses shortened to `b••••@example.com`. The Slack, Teams and Discord addresses in project settings can only be changed or tested by owners and admins.
+
+If an address reaches someone who should not have it, create a new webhook in Slack, Teams or Discord and delete the old one there. Replacing it in Uncoil does not switch the old address off.
+
 ### Verify webhook signatures
 
 If you set a signing secret (16 to 128 characters) on a rule, every webhook message carries an `X-Uncoil-Signature` header like `t=1760000000,v1=<hex>`. Compute HMAC-SHA256 over `<t>.<raw request body>` with your secret, compare it to `v1` in constant time, and reject messages whose `t` is more than a few minutes old.
