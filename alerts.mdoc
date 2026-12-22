@@ -61,6 +61,7 @@ A rule has these settings:
 - **Minimum runs.** Optional. When set, the rule only fires if at least that many runs started inside the window, so a quiet hour with one failed run does not trip a failure alert. Not available for minutes without runs.
 - **Environment.** Optional. When set, only runs from that environment are counted.
 - **Destinations.** At least one of email, Slack, a webhook, or PagerDuty.
+- **Error text.** For the failure metrics only: whether messages include the error of each failed run. See [Choose where alerts go](#choose-where-alerts-go).
 
 The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. It replays the check every five minutes and tells you how many times the rule would have gone off, or that the limit was never crossed. It uses the same numbers as the real check. Before a project's first alert rule, the preview reads up to 2,000 recent runs. If your project has more than that in seven days, the preview says since when it checked. A project can have up to 25 rules.
 
@@ -75,9 +76,13 @@ The new-rule form previews what the rule would have done over the last seven day
 
 Slack, webhook, and PagerDuty destinations also receive a message when the rule recovers. Email is sent when a rule fires.
 
-An alert email names the project and the value that went over the limit. For failed-run alerts it shows the error of the newest failed run, with a likely cause and fix when the error is a common one, and a button that opens that run. Alerts with no single run behind them, such as slow runs, open the matching list in Tracing instead. Secrets and personal data in the error are hidden before any message is sent, even in a project that stores its text as sent.
+An alert email names the project and the value that went over the limit, and has a button that opens the run behind it. Alerts with no single run behind them, such as slow runs, open the matching list in Tracing instead.
 
-While a rule is over its limit, the project home shows it first. It goes away when the rule recovers, or when you snooze the rule or mute the alert.
+A rule about failures can also send the error text of the failed runs. **Include the error text** is ticked on the new-rule form and applies to every destination of the rule, and to automations that listen for its alert. The email then shows the error of the newest failed run, with a likely cause and fix when the error is a common one. Rules made before this choice existed, and rules the assistant makes, leave the text out until you tick **Include error text in messages** on the rule.
+
+Before the text is sent, Uncoil hides what it recognises by its format or by the name in front of it: passwords, keys and tokens, email addresses, phone numbers, card numbers and US social security numbers. This happens even in a project that stores its text as sent. Names, street addresses, quoted customer messages and other free text are not hidden, so leave the box empty if your errors can hold them and the rule tells people who should not see them.
+
+While a rule or a cost budget is over its limit, the project home shows it first. A rule goes away when it recovers or when you snooze it, a budget when its week or month ends. Muting the alert hides either one.
 
 Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
 
@@ -115,7 +120,7 @@ A webhook receives a JSON `POST` with these fields:
 }
 ```
 
-`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A failed run in a failed-run or failed-steps alert also has an `error` of up to 300 characters, left out when the run sent none. Slack messages name the project and show the same runs as links with their errors.
+`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A failed run in a failed-run or failed-steps alert also has an `error` of up to 300 characters when the rule includes error text. It is left out when the run sent none. Slack messages name the project and show the same runs as links, with their errors when the rule includes them.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
