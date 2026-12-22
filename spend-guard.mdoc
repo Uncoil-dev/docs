@@ -158,6 +158,8 @@ Upgrade before you rely on the `orchestrate()` ceilings. In SDK 0.8.1 and older 
 
 Use the Spend Guard for agents: it is the one that stops loops and long runs, and it fails closed. Add the `orchestrate()` ceilings when the same project runs on several servers and you want one daily budget for all of them. You can use both in the same project.
 
+Put the ceilings in the policy in your code. A ceiling set only on the project is checked only when that policy also lists a ceiling that applies to the call.
+
 ## Cap what one user can spend per day
 
 This needs an SDK version after 0.8.1 (see the note above).
