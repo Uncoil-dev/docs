@@ -136,7 +136,31 @@ export const answer = traceAgent(async function* (question: string) {
 
 If the reader stops early (`break`, or `return()` on the stream), the run ends as completed with what was sent so far and `cancelled: true` in its metadata. A stream that is dropped without either keeps its run open, because JavaScript never tells the agent.
 
-Wrap the function that has the `yield` in it: a function that only returns a stream made elsewhere ends its run at once. `observe()` does not cover async generators. Compile to ES2018 or newer, so the function is still an async generator when it runs.
+Wrap the function that has the `yield` in it: a function that only returns a generator or a bare `ReadableStream` made elsewhere ends its run at once. `observe()` does not cover streams. Compile to ES2018 or newer, so the function is still an async generator when it runs.
+
+### Chat routes that return a Response
+
+An agent that returns a streamed web `Response`, such as a chat route in Next.js, is one run until the body ends. This also needs a version newer than 0.8.1.
+
+```ts
+import { after } from "next/server";
+import { flush, traceAgent } from "@uncoil.dev/sdk";
+
+const chat = traceAgent(async function chat(request: Request) {
+  return new Response(streamAnswer(await request.json()), { headers: { "Content-Type": "text/event-stream" } });
+});
+
+export async function POST(request: Request) {
+  after(() => flush()); // on serverless: send the last steps once the answer has been streamed
+  return chat(request);
+}
+```
+
+Your user gets the same status, headers and bytes, and each chunk is passed on as it arrives. The run's output is the text of the body. For audio, images and other data it is the type and size.
+
+An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A body that nobody reads or cancels keeps its run open.
+
+A response with the type `application/json` or without a body ends its run at once.
 
 ## Stop runaway loops
 
@@ -256,6 +280,8 @@ export async function POST(request: Request) {
   return Response.json(answer);
 }
 ```
+
+For a streamed `Response`, call `flush()` in `after()` as shown above. Before you return, the run has not ended yet.
 
 `flush(timeoutMs)` changes the wait, and `client.flush()` waits for one client.
 
