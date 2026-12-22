@@ -167,7 +167,34 @@ A tool that breaks while the answer is sent fails the run. When the browser tab 
 
 On a host that may freeze your app after the answer, such as a serverless one, call `uncoil.flush()` before you return the stream. The end of the answer then waits until the run's last spans are sent, for up to 2 seconds. The chunks are not delayed. If the reader leaves early nothing waits, and those spans are only sent if the app runs again.
 
-Streamed responses of other frameworks, such as Flask and Django, are not covered: decorate the generator that writes the answer instead.
+### Flask and Django
+
+Streamed answers of Flask and Django are one run in the same way, in sync and async views. This also needs a version newer than 0.8.1.
+
+```python
+# Flask
+@app.post("/chat")
+@uncoil.trace_agent()
+def chat():
+    question = request.json["question"]
+    return Response(stream_model(question), mimetype="text/event-stream")
+```
+
+```python
+# Django
+def chat(request):
+    return answer(request.POST["question"])
+
+@uncoil.trace_agent()
+def answer(question):
+    return StreamingHttpResponse(stream_model(question), content_type="text/event-stream")
+```
+
+A Flask view may also return the generator itself, alone or with a status and headers, and `stream_with_context` works too. Files from `send_file` and `FileResponse` are left alone, and their run ends at once.
+
+After `uncoil.flush()`, a normal (not async) Flask or Django answer is not held up at all: its last spans are waited for when the server closes the response.
+
+For other frameworks, decorate the generator that writes the answer.
 
 ## Stop runaway loops
 
