@@ -185,7 +185,7 @@ A stream stopped early usually has no token counts, because OpenAI sends them in
 To get token counts for chat streams, Uncoil adds `stream_options: { include_usage: true }` to the request. This has two effects:
 
 - A plain `create` with streaming turned on hands your code one extra last chunk with an empty `choices` list. Check that `choices` is not empty before you read `choices[0]`. The `stream()` and `runTools` helpers do not pass this chunk on.
-- Some OpenAI-compatible providers refuse the option. Uncoil then sends your request once more exactly as you wrote it, and leaves the option out of later calls to that provider and model. Those calls are recorded without token counts. When you set `stream_options` yourself, your request is never sent again.
+- Some OpenAI-compatible providers refuse the option. Uncoil then sends your request once more exactly as you wrote it, and leaves the option out of later calls to that provider and model. Those calls are recorded without token counts. When you set `stream_options` yourself, your request is never sent again. A provider that refuses the request without naming the option is not covered: that call fails with the provider's error.
 
 ## Next steps
 
