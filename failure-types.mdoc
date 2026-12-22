@@ -8,7 +8,7 @@ order: 10.5
 
 # See why runs fail and what it costs
 
-The **Failures** page answers three questions: why do our runs fail, which reason costs us most, and is it getting better. A few minutes after a run finishes, Uncoil (AI agent tracing for developers) gives it one failure type from a fixed list, with a one-line reason and the step that shows it. The list is the same in every project, so you can compare weeks and releases.
+The **Failures** page answers three questions: why do our runs fail, which reason costs us most, and is it getting better. Soon after a run finishes, Uncoil (AI agent tracing for developers) gives it one failure type from a fixed list, with a one-line reason and the step that shows it. The list is the same in every project, so you can compare weeks and releases.
 
 Failure types are decided by rules from the steps you already send. No model is called, no AI key is needed, and labels don't count toward your span quota. They work on every plan, for chat agents and for batch or API agents alike.
 
@@ -31,6 +31,15 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Other error | An error that doesn't fit any type above. | Fallback |
 
 Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
+
+## When a run gets its type
+
+- A run that sent its closing step is sorted at the next pass. Passes happen every five minutes, and within seconds while someone has the page open.
+- A run that stopped without a closing step, such as a killed process, is sorted after five minutes with no new steps.
+- A run that gets more steps later is sorted again, so a slow run that fails at the end moves from healthy to failed.
+- Imported runs are sorted too, however old they are. A large import takes a while: newest runs go first, at least 1,000 every five minutes for each project.
+
+Until then the page says how many runs are **still being sorted**. They are not counted as failed yet.
 
 ## Read the impact of a type
 
