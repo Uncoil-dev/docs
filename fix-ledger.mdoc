@@ -58,7 +58,7 @@ The answer is one of:
 | Fixed | 20 or more runs since, none failed this way, and the earlier rate is solid (see below). |
 | Better | It still happens, at under half the earlier rate, and the earlier rate is solid. |
 | Still failing | It happens at half the earlier rate or more. |
-| Too early to tell | Fewer than 20 runs since the fix. |
+| Too early to tell | Fewer than 20 runs since the fix, or a run since the fix has hit the error and is still running. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
 | Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
 | Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
@@ -82,6 +82,8 @@ The checks run in this order and the first match wins:
 7. No failures since: "Fixed". Otherwise "Better".
 
 When the answer would be "Better", "Still failing" or "Came back" but every run that hit the error since the fix got past it, the same checks run again on the runs that ended on the error. If they say "Fixed", the answer is "Recovered".
+
+A run that hit the error since the fix and is still running is in none of these counts, because it may still get past it. While there is one, "Fixed", "Recovered" and "No earlier failures to compare" become "Too early to tell". Check again when it has ended. `runningAfter` in the API says how many there are, and the Tracing page shows it too.
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 

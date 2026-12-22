@@ -63,7 +63,7 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 
 Three chips above the traces list narrow it in one click, and click a chip again to clear it:
 
-- **Failed** shows runs that ended failed. Runs that recovered or are still running are left out; type `status:error` to list every run with an error.
+- **Failed** shows runs that ended failed. Runs that recovered or are still running are left out; type `status:error` to list every run with an error. Picking a status turns this chip off.
 - **Slow** shows runs as slow as the slowest 5% on the page, using the p95 latency of the current results.
 - **Costly** shows runs that cost 3 times the median priced run or more.
 
