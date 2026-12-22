@@ -39,7 +39,7 @@ Pro and Team accounts get a 10% buffer above the included spans before new data 
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
 
-Inviting someone from **Settings → Members** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
+Inviting someone from **Workspace settings** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
 
 Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
 
@@ -48,6 +48,16 @@ Members are counted per workspace, and an open invitation takes a seat until it 
 Workspaces live in the project picker at the top of the sidebar. If you belong to a team workspace, the picker shows the workspace name above the project name, and its menu lists your workspaces and **Workspace settings**. Pick a workspace to switch; it takes you to that workspace's project list. Anyone can choose **New workspace** in the same menu to create one for a client or team. If you only have your personal workspace, the picker shows just the project.
 
 Two projects in the same workspace cannot share a name. Another workspace may use the same name.
+
+### Move a personal project into a workspace
+
+A project you made before you had a workspace is personal: only you can open it. To share it with your team, open the project, go to **Settings → Members** and pick a workspace where you are an owner or admin. If you don't have a workspace yet, you can create one there.
+
+Before anything moves, the page lists everyone who gets access, with their role. They will see everything in the project, including runs and notes that are already saved. People who join the workspace later get access too.
+
+Your agents keep working after the move. The API key, alerts, shared links and saved data stay the same, and the project still uses your plan and counts toward your limits. Owners and admins of the workspace can change the project's settings, replace its API key or delete it.
+
+You can't move a project back out of a workspace. If you leave the workspace, the project stays there and you lose access to it. If the workspace already has a project with the same name, rename yours first.
 
 ### Let teammates join by email domain
 
