@@ -42,6 +42,8 @@ uncoil login
 
 On a remote machine or in CI, add `--no-browser` and open the printed address on any device. The `npx` command needs Node 18 or newer. See [CLI workflows](/docs/cli) for every option.
 
+> Already signed in on another computer or server? A project has one key, and signing in to the same project again replaces it, so the other one stops recording. Copy the key across instead. See [Use a second computer](/docs/cli#use-a-second-computer).
+
 Or copy a key from the API keys page and keep it in a server-side environment variable. The SDK reads `UNCOIL_API_KEY` automatically, so you do not need to pass it in code. When the variable is unset, both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved by `login` works with plain `node` or `python`.
 
 ```bash

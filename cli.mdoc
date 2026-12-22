@@ -91,6 +91,25 @@ With `--json`, each line has an `event` field: `waiting`, `connected` or `error`
 
 The command waits until the code expires, plus two minutes, before it gives up.
 
+### Use a second computer
+
+A project has one API key. When you run `login` and pick a project that already exists, Uncoil makes a new key and the old one stops working within about 30 seconds. Any other computer, folder or server that uses the old key stops recording. Your agent there keeps running, but it prints `Uncoil rejected the API key (401)` and those runs are not saved.
+
+The sign-in page asks you to tick a box first if the current key has already sent data. If that key has not sent anything yet, it is replaced without this step.
+
+To use the same project in two places, do not sign in again. Copy these lines from the `.env.local` file on the first computer to `.env.local` in the project folder on the second one:
+
+```bash
+UNCOIL_API_KEY=uncoil_sk_live_...
+UNCOIL_PROJECT_ID=...
+```
+
+If the file has an `UNCOIL_REGION` line, copy that too. Treat the key like a password: move it with a password manager, not chat or email, and keep the file out of git. For a server, set the same values as environment variables.
+
+To keep the two apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). It gets its own key and the first project is not affected. Each plan has a [project limit](/docs/plans-and-limits).
+
+If you already signed in twice and the first computer stopped recording, copy the lines from the computer that signed in last, then restart the agent.
+
 ## Check your setup with doctor
 
 `doctor` runs its checks in order and stops at the first one that fails. It reads `.env.local` and `.env` in the current folder, but values already in your environment win.
