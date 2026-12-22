@@ -47,7 +47,7 @@ A run that hit an error and then finished after a retry ends completed and is no
 
 A run that lasts longer than the window counts when things happen in it: its spend and failed steps when each step ends, and its duration when it finishes. When a run fails, the step that closes it repeats the failure inside it, so the two count as one failed step.
 
-Every run counts, however many a project has. Windows are rounded out to whole minutes. Durations are rounded up to three digits, so 20.04 seconds counts as 20.1. In a very busy minute they are rounded up a little further, by at most 5 percent.
+Every run counts, however many a project has. Windows are rounded out to whole minutes, and a five-minute window looks back one minute more so that a step arriving late is not missed. Durations are rounded up to three digits, so 20.04 seconds counts as 20.1. In a very busy minute they are rounded up a little further, by at most 5 percent.
 
 Cost and duration come from the data on your runs, so they are only as accurate as what you [record on spans](/docs/costs).
 
