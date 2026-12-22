@@ -75,7 +75,7 @@ When a step arrives with token counts but no cost (or a cost of zero), Uncoil wo
 
 1. A positive cost sent by your code always wins. A zero your code marks as known (`costKnown: true`, for example a local model) stays zero.
 2. Your project's prices: the longest row name that matches the start of the step's model id. A provider prefix such as `openai/` is ignored when matching.
-3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. These costs are marked as list prices.
+3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. Claude versions can also be written with a dot, as gateways such as OpenRouter do (`claude-haiku-4.5`). These costs are marked as list prices.
 4. Otherwise the step stays at zero. Uncoil (AI agent tracing for developers) does not guess.
 
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price and cache writes at 1.25 times the input price on Anthropic models (the normal input price elsewhere). The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the input price you saved.
