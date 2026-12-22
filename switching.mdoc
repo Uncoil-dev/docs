@@ -41,7 +41,7 @@ For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
-Your plan's retention still applies: data older than the plan keeps (7, 30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. Cost stays at zero unless you supply a rate card.
+Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. Cost stays at zero unless you supply a rate card.
 
 ## What does not move
 
