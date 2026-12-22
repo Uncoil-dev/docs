@@ -39,7 +39,7 @@ uncoil login
 
 It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` or `--region us`, `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
 
-Signing in to an existing project replaces its key, so another computer or server using the old key stops recording. To run the same project in two places, copy the key instead. See [Use a second computer](/docs/cli#use-a-second-computer).
+Signing in to an existing project gives this computer its own key. Other computers and servers keep recording with theirs. See [Use a second computer](/docs/cli#use-a-second-computer).
 
 Configure the rest on the decorator:
 
