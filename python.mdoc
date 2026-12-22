@@ -75,7 +75,7 @@ Uncoil setup check
 ✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
 ✓ Your agent: Newest run: "support-bot", 2 minutes ago, 7 steps. Check that this is the run you just made.
 
-All good. A run from your own agent arrived.
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `uncoil doctor --agent "my-agent"`.
 ```
 
 Each line starts with a mark:
@@ -84,7 +84,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The last line passes only when a run from the agent in this folder arrived in the last 24 hours, as one run with its tool calls. If your agent runs in a container or on a server, add `--agent` with the name of its run. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
+The last line passes only when a run from the agent in this folder ended in the last hour and arrived as one run with its tool calls. If your agent runs in a container or on a server, add `--agent` with the name of its run. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
 
 The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
 
@@ -267,7 +267,7 @@ These `UncoilClient` options, and the environment variables behind them, change 
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
 - `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
 - `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
-- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it, so spans left behind by a crash or network outage are sent when the app next starts and records a step. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it, so spans left behind by a crash or network outage are not lost. They are sent once the app has started again and recorded another step; starting it is not enough. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal

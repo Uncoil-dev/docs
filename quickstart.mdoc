@@ -100,7 +100,7 @@ Run your agent once, then run the setup check from the same folder. It checks yo
 npx @uncoil.dev/sdk doctor
 ```
 
-In Python, run `uncoil doctor` instead. It ends with `All good. A run from your own agent arrived.` only when it found your agent's run. If a check fails, it prints a `Fix:` line. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run. See [CLI workflows](/docs/cli) for every check and option.
+In Python, run `uncoil doctor` instead. It ends with `Confirmed for the run named above` only when it found a run from your agent. Check that the name and time match the run you just made. If a check fails, it prints a `Fix:` line. In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run. See [CLI workflows](/docs/cli) for every check and option.
 
 Then open the project dashboard and select the newest run. The test trace is there too, named "Uncoil setup check". It is not from your agent. A healthy first trace has:
 

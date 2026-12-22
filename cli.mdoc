@@ -110,7 +110,7 @@ Uncoil setup check
 ✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
 ✓ Your agent: Newest run: "support-agent", 2 minutes ago, 7 steps. Check that this is the run you just made.
 
-All good. A run from your own agent arrived.
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `npx @uncoil.dev/sdk doctor --agent "my-agent"`.
 ```
 
 The checks are:
@@ -126,13 +126,13 @@ The checks are:
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
-| Your agent | A run from the agent in this folder arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks, test traces and runs of other agents in the project do not count. |
+| Your agent | A run from the agent in this folder ended in the last hour and arrived as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks, test traces and runs of other agents in the project do not count. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
 Until your agent's run is there, `doctor` exits with `1` and ends with `Not confirmed yet. The key and connection work, but this check couldn't confirm your agent; see the Fix line above.` In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
 
-Several agents can share one project, so `doctor` looks for a run made by the code in the folder you run it from. For this the SDK keeps the ids of its recent runs in a small file under `~/.uncoil/runs` on your computer, and `doctor` asks Uncoil about those ids. Nothing about the folder or computer is sent. With the `spool` option off, no file is written. If your agent runs in a container, on a server, in another folder, with the spool off or on Node.js before 20.16, tell `doctor` the name of its run instead:
+Several agents can share one project, so `doctor` looks for a run made by the code in the folder you run it from. For this the SDK keeps the ids of its recent runs in a small file under `~/.uncoil/runs` on your computer, together with a line each time the SDK starts. When you run `doctor`, it sends up to 50 of those ids to Uncoil in a request header, and only counts runs made since the SDK last started in that folder. Your steps carry nothing extra, and the folder and computer name are not sent. With the `spool` option off, no file is written. If your agent runs in a container, on a server, in another folder, with the spool off or on Node.js before 20.16, tell `doctor` the name of its run instead:
 
 ```bash
 npx @uncoil.dev/sdk doctor --agent "support-agent"
@@ -142,11 +142,12 @@ In Python: `uncoil doctor --agent "support-agent"`.
 
 A failed "Your agent" line means that `doctor` could not confirm the run. It can miss a setup that works, and it cannot see everything:
 
-- An app that makes one model call per run is confirmed only when that call is inside `traceAgent` (`trace_agent` in Python).
-- Two agents started from the same folder count as one. Check the run name that `doctor` prints.
+- An app that makes one model call per run is confirmed only when that call is inside `traceAgent` (`trace_agent` in Python). Without it, `doctor` says that the call arrived, and exits with `1` because it cannot tell your app from an agent whose calls are split.
+- Two agents in the same folder: `doctor` judges the one that started last. If your new agent never loads the SDK, a run that another agent made there in the last hour can still pass. Check the run name that `doctor` prints, or use `--agent`.
 - In a repository with several apps, run `doctor` from the app's own folder or use `--agent`.
 - With content capture turned off, `doctor` cannot notice a tool that ran without a step.
-- A run up to 24 hours old counts. Run your agent again after you change the setup.
+- A run that ended up to an hour ago counts. Run your agent again after you change the setup.
+- If the SDK starts in another process after your agent's run, for example when a server restarts, run your agent once more.
 
 | Option | What it does |
 | --- | --- |
