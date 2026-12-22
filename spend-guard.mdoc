@@ -12,7 +12,7 @@ The Spend Guard runs inside your process, in the TypeScript and Python SDKs. Bef
 
 It has three parts:
 
-- **Cost cap.** A hard ceiling on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight. A call that costs more than any before it can still take the run past the cap, and so can the first calls of a run when they start together, because there is nothing to reserve from yet. Set `estimateCostUsd` to close that gap.
+- **Cost cap.** A limit on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight. A call that costs more than any before it can still take the run past the cap, and so can the first calls of a run when they start together, because there is nothing to reserve from yet. Set `estimateCostUsd` to close that gap.
 - **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops.
 - **Kill switch.** Stop one run, one agent or every agent in the project, from your code or from outside it. A killed agent or project stays stopped until someone clears the switch, so it does not restart on its own.
 
