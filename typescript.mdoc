@@ -267,6 +267,28 @@ npx @uncoil.dev/sdk topics --json
 
 This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.
 
+## Retry and fall back to another model
+
+`client.orchestrate()` calls a model, retries it, and moves on to the next model in `fallbackChain`:
+
+```ts
+const answer = await client.orchestrate({
+  model: "gpt-4o",
+  policy: {
+    enforcementMode: "observe",
+    fallbackChain: ["gpt-4o-mini"],
+    retryPolicy: { maxAttempts: 2, backoffMs: 500, backoffMultiplier: 2, retryableErrors: ["timeout", "5xx", "rate_limit"] },
+  },
+  call: (model, signal) => callModel(model, signal),
+});
+```
+
+Each try is a step, so a failed one stays visible with its error. A failed try does not fail the run while another model can still answer, and no failed-run email goes out for it. How the run ends depends on where you call it:
+
+- Outside a run, one call is one run. It ends as completed when any model answers and as failed when none does.
+- Inside an agent, the agent decides. If the agent catches the error and carries on, the run is completed.
+- With your own run id, the call can fail the run when no model answers, but it never completes it, because more steps may follow.
+
 ## Other exports
 
 | Name | What it is |

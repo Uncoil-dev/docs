@@ -268,12 +268,21 @@ Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthro
 These names are exported from `uncoil` alongside the client:
 
 - `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking.
+- `client.orchestrate(policy, call, model)` calls a model, retries it, and moves on to the next model in `fallback_chain`. Each try is a step, so a failed one stays visible with its error. See [how the run ends](#how-a-run-with-retries-ends).
 - `CostCeilingExceeded` is raised when a cost limit stops a call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
 - `CancellationToken` is passed to your call function so it can stop early. Check `token.is_cancelled`, or call `token.check()` in long loops.
 - `current_run_id()` and `current_span_id()` return the ids of the run and step you are inside.
 - `build_redactor(pii=True, patterns=None, fn=None)` builds the clean-up the client applies to prompts and answers.
 - `sample_bucket(run_id)` returns a stable number from 0 to 1 for a run id. The run is kept when it is below `sample_rate`.
 - `load_uncoil_env()` copies `UNCOIL_*` lines from `.env.local` and `.env` into the environment. Values already set win.
+
+### How a run with retries ends
+
+A failed try in `orchestrate()` does not fail the run while another model can still answer, and no failed-run email goes out for it. How the run ends depends on where you call it:
+
+- Outside a run, one call is one run. It ends as completed when any model answers and as failed when none does.
+- Inside an agent, the agent decides. If the agent catches the error and carries on, the run is completed.
+- With your own run id, the call can fail the run when no model answers, but it never completes it, because more steps may follow.
 
 ## Turn off, debug and defaults
 
