@@ -41,6 +41,8 @@ Emails (sign-up confirmation, password reset, invites and alerts) go through Res
 
 Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
 
+The daily clean-up needs `UNCOIL_RETENTION_SECRET`, the same value in the app and Convex. It deletes runs, steps, scores and sessions older than each project's window. The alerts, AI check results and AI-written summaries of those runs are only counted at first: the app logs one line per project with the numbers under `Retention linked records`. When the numbers look right, set `UNCOIL_RETENTION_LINKED` to `delete` in Convex and the next clean-up deletes them. Any other value goes back to counting, also in the middle of a clean-up.
+
 If you run your own Inngest server, set `INNGEST_BASE_URL` to it and `INNGEST_SERVE_ORIGIN` to an address where that server can reach the app, such as `http://uncoil-app:3000` on a shared Docker network. With `INNGEST_SERVE_ORIGIN` set, the app registers its background jobs with Inngest each time it starts, so a new deploy needs no manual sync. Start Inngest with `--sdk-url` pointing at the same address plus `/api/inngest`.
 
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
