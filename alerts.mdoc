@@ -34,9 +34,14 @@ Failed runs counts two kinds of run:
 - The run ended with an error.
 - The run died midway: its last step failed and nothing more arrived for five minutes. The rule can take about five more minutes to notice, because rules are checked every five minutes.
 
-A run that is slow or waiting for a person is not counted, as long as its last finished step went well. If a run that went quiet sends more steps, it counts as running again. An agent that is killed while every step so far went well cannot be told apart from one that is waiting, so it is not counted. A rule on minutes without runs can catch an agent that stops altogether.
+A run that is slow or waiting for a person is not counted, as long as its last finished step went well. If a run that went quiet sends a step that goes well, or ends normally, it no longer counts as failed and its alert is marked resolved. An agent that is killed while every step so far went well cannot be told apart from one that is waiting, so it is not counted. A rule on minutes without runs can catch an agent that stops altogether.
 
-The failed-run count on Billing uses the same rule. Tracing can show a few more: it marks a run failed as soon as a step errors, until the run sends its end, even when later steps went well.
+Two more cases follow from how steps arrive:
+
+- A run that has only sent failed steps is not counted as died midway. With a [sample rate](/docs/troubleshooting) below 1, the SDK sends just the failed steps of a run it does not keep, so that run may have finished well. This also means an agent that dies on its very first step is not counted, unless it sends an error end.
+- A step is sent when it finishes. If a step fails and the next one takes more than five minutes, the run counts as failed until that next step arrives.
+
+The failed-run count on Billing uses the same rule. Tracing can show a few more: it marks a run failed as soon as a step errors, until the run sends its end, even when later steps went well or only failed steps arrived.
 
 A run that hit an error and then finished after a retry ends completed and is not counted; see [Retries and recovered runs](/docs/trace-anatomy#retries-and-recovered-runs). Automations that listen for a run failing, and failed-run messages to Discord, Slack and Teams, wait 90 seconds after the error before they go out, and stay quiet if a retry completes the run in that time. The alert is then marked resolved.
 
