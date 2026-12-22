@@ -158,9 +158,9 @@ export async function POST(request: Request) {
 
 Your user gets the same status, headers and bytes, and each chunk is passed on as it arrives. The run's output is the text of the body. For audio, images and other data it is the type and size.
 
-An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A body that nobody reads or cancels keeps its run open.
+An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A stream that nobody reads or cancels keeps its run open.
 
-A response with the type `application/json` or without a body ends its run at once.
+A response that is not a stream ends its run at once: text, HTML, JSON, bytes, a `Blob`, a form or no body. In Bun these, apart from JSON and an empty body, end their run when the body has been read. A body passed on from `fetch` counts as a stream when its type is an event stream or JSON lines.
 
 ## Stop runaway loops
 
@@ -281,7 +281,7 @@ export async function POST(request: Request) {
 }
 ```
 
-For a streamed `Response`, call `flush()` in `after()` as shown above. Before you return, the run has not ended yet.
+For a streamed `Response`, call `flush()` in `after()` as shown above. If you call it before you return, the end of the answer waits until the last steps are sent, for up to 2 seconds. The text itself is not delayed.
 
 `flush(timeoutMs)` changes the wait, and `client.flush()` waits for one client.
 
