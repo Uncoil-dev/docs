@@ -4,12 +4,13 @@ title: OpenSpans
 description: Send agent traces to Uncoil through the OpenSpans router, with a config file, an option to leave out prompts and an example you can run.
 section: Connect
 order: 8.5
+noindex: true
 contentType: guide
 ---
 
 # OpenSpans
 
-[OpenSpans](https://github.com/openspans/openspans) is an open-source router for agent traces. Your agents send OpenTelemetry to it once, and it passes the traces on to the tools you choose. Its `uncoil` preset holds the address, the key header and the size limit for Uncoil.
+[OpenSpans](https://github.com/openspans/openspans) is an open-source router for agent traces. Your agents send OpenTelemetry to it once, and it passes the traces on to the tools you choose. Its `uncoil` preset holds the address, the key header and the size limit for Uncoil. You need an OpenSpans version that includes that preset. OpenSpans 1.0.1 does not.
 
 ## Set it up
 
