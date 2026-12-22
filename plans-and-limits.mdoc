@@ -130,7 +130,9 @@ If the budget runs out, free AI features pause until the 1st of the next month (
 
 The playground and experiments also share a daily limit of $0.10 of model use per Free project, so one project can't use up the budget for everyone. It is counted at what each answer really costs and starts over at midnight UTC. On `gpt-5.6-luna`, the playground's default, $0.10 is roughly 170 answers of a few hundred words. Dearer models use it up faster. A run is refused if the most it could cost is more than what is left of the day, and a very long prompt on a dear model can be too large for the limit on its own. An experiment that reaches the limit stops and says how many rows it finished. Running it again starts from the first row.
 
-To carry on right away, add your own key in **Project settings → LLM Connections**. Calls on your own key, on a paid plan or on a prepaid top-up don't use the shared budget and don't pause with it, and the daily playground and experiment limit doesn't apply to your own key or a paid plan.
+Test-set runs have their own daily limit of $0.05 per Free project, next to the 50 checks. On `gpt-4o-mini`, the default, 50 ordinary checks cost about $0.02, so the checks run out first. With a dearer model or very long rows the cost limit can come first, and the run stops with a message. The playground never uses up what is left for test sets.
+
+To carry on right away, add your own key in **Project settings → LLM Connections**. Calls on your own key, on a paid plan or on a prepaid top-up don't use the shared budget and don't pause with it, and the daily cost limits don't apply to your own key or a paid plan. Prepaid checks carry a test-set run past its limit.
 
 A model you pick in the playground, an experiment or a test set needs a known price to run for free on Uncoil's key. If Uncoil has no price for it, pick another model or use your own key.
 
