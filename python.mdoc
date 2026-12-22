@@ -150,7 +150,22 @@ A timeout around the code that reads an async stream, such as `asyncio.wait_for`
 
 A normal generator agent starts when its first item is read, so wrong arguments raise an error at that point and not at the call.
 
-Decorate the function that has the `yield` in it. A function that only returns another generator ends its run at once.
+### Agents that return a stream
+
+An agent that returns a stream made elsewhere is one run too. That can be a generator, or a FastAPI or Starlette `StreamingResponse`. This also needs a version newer than 0.8.1.
+
+```python
+@app.post("/chat")
+@uncoil.trace_agent()
+async def chat(question: str):
+    return StreamingResponse(stream_model(question), media_type="text/event-stream")
+```
+
+You get the same response object back, with the same status, headers and chunks, and each chunk is passed on as it comes. The run's output is the text of the answer. For audio, images and other data it is the type and size.
+
+A tool that breaks while the answer is sent fails the run. When the browser tab is closed, the agent's work is cancelled and the run ends as completed with `cancelled: true`. A stream that nobody reads ends its run when Python drops it.
+
+Do not call `uncoil.flush()` before you return a stream, because the run has not ended yet at that point. Streamed responses of other frameworks, such as Flask and Django, are not covered: decorate the generator that writes the answer instead.
 
 ## Stop runaway loops
 
