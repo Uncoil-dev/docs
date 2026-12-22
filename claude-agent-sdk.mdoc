@@ -48,7 +48,7 @@ Create one tracer per run.
 
 Tool calls and model calls are children of the run. A tool the user interrupts is marked cancelled, not failed. If you stop reading the stream early, open steps are marked cancelled.
 
-The run's cost is the total the agent SDK reports. Model calls appear while the agent works, each priced from its tokens. When the run ends, its own step gets the rest of the total, so everything adds up to the reported cost once.
+The run's cost is the total the agent SDK reports. Model calls appear while the agent works, each priced from its tokens. When the run ends, its own step gets the rest of the total, so everything adds up to the reported cost once. If the model calls already cost more than that total, for example with higher prices saved in your project, the run shows the sum of its calls.
 
 A run that stops without a total, such as one that was killed, keeps the steps it already sent and their cost. That cost can read too low, because the agent SDK leaves most output tokens out of its messages until the end.
 
