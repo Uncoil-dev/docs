@@ -74,6 +74,14 @@ Company sign-in stops working if the workspace moves below Team. **Turn off** or
 
 Each member has one role: **Admin** (team and settings), **Developer** (everything in the project except team and secrets), **Annotator** (read traces, add notes and labels, work the [review line](/docs/annotation-queues)) or **Viewer** (read only). Every role takes a seat.
 
+### Remove someone from a workspace
+
+Owners and admins remove people in **Settings → Members**. Uncoil closes the workspace for that person within a minute, also in browsers where they are still signed in. Invitations still open to them are cancelled, and projects they created stay in the workspace. Their own projects and other workspaces do not change.
+
+A removed person cannot come back through company sign-in or their email domain. Send them a new invitation to let them in again; they return with the role you pick there. The same goes for someone who left the workspace on their own.
+
+Project API keys belong to the project and keep working. If the person had a copy of one, make a new key.
+
 ## Before you reach the limit
 
 The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month, so the limit never comes as a surprise. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
