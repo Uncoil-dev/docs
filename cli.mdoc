@@ -120,7 +120,7 @@ The checks are:
 | SDK | The installed `@uncoil.dev/sdk` version. |
 | Model libraries | Which of `openai`, `@anthropic-ai/sdk`, `@langchain/core` and `ai` the project has installed. A warning when none are found. |
 | API key | A key was found and starts with `uncoil_sk_`. |
-| Region and host | The key's region matches the host. A warning when `UNCOIL_REGION` is not `eu` or `us`. |
+| Region and host | The key's region matches the host, the host is a full web address, and `UNCOIL_REGION`, if set, is `eu` or `us`. |
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |

@@ -55,7 +55,7 @@ Every option is optional. These are the ones you will use most:
 
 To turn tracing off without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. An explicit `enabled` option wins over the variable, and the variable is read when the client is created.
 
-A key belongs to one region. If the key and the configured region disagree, the client throws `Uncoil API key region mismatch` when it is created, instead of sending data to the wrong place.
+A key belongs to one region. If the key and the configured region disagree, the client warns once with `Uncoil API key region mismatch` and records nothing, instead of sending data to the wrong place. An unknown region or a `host` that is not a full web address does the same. Your agent runs as usual. The one exception is a run that uses `remoteKillSwitch`: it stops, because the switch cannot be checked.
 
 ## Check your setup
 
