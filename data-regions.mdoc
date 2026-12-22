@@ -60,7 +60,9 @@ Where each kind of data is stored for the EU cloud:
 | Emails when Resend is full or down | Brevo | France, Germany and Belgium | Yes |
 | Payments | Stripe | Stripe's own regions | No, billing only |
 | Site analytics, if you accept it | PostHog and Google Analytics | United States | No, page use only. Microsoft Clarity also records clicks, scrolling and mouse movement |
-| AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, only when you run one |
+| AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, only when you run one or switch on automatic checks |
+| Some Ask AI answers | OpenCode | Can be outside the EU | No, only when you ask |
+| Sign-in protection | Better Auth | United States company, can be outside the EU | No, sign-in data only |
 
 The server we run is a Contabo machine in Lauterbourg, France, on the German border. It hosts the web app, the API, the trace database, the event queue and the cache.
 
@@ -71,7 +73,7 @@ What this means in practice for an EU project:
 - Traces, steps, prompts, model output and tool output are stored in Lauterbourg, France, on a ClickHouse server we run. Account and project data stay in Ireland.
 - Uncoil masks patterns for emails, phone numbers, card numbers, SSNs and API keys in inputs, outputs, attachments and metadata before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
-- An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it.
+- An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it or switch on automatic checks.
 - With the SDK or OpenTelemetry, your model calls go straight to your provider in whatever region you chose with them. The optional [AI gateway](/docs/ai-gateway) is the exception: calls you send to it pass through our server in France on the way to the provider.
 
 If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/self-hosting).
