@@ -43,19 +43,25 @@ Matching ignores letter case for `email` and `api_key`.
 
 Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. About one in ten 16-digit identifiers passes the card checksum by chance and is masked as a card, so review a few traces after changing the rule list.
 
+The `api_key` rule also covers fields named like a secret, such as `password`, `apiKeys`, `access_token`, or `credentials`. The whole value is replaced with `[REDACTED_SECRET]`, including any object or list inside it. A plain `tokens` field often holds usage counts, so only credential-like strings in it are hidden.
+
 ### Phone numbers and look-alikes
 
 Always masked: nine or more digits that start with `+`, start with a single `0` or with `00`, or are split by spaces, dots, dashes, or parentheses, such as `+47 912 34 567`, `(415) 555-0132`, or `07911123456`.
 
 Bare digits such as `4155550132` can be a phone number or an order number. They are masked when something close by points at a person's number:
 
-- The field name, for example `phone`, `mobile`, `customerPhone`, `to`, `wa_id`, `ssn`, or `account_number`.
+- The field name, for example `phone`, `mobile`, `customerPhone`, `caller_id`, `to`, `ssn`, or `account_number`. Common words for phone in other languages and scripts count too.
 - The words before or after it, for example "my number is" or "text me at", or an email address right beside it.
 - The previous chat message in the same payload, when it asks for a phone number.
 
+A payload cut off by a size limit is read the same way, up to the cut.
+
 Without such a sign, bare digits are stored as they are. If your agent handles phone numbers without a `+` in unnamed fields or plain text, rename the field, or mask them with `patterns` or `fn` in the SDK.
 
-Not treated as phone numbers: dates with times, Unix timestamps, decimals, durations, IPv4 addresses, and ids in fields such as `order_id`. IP addresses have no rule of their own, so mask them in the SDK if you must not store them.
+Not treated as phone numbers: dates with times, Unix timestamps, decimals, durations, IPv4 addresses, and ids in fields such as `order_id`. Names ending in `_id`, such as `contact_id`, count as ids, apart from `caller_id` and `whatsapp_id`. IP addresses have no rule of their own, so mask them in the SDK if you must not store them.
+
+Public share pages are stricter: they hide every run of nine or more digits, including order numbers, and IPv4 addresses.
 
 ### What is redacted
 

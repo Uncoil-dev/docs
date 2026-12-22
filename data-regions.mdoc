@@ -69,7 +69,7 @@ The server we run is a Contabo machine in Lauterbourg, France, on the German bor
 What this means in practice for an EU project:
 
 - Traces, steps, prompts, model output and tool output are stored in Lauterbourg, France, on a ClickHouse server we run. Account and project data stay in Ireland.
-- Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
+- Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Plain digits with nothing nearby that says phone or card are stored as sent. Turn on SDK redaction too if values must be masked before they leave your app.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
 - An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it.
 - Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
