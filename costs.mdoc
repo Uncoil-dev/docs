@@ -85,3 +85,7 @@ Cached input tokens are priced at cache rates. When a step says how many input t
 Open a trace and select an LLM step. When the step reports cache counts, its details list fresh input, cache read and cache write tokens, and the cache hit rate: the share of that step's input tokens read from the cache. The trace header shows the same rate for the whole run (for example "72% cached"); hover it for the full split of fresh input, cache read, cache write and output. Steps that report no cache counts show none of these rows.
 
 List prices are standard rates, without batch, priority, regional or long-prompt pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.
+
+### When a cost is unknown
+
+A step whose cost Uncoil does not know, because there is no price for its model or your code sent a cost that is not a number, shows "cost unknown". A run or total with some known cost shows the known part followed by "+ unknown", for example "$0.0275 + unknown". A real $0, such as a local model, shows $0. To fix it, add a price for the model or check your cost function. This applies to new runs. Stored runs keep "cost unknown".
