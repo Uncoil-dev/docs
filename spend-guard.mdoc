@@ -15,12 +15,13 @@ Some agent frameworks run their own loop, so how a run is stopped depends on wha
 | What you use | What stops the run |
 | --- | --- |
 | Wrapped OpenAI, Anthropic and Google clients, the Vercel AI middleware, `traceTools`, your own steps | The guard, with no extra code |
-| LangGraph | The guard, with no extra code |
+| LangChain, LangGraph, smolagents | The guard, with no extra code |
 | Claude Agent SDK | The guard, through the `hooks()` you already pass for tracing |
 | Mastra | The guard, once you set `mastraGuard` on the agent. See [Mastra](#mastra) |
 | OpenAI Agents SDK | The guard, once you pass its signal or a run hook. See [OpenAI Agents SDK](#openai-agents-sdk) |
+| LlamaIndex | Nothing on its own: it drops errors from its tracing. Check `uncoil.current_guard().stopped` between your own calls |
 
-Without that extra code a limit is recorded and a warning is printed, but the agent carries on and returns its answer.
+Where nothing stops the agent, a limit is recorded and a warning is printed, but the agent carries on and returns its answer. If one agent in a run was stopped, the whole run ends with `GuardStopError`, even if another agent in it finished.
 
 It has three parts:
 
@@ -60,11 +61,15 @@ For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) 
 
 Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. The SDK checks the limit before the step is sent, so the list prices Uncoil (AI agent tracing for developers) adds on arrival do not count toward it. Token, step, time and loop limits work without it.
 
-Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Steps reported by the LangGraph, Claude Agent, Mastra and OpenAI Agents integrations count toward the same limits.
+Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Steps reported by the LangGraph, smolagents, LlamaIndex, Claude Agent, Mastra and OpenAI Agents integrations count toward the same limits.
 
 ### Claude Agent SDK
 
-Pass `hooks()` in the agent options, as in [the setup guide](/docs/claude-agent-sdk). When a limit is reached, the hooks deny the next tool call or end the run before the next model turn. A subagent's turns count too.
+Pass `hooks()` in the agent options, as in [the setup guide](/docs/claude-agent-sdk). When a limit is reached, the hooks deny the next tool call or end the run before the next model turn. A subagent's turns count too. After a failed tool, Claude always starts one more model turn, so the run then ends at the tool call after it.
+
+The guard counts a turn when your code reads its messages from `watch()`. Read them without long pauses: if your code falls behind, a cost or token cap is noticed late or not at all.
+
+Many failed tools read the same whatever the cause, such as `Exit code 1` or `File does not exist`. For Claude, the loop stop therefore only counts a failure as a repeat when the tool and its input are the same too.
 
 A dollar cap needs `calculateCost` (Python: `calculate_cost`) on the tracer, because Claude reports its own cost only when the run is over. Claude can also report too few output tokens during a run. Set `includePartialMessages: true` (Python: `include_partial_messages=True`) for the full count. The Agent SDK's own `maxBudgetUsd` (Python: `max_budget_usd`) is a good second cap.
 
