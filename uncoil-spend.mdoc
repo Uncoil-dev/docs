@@ -44,7 +44,7 @@ A repo is the folder that holds `.git` above the folder the session ran in.
 
 ## How costs are worked out
 
-Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when Claude keeps them for an hour. OpenAI models before GPT-5.6 have no extra charge for cache writes. Models that charge more for long prompts are priced that way. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
+Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when Claude keeps them for an hour. OpenAI models before GPT-5.6 have no extra charge for cache writes. Models that charge more for long prompts are priced that way, and Claude calls in fast mode cost twice the normal price. The calls that summarize a Claude Code conversation (`/compact`) are counted. Web searches and session titles are not, because Claude Code does not keep their usage in its logs. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
 
 ## Send the history to Uncoil
 

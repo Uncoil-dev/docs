@@ -52,6 +52,8 @@ Tool calls sit under the model call that asked for them, so the waterfall reads 
 
 Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the input price.
 
+Calls in fast mode are priced at Anthropic's fast mode rates, which are twice the normal ones, from plugin version 0.4.3. A price you saved yourself is used for every call, fast or not.
+
 ## See where the money goes
 
 Open **Coding agents** in the project sidebar for one page on Claude Code, Codex and OpenCode spend over the last 7, 30 or 90 days:
@@ -107,7 +109,10 @@ No. The [skills plugin](/docs/claude-plugin) (`uncoil@uncoil`) helps Claude add 
 **Do subagents show up?**
 Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit under the tool call that started it, so their tokens count in the turn, the session and the repo. The same rules hide their text. Each of those calls counts as a step on your plan, so sessions that use many subagents reach the plan's monthly step limit sooner. A background subagent that ends after its turn is added to that turn after Claude's next answer.
 
-Uncoil counts each model call once, also when you resume or fork a session. The calls Claude Code makes to summarize a conversation with `/compact` are not included.
+Uncoil counts each model call once, also when you resume or fork a session. From plugin version 0.4.3, the calls that summarize a conversation count too, whether you ran `/compact` or Claude Code did it by itself. Their tokens and cost are sent, never the summary. A summary made after the last answer of a session is sent only when you go on with that session.
+
+**Why does Claude Code show a higher total?**
+Some calls are not in the files Claude Code keeps, so the plugin cannot count them: the model call and search fee behind each web search, and the short calls that name a session. Before version 0.4.3 the plugin could also leave out the last answer of a turn in the terminal. To add answers that are missing, run [`uncoil-spend --send`](/docs/uncoil-spend).
 
 **Can I trace Codex or OpenCode too?**
 Yes. See [Plugins for Codex and OpenCode](/docs/coding-agent-plugins).
