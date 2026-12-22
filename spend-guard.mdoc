@@ -13,7 +13,7 @@ The Spend Guard runs inside your process, in the TypeScript and Python SDKs. Bef
 It has three parts:
 
 - **Cost cap.** A limit on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight. A call that costs more than any before it can still take the run past the cap, and so can the first calls of a run when they start together, because there is nothing to reserve from yet. Set `estimateCostUsd` to close that gap.
-- **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops, and neither are calls whose input or result was not recorded. Model calls between identical tool calls do not hide the loop.
+- **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops, and neither are calls whose input or result was not recorded. A tool call that repeats with model calls in between is stopped after 10 repeats, so an agent can wait for a job. Change that with `loop: { maxToolRepeats: 20 }` (Python: `loop={"max_tool_repeats": 20}`). This count compares the complete input and result, so calls for different records never match.
 - **Kill switch.** Stop one run, one agent or every agent in the project, from your code or from outside it. A killed agent or project stays stopped until someone clears the switch, so it does not restart on its own.
 
 Cost caps and loop stops run inside the SDK on every plan. Turning the kill switch on from outside your code, and setting a project-wide cost cap, are part of Pro and Team; on Free that request gets a `402` with an `upgradeUrl`. Checking and clearing a halt work on every plan.
@@ -44,7 +44,7 @@ def run_planner(task):
     ...
 ```
 
-For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats, and leaves the remote kill switch off. The $5 limit only counts calls that report a cost (see below). Pass a policy object to set your own values.
+For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats in a row (10 when model calls come in between), and leaves the remote kill switch off. The $5 limit only counts calls that report a cost (see below). Pass a policy object to set your own values.
 
 Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. The SDK checks the limit before the step is sent, so the list prices Uncoil (AI agent tracing for developers) adds on arrival do not count toward it. Token, step, time and loop limits work without it.
 
