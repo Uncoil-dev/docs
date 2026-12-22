@@ -42,7 +42,7 @@ A rule has these settings:
 - **Window.** Between 5 minutes and 1 day (1440 minutes). Values outside that range are adjusted to fit.
 - **Minimum runs.** Optional. When set, the rule only fires if at least that many runs started inside the window, so a quiet hour with one failed run does not trip a failure alert. Not available for minutes without runs.
 - **Environment.** Optional. When set, only runs from that environment are counted.
-- **Destinations.** At least one of email, Slack, a webhook, or PagerDuty.
+- **Destinations.** At least one of email, Slack or a webhook.
 
 The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. A project can have up to 25 rules.
 
@@ -53,11 +53,10 @@ The new-rule form previews what the rule would have done over the last seven day
 | Email | Up to 10 addresses per rule. Duplicates are removed and each address is validated. |
 | Slack | A Slack incoming webhook link. It must be an https link on `hooks.slack.com`. |
 | Webhook | Any public https address. Local, private, and credential-bearing addresses are refused. Add an optional signing secret to verify messages. |
-| PagerDuty | An Events API v2 integration key (32 letters and numbers) from a PagerDuty service. A fired alert opens an incident and recovery closes it. |
 
-Slack, webhook, and PagerDuty destinations also receive a message when the rule recovers. Email is sent when a rule fires.
+Slack and webhook destinations also receive a message when the rule recovers. Email is sent when a rule fires.
 
-Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
+Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack and webhook destination.
 
 ### Verify webhook signatures
 

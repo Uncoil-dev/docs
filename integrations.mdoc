@@ -86,10 +86,10 @@ Each request becomes a run named `litellm_request` with the model, provider, tok
 
 ## Node.js exporter
 
-The standard HTTP exporter sends JSON, so it works as is:
+The standard HTTP exporter sends JSON, so it works as is. Install these versions, which work together:
 
 ```bash
-npm install @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-http @opentelemetry/resources
+npm install @opentelemetry/sdk-trace-node@2.12.2 @opentelemetry/exporter-trace-otlp-http@0.223.3 @opentelemetry/resources@2.12.2
 ```
 
 ```ts
