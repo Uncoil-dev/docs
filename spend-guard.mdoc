@@ -84,7 +84,9 @@ async def support(question):
 
 Without this, a limit adds a `guard_stop` step and prints a warning, but the run goes on. A run that finishes this way returns its answer and counts as completed. The kill switch is the exception: a killed run always ends with `GuardStopError`.
 
-The SDK reports a tool's input after the call has started, so a loop is stopped one or two steps later than usual. With `traceIncludeSensitiveData` (Python: `trace_include_sensitive_data`) turned off it sends no inputs at all, and the loop stop cannot see repeated calls. Cost, token, step and time limits still work.
+The SDK reports a tool's input after the call has started, so a loop is stopped one or two steps later than usual. With `traceIncludeSensitiveData` (Python: `trace_include_sensitive_data`) turned off it sends no inputs at all, and the loop stop cannot see repeated calls. In TypeScript, cost and token caps do not work either with that setting off, because most SDK versions then leave out token usage too. Step and time limits still work. In Python all of these limits still work.
+
+An OpenAI Agents run ends at 10 turns by default. With one tool call per turn it reaches that limit before the loop stop acts, so set `maxToolRepeats` (Python: `max_tool_repeats`) lower, for example to 3, or raise the SDK's `maxTurns` (Python: `max_turns`).
 
 ## Kill switch
 
