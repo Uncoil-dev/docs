@@ -99,8 +99,9 @@ The panel never invents a root cause. For a failed step, the step's fix box give
 
 The copy buttons hand a failure to a coding agent. The copied prompt contains:
 
-- The failed step and its error.
-- The step input.
+- What the agent was asked, in the user's own words. If that was not recorded, the prompt says so.
+- The failed step, its error and its input.
+- The steps before the failure, nearest first, each with a short input and output. A long run shows up to eight: the ones the failed step's values came from, empty or failed results, then the nearest steps.
 - The stack trace, when one was recorded.
 - The models and tools used.
 - What to do, and how to check the fix.
