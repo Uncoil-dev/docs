@@ -180,7 +180,12 @@ Use either a framework's model callbacks or a provider wrapper for each model ca
 
 Stream conversion helpers such as `.tee()` and `.toReadableStream()` are passed through and are not observed. Iterate the wrapped stream itself to capture complete usage and time to first token. When you stop a stream early, close it so the partial output is recorded once. In Python, leaving the `with` block of an OpenAI `stream()` call does this for you.
 
-A stream stopped early usually has no token counts, because OpenAI sends them in its last chunk.
+A stream stopped early usually has no token counts, because OpenAI sends them in its last chunk. The same goes for a structured output `stream()` in Python that hits its token limit, because OpenAI's package raises an error before that chunk is read.
+
+To get token counts for chat streams, Uncoil adds `stream_options: { include_usage: true }` to the request. This has two effects:
+
+- A plain `create` with streaming turned on hands your code one extra last chunk with an empty `choices` list. Check that `choices` is not empty before you read `choices[0]`. The `stream()` and `runTools` helpers do not pass this chunk on.
+- Some OpenAI-compatible providers refuse the option. Uncoil then sends your request once more exactly as you wrote it, and leaves the option out of later calls to that provider and model. Those calls are recorded without token counts. When you set `stream_options` yourself, your request is never sent again.
 
 ## Next steps
 
