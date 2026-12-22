@@ -123,7 +123,8 @@ Each call records the model, input and output, latency, token usage, time to fir
 
 Supported calls:
 
-- OpenAI chat completions and Responses `create` and `parse`, plus their streams.
+- OpenAI chat completions and Responses `create` (also with `stream` turned on), `parse` and `stream`.
+- OpenAI `chat.completions.runTools` (TypeScript), with one step for each model call it makes. Record the tools themselves with `observe` or `span`.
 - OpenAI `embeddings.create` (Python), recorded as a retrieval step.
 - The `with_raw_response` versions of the OpenAI and Anthropic `create` calls (Python).
 - OpenAI clients pointed at Groq, Mistral, Together or OpenRouter, recorded under that provider's name instead of OpenAI.
@@ -177,7 +178,9 @@ The callback receives the provider, model, input and output tokens, and the raw 
 
 Use either a framework's model callbacks or a provider wrapper for each model call, not both. Using both records the same call twice.
 
-Stream conversion helpers such as `.tee()` and `.toReadableStream()` are passed through and are not observed. Iterate the wrapped stream itself to capture complete usage and time to first token. When you stop a stream early, close it so the partial output is recorded once.
+Stream conversion helpers such as `.tee()` and `.toReadableStream()` are passed through and are not observed. Iterate the wrapped stream itself to capture complete usage and time to first token. When you stop a stream early, close it so the partial output is recorded once. In Python, leaving the `with` block of an OpenAI `stream()` call does this for you.
+
+A stream stopped early usually has no token counts, because OpenAI sends them in its last chunk.
 
 ## Next steps
 
