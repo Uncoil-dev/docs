@@ -49,7 +49,7 @@ Every option is optional. These are the ones you will use most:
 - `environment`, `release`, `deploymentId`: compare runs across deployments.
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
-- `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
+- `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. In Node.js 20.16 and later, a script that calls `process.exit()` or stops on an uncaught error also sends its last spans: the exit waits for them, for up to 2 seconds. That does not cover feedback and scores, or a process stopped by a signal such as Ctrl+C. Call `flush()` first if you need longer. Pass `false` to turn all of this off.
 - `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, the next start sends what was left. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
 - `enabled`: set `false` to make the client a no-op. Your code still runs, but nothing is sent and no warnings are printed.
 
