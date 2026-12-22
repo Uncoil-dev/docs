@@ -44,7 +44,7 @@ A repo is the folder that holds `.git` above the folder the session ran in.
 
 ## How costs are worked out
 
-Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model with no known price counts as $0 and is named in the output.
+Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when they are kept for an hour. Models that charge more for long prompts are priced that way. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
 
 ## Send the history to Uncoil
 
@@ -54,6 +54,6 @@ To keep the history and share it with your team, add `--send` with a project API
 UNCOIL_API_KEY=uncoil_sk_live_... npx uncoil-spend --send --days 30
 ```
 
-Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn is updated rather than counted twice.
+Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn shows once.
 
 The source is in the [Uncoil skill repository](https://github.com/Uncoil-dev/skill/tree/main/spend).
