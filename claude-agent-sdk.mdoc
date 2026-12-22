@@ -43,10 +43,12 @@ Create one tracer per run.
 | Step | Source | Fields |
 | --- | --- | --- |
 | Tool call | `PreToolUse`, `PostToolUse`, `PostToolUseFailure` hooks | tool name, input, output or error, latency |
-| Model call | each assistant message | model, input and output tokens, stop reason, text |
+| Model call | the assistant messages with the same id | model, input tokens (cached tokens included), output tokens, stop reason, text |
 | Run | the final result message | cost reported by the agent SDK, turn count, session id, error subtype |
 
 Tool calls and model calls are children of the run. A tool the user interrupts is marked cancelled, not failed. If you stop reading the stream early, open steps are marked cancelled.
+
+The run's cost is the total the agent SDK reports, so its model calls show $0. They appear when the run ends. A run that ends without a total, such as one that crashed, is priced from the tokens of its model calls instead. SDK version 0.8.1 and older add the cost of each model call on top of the total.
 
 ## Options
 
