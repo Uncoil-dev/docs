@@ -152,26 +152,35 @@ except uncoil.StepLimitError:
 
 ## Record finished calls directly
 
+When you already have the numbers, record a finished call without wrapping it. Do it inside a `trace_agent` function, so the calls belong to that run:
+
 ```python
-from uncoil import llm_call, tool_call
+import uncoil
 
-llm_call(
-    input_data=question,
-    output_data=reply.text,
-    model_id="your-model-id",
-    cost_usd=0.002,
-    latency_ms=800,
-    input_tokens=reply.usage.input,
-    output_tokens=reply.usage.output,
-)
+@uncoil.trace_agent(name="support-agent")
+def answer(question):
+    results = search(question)
+    uncoil.tool_call(
+        tool_name="web_search",
+        input_data={"q": question},
+        output_data=results,
+        latency_ms=1200,
+    )
 
-tool_call(
-    tool_name="web_search",
-    input_data={"q": question},
-    output_data=results,
-    latency_ms=1200,
-)
+    reply = call_model(question, results)
+    uncoil.llm_call(
+        input_data=question,
+        output_data=reply.text,
+        model_id="your-model-id",
+        cost_usd=0.002,
+        latency_ms=800,
+        input_tokens=reply.usage.input,
+        output_tokens=reply.usage.output,
+    )
+    return reply.text
 ```
+
+Outside a run the calls have nothing to attach to, and every such call in the project ends up in one run called `unknown`.
 
 ## Wrap provider clients
 
