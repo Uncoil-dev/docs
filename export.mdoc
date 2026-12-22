@@ -114,7 +114,7 @@ When one of your users asks you to erase their data, open the project **Settings
 
 Every run the id appears in is deleted as a whole, not only the steps that carry the id, because a run's other steps hold the same conversation. That covers steps and evaluation scores in analytics storage, and the run summary, session, comments, alerts, scores, annotations, evaluation results, share links and cached views in the dashboard. Kept runs are deleted too: an erasure request outranks keeping a run.
 
-The dashboard copies are deleted first and trace storage last. If anything fails, you see an error: run it again with the same id and it finishes the rest. Afterwards the audit log has one **data.erase** entry with the run and step counts and a short reference, a keyed hash of the id, so you can show the request was handled without storing the id itself.
+The dashboard copies are deleted first and trace storage last. If anything fails, you see an error: run it again with the same id and it finishes the rest. Afterwards the audit log has one **data.erase** entry with the run and step counts and a short reference, a keyed hash of the id, so you can show the request was handled without storing the id itself. An entry that starts with "Not confirmed by the server" did not come from a finished deletion in the app, so check it before you rely on it. Deletions made before the app was updated to sign these entries can carry it too.
 
 What stays:
 
