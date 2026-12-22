@@ -49,6 +49,8 @@ Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CL
 
 If you run your own Inngest server, set `INNGEST_BASE_URL` to it and `INNGEST_SERVE_ORIGIN` to an address where that server can reach the app, such as `http://uncoil-app:3000` on a shared Docker network. With `INNGEST_SERVE_ORIGIN` set, the app registers its background jobs with Inngest each time it starts, so a new deploy needs no manual sync. Start Inngest with `--sdk-url` pointing at the same address plus `/api/inngest`.
 
+A new install has no admin. To open the admin pages, set `UNCOIL_LIBRARY_ADMIN_EMAILS` to your address in both the app and Convex (separate several with commas), sign up with it and confirm the email. The first visit to `/admin` asks you to set up an authenticator code.
+
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
 
 ## Limits on your own install
