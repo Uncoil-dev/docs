@@ -158,6 +158,8 @@ curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
   -d '{"phase":"record","runId":"run_123","endUserId":"user_42","incrementUsd":0.02}'
 ```
 
+Calls that check at the same moment can all be allowed, so spend can pass a cap by what those calls cost. An error on `record` means the cost may not have been counted. Calls made through the SDKs' OpenAI and Anthropic wrappers never use this endpoint.
+
 `runId` and `endUserId` can be up to 200 characters. A request without a `phase` works as before, for SDK 0.8.1 and older: it adds the cost only if no cap set on the project would be passed, and a refused cost is not counted.
 
 ## Check a key

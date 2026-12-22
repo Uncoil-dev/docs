@@ -258,7 +258,7 @@ This prints what your traces are about: topic names, counts, error rates and sam
 | Name | What it is |
 | --- | --- |
 | `SpendGuard`, `SAFE_GUARD` | The guard class behind the `guard` option, and the ready-made safe preset. |
-| `CostCeilingError` | Thrown when a per-run or daily cost ceiling stops a call. |
+| `CostCeilingError` | Thrown when a per-run, daily or per-user cost ceiling stops an `orchestrate()` call. Calls through `wrapOpenAI` and `wrapAnthropic` skip these ceilings. |
 | `currentTraceContext()`, `currentSpanId()` | Read the run and step in progress, for correlating logs. |
 | `defaultClient()`, `uninit()` | The shared client created by `init()`, and a way to turn it off again. |
 | `integrationPayload()` | Trim and clean a value the way built-in integrations do before sending. |

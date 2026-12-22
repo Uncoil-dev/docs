@@ -152,11 +152,13 @@ Upgrade before you rely on the `orchestrate()` ceilings. In SDK 0.8.1 and older 
 | Works across servers | No: each process counts its own runs | Yes: counts are stored per project |
 | If the check fails | The run stops | The call goes ahead, until this client alone has spent the ceiling |
 | Calls through `wrapOpenAI`, `wrapAnthropic` and `init()` | Checked, inside a guarded run | Not checked: only `orchestrate()` calls are |
-| Calls started at the same moment | Checked together once one call has reported its cost, or with `estimateCostUsd` | Can all pass the check, then the next one is refused |
+| Calls started at the same moment | Checked together once one call has reported its cost, or with `estimateCostUsd` | Can all pass the check, then the next one is refused. Eight $0.40 calls started together on a $1 ceiling all run and spend $3.20 |
 | Also stops | Tokens, steps, run time, loops, kill switch | Nothing else |
 | Setup | `traceAgent(fn, { guard: { maxCostUsd: 2 } })` | Call `orchestrate()` with `enforcementMode: "enforce"`, a ceiling in the policy and `calculateCost` |
 
 Use the Spend Guard for agents: it is the one that stops loops and long runs, and it fails closed. Add the `orchestrate()` ceilings when the same project runs on several servers and you want one daily budget for all of them. You can use both in the same project.
+
+The shared count can fall behind. When a check or a count gets no answer within 5 seconds, or an error, the call still goes ahead and the SDK warns once: `cost_check_failed` for a check, `cost_record_failed` for a finished call whose cost may not have been counted. A server that hangs therefore adds up to 10 seconds to each call. In our load test every cost was counted with 100 calls finishing at the same moment in one project. With 200, about 4 in 10 were lost, so do not rely on these ceilings alone at that volume.
 
 Put the ceilings in the policy in your code. A ceiling set only on the project is checked only when that policy also lists a ceiling that applies to the call.
 
