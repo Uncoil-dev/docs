@@ -103,7 +103,9 @@ The plugin never blocks Claude Code. It runs after each answer, and if Uncoil ca
 No. The [skills plugin](/docs/claude-plugin) (`uncoil@uncoil`) helps Claude add Uncoil to your own agent. The tracing plugin (`uncoil-tracing@uncoil`) traces Claude Code itself. Install either or both.
 
 **Do subagents show up?**
-Work a subagent does inside a turn is not sent as separate steps yet. The tool call that started the subagent and its result are.
+Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit under the tool call that started it, so their tokens count in the turn, the session and the repo. The same rules hide their text, and each one counts as a step on your plan. A background subagent that ends after its turn is added to that turn after Claude's next answer.
+
+Uncoil counts each model call once, also when you resume or fork a session. The calls Claude Code makes to summarize a conversation with `/compact` are not included.
 
 **Can I trace Codex or OpenCode too?**
 Yes. See [Plugins for Codex and OpenCode](/docs/coding-agent-plugins).
