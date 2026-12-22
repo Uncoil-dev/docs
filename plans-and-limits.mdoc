@@ -43,6 +43,14 @@ Inviting someone from **Settings → Members** emails them a link to accept; the
 
 Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
 
+### When a Free key is paused
+
+A short burst never pauses a key. Calls over the per-minute limit are refused, and sending works again when the minute is over.
+
+A Free key is paused only when a project keeps flooding Uncoil: more than 300 refused calls in a minute, for 10 separate minutes within 15. While it is paused, calls get a `403` with code `key_paused` and new data is not saved. The account owner gets one email per pause.
+
+To get it back, open **Settings → API Keys** and press **Turn it back on**. The key stays the same, so your agents need no change, and it works again within half a minute. Only a project admin can do this. If the traffic was not yours, make a new key instead. Pro and Team keys are never paused.
+
 ### Switch or create a workspace
 
 Workspaces live in the project picker at the top of the sidebar. If you belong to a team workspace, the picker shows the workspace name above the project name, and its menu lists your workspaces and **Workspace settings**. Pick a workspace to switch; it takes you to that workspace's project list. Anyone can choose **New workspace** in the same menu to create one for a client or team. If you only have your personal workspace, the picker shows just the project.
