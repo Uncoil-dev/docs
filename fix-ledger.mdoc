@@ -45,7 +45,7 @@ Since 2026-12-09T10:00:00.000Z: 0 of 140 runs failed this way. Before: 9 of 120 
 Checked production · support-agent · search_docs (claude-sonnet-4-5). Also seen in 1 other setup, not checked.
 ```
 
-It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page.
+It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page. A run that hit the error and is still going is left out until it ends.
 
 Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, the one where it failed the most runs is checked, and the last line says how many others were left out. Every count and verdict applies to that setup only, not to the rest of your project.
 
@@ -62,6 +62,7 @@ The answer is one of:
 | No earlier failures to compare | It did not fail this way before the fix either. |
 | Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
 | Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
+| Recovered | It still happens, but every run that hit it since the fix got past it, for example through a retry, and the earlier rate of runs that ended on the error is solid. The run does not need a closing step for this: a later step that went well is enough. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
 
 The thresholds:
@@ -79,6 +80,8 @@ The checks run in this order and the first match wins:
 5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
 6. A baseline that is not solid: "Earlier baseline too small to tell".
 7. No failures since: "Fixed". Otherwise "Better".
+
+When the answer would be "Better", "Still failing" or "Came back" but every run that hit the error since the fix got past it, the same checks run again on the runs that ended on the error. If they say "Fixed", the answer is "Recovered".
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 
