@@ -91,8 +91,6 @@ Turning the switch or a cap on is part of Pro and Team. Lifting a halt or removi
 
 ## Project cost cap
 
-Coming soon: the project cost cap ships with the next release. Until then `uncoil guard set-cap` and `PUT /api/guard/cap` are not available.
-
 A project cost cap is one dollar limit per run for every guarded run in the project, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
 
 ```bash
@@ -112,11 +110,11 @@ How runs use it:
 - Guarded runs with `remoteKillSwitch: true` read the cap from the same check as the kill switch (`GET /api/guard/halts` returns `maxCostUsd`). A run applies the lower of the project cap and its own `maxCostUsd`.
 - A new cap reaches running agents on their next check, within a few seconds. The check response is never cached.
 - If a check fails, the run keeps the last cap it saw. A run that never reached Uncoil has no project cap, and the kill switch itself still fails closed as described above.
-- The TypeScript SDK applies the cap. The Python SDK does not read it yet.
+- Both SDKs apply the cap.
 
-## Coming soon: try limits first, per-user caps, simulate
+## Try limits first, per-user caps, simulate
 
-These ship with the next SDK release. Until then the options below are ignored or rejected by the current version.
+These are in SDK version 0.8.1 and later.
 
 - **Dry run.** Set `dryRun: true` (`dry_run=True` in Python) to try limits on production traffic. The guard never throws or aborts: the first time a limit would have stopped a run, it adds one `guard_stop` step marked `dry_run: true`, calls `onStop` and logs one line, and the run carries on.
 - **Per-user and per-session caps (TypeScript).** `maxCostPerUserUsd` (over a rolling `userWindowMs`, 24 hours by default) and `maxCostPerSessionUsd` stop new steps once the client's `endUserId` or `sessionId` has spent that much across runs in the same process. The reason is `user_cap` or `session_cap`. Runs without that id are not limited, and tracking is in memory, so it resets on restart.
@@ -158,8 +156,6 @@ Use the Spend Guard for agents: it is the one that stops loops and long runs, an
 
 ## Cap what one user can spend per day
 
-Coming with the next release: the server-side code and SDK support are not merged yet.
-
 The project's runtime policy can set a daily cap for each end user (Max cost per user per day). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user.
 
 ```ts
@@ -184,4 +180,4 @@ client.orchestrate(
 
 Each call needs a cost, so pass `calculateCost` (`calculate_cost` in Python). The limit itself comes from the project's runtime policy; the SDK sends the end user with each cost check. When a user has reached the cap, the call does not run: TypeScript throws `CostCeilingError` with `reason: "user_cap"`, Python raises `CostCeilingExceeded`, and the trace gets a blocked step with reason `user_cap`. The cost check answers `{"allowed":false,"reason":"maxCostPerUserPerDay","currentCost":...,"ceiling":...}`. If Uncoil cannot be reached, the call goes ahead (fail open).
 
-**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`, also coming with the next release) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.
+**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.

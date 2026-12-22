@@ -33,7 +33,7 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/ingest` | Send one span in Uncoil's native JSON format. |
-| `POST` | `/api/otel` | Send spans as OTLP HTTP JSON (`resourceSpans`). |
+| `POST` | `/api/otel` | Send spans as OTLP over HTTP, protobuf or JSON (`resourceSpans`). |
 | `POST` | `/api/feedback` | Attach feedback or a named score to a trace. |
 | `GET` | `/api/prompts/{name}` | Fetch the prompt version deployed to an environment. |
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
@@ -58,7 +58,7 @@ curl -X POST https://eu.cloud.uncoil.dev/api/ingest \
 
 ## Send OTLP spans
 
-Use this from an OpenTelemetry exporter that sends HTTP JSON. See [Integrations](/docs/integrations).
+Use this from an OpenTelemetry exporter that sends protobuf or JSON over HTTP. See [Integrations](/docs/integrations).
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/otel \

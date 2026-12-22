@@ -68,7 +68,7 @@ Runs with neither `run_end` nor `error` show as running.
 
 ## Limits
 
-- **One span per request.** The endpoint does not take batches. To send many spans in one request, use OTLP HTTP JSON at `/api/otel`. See [Integrations](/docs/integrations).
+- **One span per request.** The endpoint does not take batches. To send many spans in one request, use OTLP over HTTP (protobuf or JSON) at `/api/otel`. See [Integrations](/docs/integrations).
 - **Request size:** up to 1 MB. Larger bodies are refused with `413`.
 - **Free plan span size:** spans over 256 KB are trimmed, not refused. Input and output keep up to 64 KB of text each, and a note marks where the text was cut.
 - **Rate:** Free projects can send 300 spans per minute. Paid projects can send 6,000 per minute.
