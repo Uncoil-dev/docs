@@ -14,7 +14,7 @@ This is different from two other pages. [Claude Code observability](/docs/claude
 
 ## Connect it
 
-Use the API key of the project whose runs you want the agent to read. Create one on the API keys page if you need a separate key for this.
+Use the API key of the project whose runs you want the agent to read. Use the key the project already has, for example the one in `.env.local`. A project has one key, so making a new one replaces it and stops any app that still uses the old key. See [Use a second computer](/docs/cli#use-a-second-computer).
 
 The quickest way is the SDK command, which writes the right file for your editor and refers to your key as `UNCOIL_API_KEY` by name, so the key is never written to disk:
 

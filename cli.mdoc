@@ -104,7 +104,9 @@ UNCOIL_API_KEY=uncoil_sk_live_...
 UNCOIL_PROJECT_ID=...
 ```
 
-If the file has an `UNCOIL_REGION` line, copy that too. Treat the key like a password: move it with a password manager, not chat or email, and keep the file out of git. For a server, set the same values as environment variables.
+If the file has an `UNCOIL_REGION` line, copy that too. Treat the key like a password: move it with a password manager, not chat or email, and keep the file out of git.
+
+A key from `login` has full access and never expires, so anyone who gets it can also read the project's runs. For a production server, it is safer to make a separate project and give it a [Send data only](/docs/public-api#key-scopes-and-expiry) key from its API keys page.
 
 To keep the two apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). It gets its own key and the first project is not affected. Each plan has a [project limit](/docs/plans-and-limits).
 
@@ -283,7 +285,7 @@ These commands are written but not released yet. They are not in the published p
 - **The key belongs to one region, but the host points at another.** Pass the matching `--region`, or create a key in the other region.
 - **Could not reach the host.** Check your connection, firewall and `--host`. Node's `fetch` does not use `HTTPS_PROXY` on its own, so a proxy may block the request.
 - **The project id points at a different project than the key.** Run `login` again in this folder so the key and project are saved together.
-- **Rejected with 401 or 403.** The key is wrong, revoked, or from another region. Create a new key.
+- **Rejected with 401 or 403.** The key is wrong, revoked, or from another region. If someone signed in to the project on another computer, the key was replaced: [copy the current one](#use-a-second-computer). Otherwise create a new key, which stops the old one everywhere it is used.
 - **Not accepted with 402 or 429.** You may be over your plan limit or sending too fast. Check [plans and limits](/docs/plans-and-limits).
 - **Uncoil had a problem on its side (5xx).** Your app is not affected. Check the status page and try again in a minute.
 - **The sign-in code expired, or sign-in was cancelled.** Run `login` again.
