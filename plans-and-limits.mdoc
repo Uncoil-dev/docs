@@ -47,7 +47,7 @@ Members are counted per workspace, and an open invitation takes a seat until it 
 
 A short burst never pauses a key. Calls over the per-minute limit are refused, and sending works again when the minute is over.
 
-A Free key is paused only when a project keeps flooding Uncoil: more than 300 refused calls in a minute, for 10 separate minutes within 15. While it is paused, calls get a `403` with code `key_paused` and new data is not saved. The account owner gets one email per pause.
+A Free key is paused only when a project keeps flooding Uncoil: more than 300 refused calls in a minute, for 10 separate minutes within 15. While it is paused, calls get a `403` with code `key_paused` and new data is not saved. Agents that use the SDK keep running, but model calls sent through the [AI gateway](/docs/ai-gateway) are refused too and never reach the provider. The account owner gets one email per pause.
 
 To get it back, open **Settings → API Keys** and press **Turn it back on**. The key stays the same, so your agents need no change, and it works again within half a minute. Only a project admin can do this. If the traffic was not yours, make a new key instead. Pro and Team keys are never paused.
 
