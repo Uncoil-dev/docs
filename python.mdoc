@@ -165,7 +165,9 @@ You get the same response object back, with the same status, headers and chunks,
 
 A tool that breaks while the answer is sent fails the run. When the browser tab is closed, the agent's work is cancelled and the run ends as completed with `cancelled: true`. A stream that nobody reads ends its run when Python drops it.
 
-Do not call `uncoil.flush()` before you return a stream, because the run has not ended yet at that point. Streamed responses of other frameworks, such as Flask and Django, are not covered: decorate the generator that writes the answer instead.
+On a host that may freeze your app after the answer, such as a serverless one, call `uncoil.flush()` before you return the stream. The end of the answer then waits until the run's last spans are sent, for up to 2 seconds. The chunks are not delayed. If the reader leaves early nothing waits, and those spans are only sent if the app runs again.
+
+Streamed responses of other frameworks, such as Flask and Django, are not covered: decorate the generator that writes the answer instead.
 
 ## Stop runaway loops
 
