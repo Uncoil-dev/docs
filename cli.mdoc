@@ -126,7 +126,7 @@ The checks are:
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
-| Your agent | A run from your own agent arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, or when a tool ran without a step. Setup checks and test traces do not count. |
+| Your agent | A run from your own agent arrived in the last 24 hours, as one run with its tool calls. Fails when there is none, when the newest run is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks and test traces do not count. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
