@@ -248,8 +248,8 @@ Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthro
 
 These names are exported from `uncoil` alongside the client:
 
-- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking.
-- `CostCeilingExceeded` is raised when a cost limit stops a call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
+- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking. The cost limits cover only calls made through `client.orchestrate()`. Calls through `wrap_openai` and `wrap_anthropic` skip them, and calls started at the same moment can go past a limit together: see [which cost limit to use](/docs/spend-guard#which-cost-limit-should-i-use).
+- `CostCeilingExceeded` is raised when a cost limit stops an `orchestrate()` call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
 - `CancellationToken` is passed to your call function so it can stop early. Check `token.is_cancelled`, or call `token.check()` in long loops.
 - `current_run_id()` and `current_span_id()` return the ids of the run and step you are inside.
 - `build_redactor(pii=True, patterns=None, fn=None)` builds the clean-up the client applies to prompts and answers.
