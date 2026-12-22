@@ -63,7 +63,7 @@ const runner = new Runner({ groupId: "chat-42", traceMetadata: { user_id: "user-
 await runner.run(agent, "Where is my order?");
 ```
 
-A failed step shows the SDK's message and the cause, for example `Error running tool: Error: order missing`. With `traceIncludeSensitiveData: false` the cause is left out. Two things depend on the Agents SDK:
+A failed step shows the SDK's message and the cause, for example `Error running tool: Error: order missing`. With `traceIncludeSensitiveData: false` the cause is left out (use version 0.14.3 or later of the Agents SDK for this). Two things depend on the Agents SDK:
 
 - Newer versions hide the reason when a tool fails and you use their default error handler. Pass your own `errorFunction` to `tool()` to keep it.
 - Before version 0.23, a run that throws is never closed by the Agents SDK, so its failed steps arrive without a final step. Streamed runs are not affected.
