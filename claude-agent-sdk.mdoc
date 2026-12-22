@@ -52,4 +52,8 @@ Tool calls and model calls are children of the run. A tool the user interrupts i
 
 The tracer accepts the same options as the provider wrappers: `client`, `name`, `capture_input=False` and `capture_output=False`. Redaction and size caps apply.
 
+## Stop a run at a limit
+
+Inside a run with a [Spend Guard](/docs/spend-guard#claude-agent-sdk), the same hooks stop the agent when it reaches a limit. Create the tracer inside the guarded function.
+
 See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the other framework integrations.
