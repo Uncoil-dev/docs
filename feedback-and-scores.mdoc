@@ -76,6 +76,8 @@ async def run_my_agent(question: str):
     return answer
 ```
 
+A score sent from inside the run reaches Uncoil before the run does. Uncoil keeps it and adds it once the run is stored, usually within a minute of the run ending. If no run with that id arrives within a day, the score is dropped, so check the run id if a score never shows up. Feedback works the same way.
+
 ## Where do I get the run id?
 
 Inside a traced function, call `currentRunId()` (TypeScript) or `current_run_id()` (Python) and return it with your response, so your UI can send it back with the feedback. Never trust a run id supplied by an end user without checking that the session owns it.

@@ -84,6 +84,8 @@ OTEL_HEADERS="Authorization=Bearer uncoil_sk_live_..."
 
 Each request becomes a run named `litellm_request` with the model, provider, tokens, LiteLLM's own cost, the prompt and the reply. The `raw_gen_ai_request` child span carries no content and is skipped. Write the header with a plain space after `Bearer`. To see the calls inside your agent's own runs instead, wrap the client in your app: see [Provider integrations](/docs/provider-integrations). Do not use both for the same calls, or each call is recorded twice.
 
+Health checks on `/health/liveliness`, `/health/liveness` and `/health/readiness` are left out: they create no runs and do not count towards your usage. LiteLLM's `/health` is kept, because it sends a real call to every model you have set up.
+
 ## Node.js exporter
 
 The standard HTTP exporter sends JSON, so it works as is:
