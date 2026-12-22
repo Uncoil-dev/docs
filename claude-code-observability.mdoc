@@ -8,7 +8,7 @@ order: 18.2
 
 # Claude Code observability
 
-The `uncoil-tracing` plugin sends every finished Claude Code turn to your Uncoil project as one trace. You see each model call with its tokens, and each tool call with its name, duration and whether it failed. Prompts, answers and tool text stay on your machine unless you turn on full content. Turns from one session group into one conversation, so you can replay a whole session step by step.
+The `uncoil-tracing` plugin sends every finished Claude Code turn to your Uncoil project as one trace. You see each model call with its tokens, and each tool call with its name, duration and whether it failed. Prompts, answers and tool text stay on your machine unless you turn on full content; a failed step sends only its first error line. Turns from one session group into one conversation, so you can replay a whole session step by step.
 
 Use it to answer questions a terminal scrollback cannot:
 
@@ -45,7 +45,7 @@ You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json
 | Step | What it holds |
 | --- | --- |
 | Model call | Model, input tokens (cached tokens included), output tokens, the cache split, and with full content the text Claude wrote |
-| Tool call | Tool name (`Bash`, `Edit`, `Read`, MCP tools), how long it took and whether it failed, and with full content its input, output and error text |
+| Tool call | Tool name (`Bash`, `Edit`, `Read`, MCP tools), how long it took, whether it failed and its first error line, and with full content its input, output and full error text |
 | Run end | With full content, the prompt you typed and Claude's final answer |
 
 Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
@@ -89,13 +89,15 @@ Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.j
 
 ## Keys and data
 
-By default the plugin sends the shape of each turn only: model, tokens, timing, tool names, which tools failed, the session id and tags. Prompts, answers, tool input, tool output and error text show as `[hidden: N characters]`, so source code, `.env` files and command output never leave your machine. Cost, the Session and Repo views and failed-tool counts all work in this mode.
+By default the plugin sends the shape of each turn only: model, tokens, timing, tool names, which tools failed, the session id and tags. Prompts, answers, tool input and tool output show as `[hidden: N characters]`. Cost, the Session and Repo views and failed-tool counts all work in this mode.
+
+A failed step also sends the first line of its error, cut to 200 characters, and for a shell command the name of the program that failed. Known secret patterns are removed from it, but it can hold a file path or a line a command printed, for example `cat: config/prod.env: No such file or directory`. When starting a subagent fails, only "Agent returned an error" is sent, because that message can list your agent names.
 
 To replay sessions word for word, set `UNCOIL_CLAUDE_CODE_CONTENT=full` (or `"content": "full"` in `.claude/uncoil.json` for one repository). Before text is sent, the plugin replaces API keys, tokens, `PASSWORD=`/`SECRET=`-style values, passwords in connection strings and private keys with `[secret]`, and Uncoil masks emails, phone numbers and card numbers on arrival (see [Redaction](/docs/redaction)). These catch common patterns, not every secret, so keep full content off for work you do not want stored.
 
 To stop tracing in one repository, put `{ "enabled": false }` in its `.claude/uncoil.json`.
 
-The plugin never blocks Claude Code. It runs after each answer, and if Uncoil cannot be reached the turn is sent after the next one.
+The plugin sends right after each answer, usually in well under a second, and stops after 20 seconds at most. If Uncoil cannot be reached, it gives up after about a second, or eight when the server does not answer. It then waits a minute before trying again and sends the turn after a later answer.
 
 ## Common questions
 
@@ -103,7 +105,7 @@ The plugin never blocks Claude Code. It runs after each answer, and if Uncoil ca
 No. The [skills plugin](/docs/claude-plugin) (`uncoil@uncoil`) helps Claude add Uncoil to your own agent. The tracing plugin (`uncoil-tracing@uncoil`) traces Claude Code itself. Install either or both.
 
 **Do subagents show up?**
-Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit under the tool call that started it, so their tokens count in the turn, the session and the repo. The same rules hide their text, and each one counts as a step on your plan. A background subagent that ends after its turn is added to that turn after Claude's next answer.
+Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit under the tool call that started it, so their tokens count in the turn, the session and the repo. The same rules hide their text. Each of those calls counts as a step on your plan, so sessions that use many subagents reach the plan's monthly step limit sooner. A background subagent that ends after its turn is added to that turn after Claude's next answer.
 
 Uncoil counts each model call once, also when you resume or fork a session. The calls Claude Code makes to summarize a conversation with `/compact` are not included.
 
