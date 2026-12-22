@@ -118,8 +118,11 @@ An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of 
 A monitor watches one score and tells you when it crosses a line, for example when more than 5% of answers fail `policy_compliance`. The page is `/evaluation/monitors` after your project's dashboard address. Name the monitor, type the score name and set the line and the recovery line.
 
 - When the scores cross the line, the alert is saved in the project and one message goes to each of the project's Slack, Teams and Discord channels that you have set up. The link opens the traces from the last hour.
-- When the scores reach the recovery line again, one more message says so.
-- A monitor looks at the last 15 minutes and needs at least 20 scores. While scores stay bad, you get at most one message in each 15-minute window.
+- While the scores stay bad, no more messages follow. When they reach the recovery line again, one more message says so and the alert is closed.
+- If they cross the line again within 30 minutes of the last crossing message, the new message waits. It goes out with the first bad score after those 30 minutes.
+- A monitor looks at the last 15 minutes and needs at least 20 scores.
+- Scores on runs from before those 15 minutes don't count, for example when you run an evaluator on past runs.
+- An average of a pass or fail check is the share that passed: 0.9 means 9 of 10 passed. Checks that could not run are left out of it.
 - Monitors do not send email.
 - A message that Slack, Teams or Discord refuses is not sent again. The alert stays in the project.
 
