@@ -38,7 +38,7 @@ A run that is slow or waiting for a person is not counted, as long as its last f
 
 Two more cases follow from how steps arrive:
 
-- With a [sample rate](/docs/troubleshooting) below 1, the SDK still sends the failed steps of a run it does not keep, and nothing else. Such a run can look dead when it went well. Uncoil compares a run that only sent failed steps with your last 100 runs in the same environment and leaves it out when it looks like one the SDK did not keep. The comparison can be wrong while a project has few runs: a new project that samples can get a false alarm, and a project that records everything can miss an agent that dies on its first step.
+- With a [sample rate](/docs/troubleshooting) below 1, the SDK still sends the failed steps of a run it does not keep, and nothing else. Such a run can look dead when it went well. Uncoil compares a run that only sent failed steps with your newest complete runs in the same environment and leaves it out when it looks like one the SDK did not keep. This is a judgement and can be wrong. A project that samples can get false alarms while it is new, and for a short while after you lower the sample rate. A project that records everything misses about 1 in 11 agents that die on their first step, and more while it has fewer than ten complete runs.
 - A step is sent when it finishes. If a step fails and the next one takes more than five minutes, the run counts as failed until that next step arrives.
 
 The failed-run count on Billing uses the same rule. Tracing can show a few more: it marks a run failed as soon as a step errors, until the run sends its end, even when later steps went well or only failed steps arrived.
