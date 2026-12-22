@@ -103,7 +103,7 @@ npx @uncoil.dev/sdk doctor
 Uncoil setup check
 
 ✓ Runtime: Node 22.11.0
-✓ API key: Found uncoil_sk_live_e…ab12
+✓ API key: Found a key for the EU region.
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
 ✓ Project: Traces will land in: Support agent
@@ -130,15 +130,23 @@ The checks are:
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
-Until your agent's run is there, `doctor` exits with `1` and ends with `Setup is not finished. The key and connection work, but your agent is not confirmed; see the Fix line above.` In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
+Until your agent's run is there, `doctor` exits with `1` and ends with `Not confirmed yet. The key and connection work, but this check couldn't confirm your agent; see the Fix line above.` In SDK 0.8.1 and older, the check ends with "All good" after its own test trace, without looking for your agent. If your version has no `Your agent` line, confirm the run yourself: `runs --since 30m --json` must list it as one run.
 
-Several agents can share one project, so `doctor` looks for a run made by the code in the folder you run it from. The SDK adds a short hash of the computer's name and the project folder to each step for this; the name and path themselves are not sent. If your agent runs in a container, on a server, in another folder or on Node.js before 20.16, tell `doctor` the name of its run instead:
+Several agents can share one project, so `doctor` looks for a run made by the code in the folder you run it from. For this the SDK keeps the ids of its recent runs in a small file under `~/.uncoil/runs` on your computer, and `doctor` asks Uncoil about those ids. Nothing about the folder or computer is sent. With the `spool` option off, no file is written. If your agent runs in a container, on a server, in another folder, with the spool off or on Node.js before 20.16, tell `doctor` the name of its run instead:
 
 ```bash
 npx @uncoil.dev/sdk doctor --agent "support-agent"
 ```
 
 In Python: `uncoil doctor --agent "support-agent"`.
+
+A failed "Your agent" line means that `doctor` could not confirm the run. It can miss a setup that works, and it cannot see everything:
+
+- An app that makes one model call per run is confirmed only when that call is inside `traceAgent` (`trace_agent` in Python).
+- Two agents started from the same folder count as one. Check the run name that `doctor` prints.
+- In a repository with several apps, run `doctor` from the app's own folder or use `--agent`.
+- With content capture turned off, `doctor` cannot notice a tool that ran without a step.
+- A run up to 24 hours old counts. Run your agent again after you change the setup.
 
 | Option | What it does |
 | --- | --- |
