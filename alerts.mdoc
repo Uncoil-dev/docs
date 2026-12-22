@@ -75,6 +75,10 @@ The new-rule form previews what the rule would have done over the last seven day
 
 Slack, webhook, and PagerDuty destinations also receive a message when the rule recovers. Email is sent when a rule fires.
 
+An alert email names the project and the value that went over the limit. For failed-run alerts it shows the error of the newest failed run, with a likely cause and fix when the error is a common one, and a button that opens that run. Alerts with no single run behind them, such as slow runs, open the matching list in Tracing instead. Secrets and personal data in the error are hidden before any message is sent, even in a project that stores its text as sent.
+
+While a rule is over its limit, the project home shows it first. It goes away when the rule recovers, or when you snooze the rule or mute the alert.
+
 Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
 
 ### Verify webhook signatures
@@ -102,15 +106,16 @@ A webhook receives a JSON `POST` with these fields:
   "value": 7,
   "message": "Failures: 7 failed runs in the last hour (limit 5).",
   "projectId": "...",
+  "projectName": "Support bot",
   "dashboardUrl": "https://www.uncoil.dev/dashboard/.../alerts",
   "firedAt": "2026-01-01T00:00:00.000Z",
   "runs": [
-    { "runId": "...", "costUsd": 0.42, "status": "failed", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
+    { "runId": "...", "costUsd": 0.42, "status": "failed", "error": "TimeoutError: lookup took longer than 5 s", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
   ]
 }
 ```
 
-`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages show the same runs as links under the alert text.
+`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A failed run in a failed-run or failed-steps alert also has an `error` of up to 300 characters, left out when the run sent none. Slack messages name the project and show the same runs as links with their errors.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
