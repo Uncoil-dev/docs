@@ -63,6 +63,7 @@ Every problem the SDK finds carries a short `code`. Problems found when the clie
 | `prompt_failed` | TypeScript only: `getPrompt` could not load the prompt for another reason. Thrown. | Try again shortly. If it keeps happening, check the status page. |
 | `server_error` | Uncoil had a problem on its side (5xx). Data from that moment may be missing. | Your app is not affected. Check the status page if it keeps happening. |
 | `rejected` | Uncoil did not accept a span for another reason (any other 4xx). | Update the SDK to the latest version. If it still happens, contact support. |
+| `bad_number` | A cost, token count or timing was not a finite number of at least 0. The step is sent without a bad cost, and the trace shows **cost unknown** unless Uncoil has a price for the model. | Check the cost function or the usage numbers you pass. |
 | `bad_sample_rate` | `sampleRate` (`sample_rate`) is not a number from 0 to 1. Thrown. | Use 1 to record every run, or 0.1 to record about one in ten. |
 | `bad_region` | The region is not `eu` or `us`. Thrown. | Set `region` or `UNCOIL_REGION` to `eu` or `us`. |
 
