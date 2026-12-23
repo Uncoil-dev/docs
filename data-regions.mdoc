@@ -56,7 +56,7 @@ Where each kind of data is stored for the EU cloud:
 | Event queue | Our own Inngest server | Lauterbourg, France | Yes, on a server we run |
 | Cache and rate limits | Our own Redis | Lauterbourg, France | Yes, on a server we run |
 | Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
-| Emails we send | Resend | United States | No. They are sent from Ireland and stored in the United States. Alert and failure emails can include the error text of a run |
+| Emails we send | Resend | United States | No, sent from Ireland but stored in the US |
 | Emails when Resend is full or down | Brevo | France, Germany and Belgium | Yes |
 | Payments | Stripe | Stripe's own regions | No, billing only |
 | Site analytics, if you accept it | PostHog and Google Analytics | Germany (PostHog) and United States (Google) | Partly. PostHog keeps its data in Germany |
@@ -70,6 +70,7 @@ What this means in practice for an EU project:
 
 - Traces, steps, prompts, model output and tool output are stored in Lauterbourg, France, on a ClickHouse server we run. Account and project data stay in Ireland.
 - Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
+- Alert and failure emails can include the error text of a run. Resend stores them in the United States.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
 - An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it.
 - Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
