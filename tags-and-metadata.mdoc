@@ -75,17 +75,19 @@ export async function handleMessage(question: string, customerId: string, chatId
 ```python
 import uncoil
 
+client = uncoil.UncoilClient()  # once, shared by all requests
+
 def run_agent(question):
     ...  # your agent, with its model and tool calls
 
 def handle_message(question, customer_id, chat_id):
-    traced = uncoil.trace_agent(name="support-agent", end_user_id=customer_id, session_id=chat_id)(run_agent)
+    traced = uncoil.trace_agent(client=client, name="support-agent", end_user_id=customer_id, session_id=chat_id)(run_agent)
     return traced(question)
 ```
 
 Every model and tool call recorded inside the run gets the same ids, so you don't set them again. The run then shows under that customer on the **Users** page, with their cost and failed runs, and the runs of one chat line up on the **Sessions** page. Keep the same `sessionId` for every message of a chat.
 
-If `runAgent` is already wrapped once with `traceAgent` or `@trace_agent`, remove that wrap.
+If `runAgent` is already wrapped once with `traceAgent` or `@trace_agent`, remove that wrap. With both, each request gives two runs, and the one with the model and tool calls has no ids.
 
 ## Override per span
 
