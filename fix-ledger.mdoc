@@ -1,7 +1,7 @@
 ---
 slug: fix-ledger
 title: Save what fixed a failure
-description: Record the fix for a failed run with uncoil fix, check that it worked with uncoil verify, and read the known fix on the next run that fails the same way.
+description: Record the fix for a failed run with uncoil fix, check through the API that it worked, and read the known fix on the next run that fails the same way.
 section: Improve
 order: 7
 ---
@@ -36,22 +36,40 @@ Send a `fingerprint` instead of a `runId` if you already have one. `release` is 
 After the fix ships, ask whether the failure stopped:
 
 ```bash
-npx @uncoil.dev/sdk verify run_123
+curl "https://www.uncoil.dev/api/v1/fixes/check?runId=run_123" \
+  -H "Authorization: Bearer $UNCOIL_API_KEY"
 ```
 
-```text
-Fixed: no run has failed this way since.
-Since 2026-12-09T10:00:00.000Z: 0 of 140 runs failed this way. Before: 9 of 120 runs.
-Checked production · support-agent · search_docs (claude-sonnet-4-5). Also seen in 1 other setup, not checked.
+```json
+{
+  "check": {
+    "status": "fixed",
+    "since": "2026-12-09T10:00:00.000Z",
+    "runsAfter": 140,
+    "failedAfter": 0,
+    "runsBefore": 120,
+    "failedBefore": 9,
+    "latestRunFailed": false,
+    "cohort": {
+      "environment": "production",
+      "traceName": "support-agent",
+      "toolName": "search_docs",
+      "modelId": "claude-sonnet-4-5",
+      "others": 1
+    }
+  }
+}
 ```
+
+The example leaves out some fields. A coding agent can run the same check with the `check_fix` tool. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool).
 
 It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page.
 
-Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, the one where it failed the most runs is checked, and the last line says how many others were left out. Every count and verdict applies to that setup only, not to the rest of your project.
+Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, the one where it failed the most runs is checked, and `others` says how many were left out. Every count and verdict applies to that setup only, not to the rest of your project.
 
 If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare" and no counts are given. If the error never failed before the fix, there is no setup to compare. Then the counts cover every run in the project, and the answer is either "No earlier failures to compare" or "Still failing".
 
-The answer is one of:
+The answer is one of these. In the JSON, `status` is `fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline` or `not_comparable`, in the order of the table. It can also be `recovered`: the error still happens, but every run that hit it since the fix got past it.
 
 | Status | Meaning |
 | --- | --- |
@@ -82,13 +100,13 @@ The checks run in this order and the first match wins:
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 
-Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the API and JSON, and a "The latest run failed this way." line in the CLI and on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
+Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the JSON, and a "The latest run failed this way." line on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
 
-Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
+Add `since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, send `group=<id>&since=<time or release>` instead of `runId`.
 
-`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
+To stop a CI job after a deploy, read `status` and fail the job on `still_failing` or `came_back`. Read `latestRunFailed` too if the job should also stop when only the newest run failed.
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
+The `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 
 ## How failures are grouped
 
