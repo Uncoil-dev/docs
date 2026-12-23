@@ -26,7 +26,7 @@ When you make a key on the project's API keys page, you pick what it can do and 
 | Send data only | `/api/ingest`, `/api/otel`, `/api/feedback`, and the SDK calls an app makes while it runs: prompts, cost checks, guard checks and `whoami`. It cannot read runs. | Apps in production. |
 | Read only | The `/api/v1` read endpoints and the MCP server, plus the same SDK calls. It cannot send spans. | Scripts, reports and coding agents. |
 
-A key can expire after 30 days, 90 days or 1 year, or never. The API keys page shows the key's scope, its expiry date and when it was last used. A project has one key at a time, so pick the scope that covers everything that uses it. Making a new key, or [signing in from another terminal](/docs/cli#use-a-second-computer), stops the old one within about 30 seconds. A terminal sign-in always makes a full access key that never expires.
+A key can expire after 30 days, 90 days or 1 year, or never. The API keys page shows the key's scope, its expiry date and when it was last used. A project has one project key, so pick the scope that covers everything that uses it. Making a new one there stops the old one within about 30 seconds. Each [terminal sign-in](/docs/cli#use-a-second-computer) adds an extra key beside it, always with full access and no expiry, and replacing the project key does not stop those.
 
 ## Endpoints
 

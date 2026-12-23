@@ -56,10 +56,10 @@ Where each kind of data is stored for the EU cloud:
 | Event queue | Our own Inngest server | Lauterbourg, France | Yes, on a server we run |
 | Cache and rate limits | Our own Redis | Lauterbourg, France | Yes, on a server we run |
 | Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
-| Emails we send | Resend | Ireland (AWS eu-west-1) | Sent from Ireland, but Resend stores its copy in the United States |
+| Emails we send | Resend | United States | No, sent from Ireland but stored in the US |
 | Emails when Resend is full or down | Brevo | France, Germany and Belgium | Yes |
 | Payments | Stripe | Stripe's own regions | No, billing only |
-| Site analytics, if you accept it | PostHog and Google Analytics | United States | No, page use only. Microsoft Clarity also records clicks, scrolling and mouse movement |
+| Site analytics, if you accept it | PostHog and Google Analytics | Germany (PostHog) and United States (Google) | Partly. PostHog keeps its data in Germany. Microsoft Clarity also records clicks, scrolling and mouse movement |
 | AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, and off until an owner or admin [turns it on](/docs/plans-and-limits#turning-uncoils-ai-on) |
 | Sign-in protection | Better Auth | Can be in the United States | No, sign-in data only |
 

@@ -25,17 +25,33 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | Company sign-in (SAML) | Not included | Not included | Included |
 | Support | Community | Standard | Priority |
 
-Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count, and **Spans this month by project** shows each project's share of the pool, so you can see which project fills it. Only the person who created a project can pay for the plan that covers it.
+These are the limits on our cloud. If you run Uncoil on your own servers, you can lift them with one setting: see [Limits on your own install](/docs/self-hosting#limits-on-your-own-install).
+
+Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count, and **Spans this month by project** shows each project's share of the pool, so you can see which project fills it.
+
+**Team** and Enterprise also cover the projects teammates make in a workspace you created. Those projects count toward your spans and project limit, and not toward the teammate's own plan. Projects outside the workspace are not affected. Pro covers only the projects you create yourself. A few cases to know:
+
+- If a teammate pays for a better plan themselves, their projects stay on it.
+- Only the plan of the person who created the workspace covers it. Becoming an owner of someone else's workspace never shares your plan or spans with it.
+- When that plan ends, or its payer is no longer an owner of the workspace, each project goes back to the plan of the person who created it.
+
+To pay for a project's plan you need to have created the project or its workspace. On a project the workspace owner already pays for, Billing says so and has nothing to buy.
 
 To upgrade, pick a plan on the pricing page. If you are not signed in, you sign up first; then Stripe opens, and after paying you land on your All projects page with the plan already on.
 
+Prices are without tax. Stripe adds any VAT or sales tax that applies where you are and shows the full amount before you confirm. After each payment, Link (Stripe's checkout service) emails you the invoice and receipt as PDFs. The charge on your card statement starts with `LINK.COM`.
+
 From the dashboard, open **Billing** and press **Change plan** (or **Choose Pro** / **Choose Team**). A popup lists the plans; pick one to see each limit that changes next to the one it moves to, such as 50k to 200k spans a month or 300 to 6,000 trace API calls a minute, the features it adds, and what is due today and after. If you already pay for a plan, the button opens the billing portal, which shows the exact amount for the rest of the month.
+
+Deleting a project does not cancel your plan. If you delete your last project, the plan stays on and you keep being charged until you cancel it. The delete box says so and links to billing. With no project left, press **Billing** on the All projects page to open the billing portal, where you can cancel, change your card and see invoices.
+
+What belongs to the project does stop: its monthly AI check level is not renewed.
 
 ## What happens at a limit
 
 When a Free account reaches its monthly or daily span limit, Uncoil stops saving new data until the limit resets. Data that is already saved stays. Monthly counts reset at the start of each UTC month, and daily counts reset at midnight UTC.
 
-The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans.
+The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans. After you upgrade, a running agent sends new steps again within about a minute, without a restart. Steps from before the upgrade may be missing.
 
 Pro and Team accounts get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
 
@@ -56,6 +72,8 @@ To get it back, open **Settings → API Keys** and press **Turn it back on**. Th
 ### Switch or create a workspace
 
 Workspaces live in the project picker at the top of the sidebar. If you belong to a team workspace, the picker shows the workspace name above the project name, and its menu lists your workspaces and **Workspace settings**. Pick a workspace to switch; it takes you to that workspace's project list. Anyone can choose **New workspace** in the same menu to create one for a client or team. If you only have your personal workspace, the picker shows just the project.
+
+When you sign in again, also on another computer, Uncoil opens the workspace you were last in. If you never picked one, it opens the team you joined last. A link to a run or project opens it in its own workspace if you are a member. Nobody else can open it.
 
 Two projects in the same workspace cannot share a name. Another workspace may use the same name.
 
@@ -102,13 +120,26 @@ A removed person cannot come back through company sign-in or their email domain.
 
 Emails about a project they created go to a workspace owner from then on. Addresses you typed in yourself, for alert rules or the weekly summary, stay on those lists until you take them off.
 
-Project API keys belong to the project and keep working. If the person had a copy of one, make a new key.
+The extra keys they made by [signing in from a terminal](/docs/cli#use-a-second-computer) are listed, ticked to be revoked. Other project API keys belong to the project and keep working. If the person had a copy of one, make a new key.
+
+## Audit log
+
+**Project settings → Audit log** shows who changed what in a project, and when. It records:
+
+- people joining the workspace, leaving, being removed or getting another role
+- alert rules and quiet hours, cost budgets, the [cost cap and the stop switch](/docs/spend-guard)
+- API keys, project settings, model connections, model prices, score definitions and public share links
+- batch actions on runs, and deleting one person's data
+
+A change to the team appears in every project of the workspace. A change made with an API key shows **API key** instead of a person. **Not known** means the change to a team member was saved, but not who made it, for example because it was made outside the app. Entries describe an alert rule by what it watches and leave out its name and addresses. They also leave out the reason typed for a stop and the run or agent it was for.
 
 ## Before you reach the limit
 
 The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month. Both count the spans of all the projects that share the limit. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
 
 Your plan and usage live in the project's **Settings**, under **Plan**: **Billing** (plan, AI checks, the billing portal), **Usage** (spans this month, the daily chart, the ingest rate) and **Spend alerts**.
+
+On Free, the same notice appears when your account has used 80% of its daily spans, and again when the daily limit stops new data. It says when the count resets, in UTC and in your own time, and links to the upgrade. The **Usage** tab shows today's count next to the monthly one while the notice is up. The account owner also gets an email when the daily limit turns data away, at most once a month. It says what is not saved and when saving starts again. Turning off **Setup help** under **Account → Email** stops it. A large OpenTelemetry batch is refused whole when it does not fit in what is left of the day, so the notice can say that data was not saved a little before the count reaches 10,000.
 
 The **Usage** tab charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
@@ -117,6 +148,14 @@ The **Usage** tab charts the spans saved each day this month (UTC days). **Downl
 - **Alerts.** Creating alert rules is part of Pro and Team. Rules that already exist on a Free project keep running. [Cost budgets](/docs/alerts#cost-budgets), which email you or post to Slack as spend nears a limit, work on every plan.
 - **Ask AI.** Every plan can type any question. A question about a run uses one [AI check](#ai-checks), or your own model connection when the project has one.
 - **History.** Date ranges longer than the plan's history are not available. Free shows up to 30 days.
+
+## When a plan drops
+
+A project's plan can drop because you cancel, because a payment stays unpaid, or because the owner whose plan covered it leaves the workspace or stops being an owner. The new plan's limits apply to new runs at once. Its shorter history does not delete anything for 30 days.
+
+During those 30 days the dashboard's lists and charts leave the older runs out, and a line at the top of the project names the last day they are kept. If the project is back on a paid plan by then, they all show again. If not, they are deleted that night and cannot be brought back. After a failed payment the 30 days start when the plan stops, 7 days after the payment first failed.
+
+A shorter window you chose yourself still applies during this time, and so do requests to delete data. To delete the older runs sooner, set a lower number of days in **Project settings → Privacy**.
 
 ## Keeping a run longer
 
@@ -131,7 +170,7 @@ Project admins can shorten what a project keeps in **Project settings → Privac
 - **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it.
 - **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
 
-Data older than a window is deleted once a day and cannot be brought back. The traces window does not cover alerts, comments, datasets, AI check results or AI-written summaries. Those stay until you delete them or the project. [Deleting one person's data](/docs/export) also removes the alerts, comments, AI check results and summaries of their runs. Kept runs stay for their own 90 days whatever the traces window says.
+Data older than a window is deleted once a day and cannot be brought back. The traces window does not cover alerts, comments, datasets, AI check results or AI-written summaries. Those stay until you delete them or the project. [Deleting one person's data](/docs/export) also removes the alerts, comments, AI check results and summaries of their runs. After a plan drops, the earlier plan's history still applies for [30 days](#when-a-plan-drops). Kept runs stay for their own 90 days whatever the traces window says.
 
 **Locking retention.** An organization admin can tick **Lock retention**. While it is locked, only organization admins can change either window; other project admins see them read-only, and their other privacy settings still save. On a personal project the owner can lock it. Locking and unlocking are recorded in the audit log.
 
@@ -163,7 +202,7 @@ A call to Uncoil's AI that gives no answer does not use a check. The check goes 
 
 If Uncoil's AI isn't answering at all, the message says that it is a problem on our side and not your limit.
 
-Extra AI checks (monthly levels and one-time top-ups) aren't for sale right now. If you already have them, they stay yours. A monthly level can be lowered or stopped in **Settings → Billing**. Top-ups are used after the plan's own checks, the one that expires soonest first. To run more checks now, add your own AI key.
+Extra AI checks (monthly levels and one-time top-ups) aren't for sale right now. If you already have them, they stay yours. A monthly level can be lowered or stopped in **Settings → Billing**. Choosing "None" stops it at once, with no refund. It also stops at once, with no refund, when the plan is cancelled, also when that happens because a payment was never made. If the project drops to Free for another reason, such as a late payment, the level is set to end after the month you paid for, at the latest the next night. It goes on if the project is back on a paid plan before then. Top-ups are used after the plan's own checks, the one that expires soonest first. To run more checks now, add your own AI key.
 
 - **Following your use.** **Settings → Billing** shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and any top-ups you have with when they expire.
 - **Emails.** On Pro and Team, the project owner gets one email at 80% of the month's checks and one when everything is used. Turn them off in the same section.
@@ -191,5 +230,13 @@ A model you pick in the playground, an experiment or a test set needs a known pr
 ## Trying a paid plan
 
 A new Pro or Team subscription starts with a 7-day free trial. You add a card at checkout, and the first charge happens when the trial ends. Each account gets one trial, so an account that has had any subscription before, even a trial it cancelled, is charged at checkout. Promotion codes go in the code box on the checkout page.
+
+## If a payment fails
+
+When a payment for Pro or Team fails, you keep the plan for 7 days. The person who pays gets one email per failed payment, and sees a notice at the top of every project and of the All projects page. Both name the day the account moves to Free.
+
+Press **Update card** in the notice to open the billing portal, change the card and pay the open invoice. The notice goes away once the payment has worked.
+
+If the payment is still open after 7 days, the account moves to Free and its limits apply. Nothing is deleted yet: runs older than 30 days are kept for 30 more days, so paying within that time brings the plan back with all your runs. After that they are deleted and cannot be brought back, except [the ones you kept](#keeping-a-run-longer).
 
 Every rate limit, including the API and AI feature limits, is listed on the [rate limits page](https://www.uncoil.dev/rate-limits). See the [pricing page](https://www.uncoil.dev/pricing) for current prices.
