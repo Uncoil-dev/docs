@@ -70,7 +70,7 @@ A tool step is marked as failed when:
 The whole call is marked as failed when the last try of a tool that changes something for the caller failed. If the agent told the caller it was done anyway, the error says so:
 
 ```text
-The agent told the caller it was done, but book_slot failed: Slot already taken
+book_slot failed: Slot already taken. The agent told the caller it was done.
 ```
 
 The failed step says it too, so the message shows up in error lists. A second try that worked clears it. A lookup that failed is shown on its own step and does not fail the call. Uncoil tells the two apart by the tool's name, so use a verb: `book_slot`, `create_appointment`, `cancel_booking`, `send_sms` and `transfer_call` change something, while `get_customer`, `check_availability` and `customer_lookup` only look something up. A tool whose name says neither, such as `n8n_webhook`, fails the call only when the agent said it was done.
