@@ -102,14 +102,11 @@ Uncoil does not take over the caller's and agent's phone number fields, the reco
 
 ## Delete a caller's data
 
-Every step of a call carries Retell's call id as its session id, so you can delete one call at a time. You need to be an admin of the project.
+Every step of a call carries Retell's call id as its session id, and that is how you find a call to delete. You need to be an admin of the project.
 
 1. In Retell, open **Call History**, filter by the caller's phone number and copy the session ID of each call. Do this before you delete anything there, because Uncoil doesn't store the phone number field and can't look a caller up by it.
-2. In Uncoil, open the project's **Settings**, choose the **Data** tab and go to **Delete one person's data**. Pick **Session id**, paste the id and press **Find their runs**.
-3. Type the id again and the word `DELETE`, then confirm. Repeat this for each call.
-4. Delete the call in Retell as well, and in every other place your webhook sends it. Uncoil only deletes its own copy.
-
-[Delete one person's data](/docs/export#delete-one-persons-data) lists what is removed and what stays.
+2. In Uncoil, open the project's **Settings**, choose the **Data** tab and go to **Delete one person's data**. Look up the call by its session id, check what will go and confirm. Do this for every call of the caller. [Delete one person's data](/docs/export#delete-one-persons-data) has the steps, what is removed and what stays.
+3. Delete the call in Retell as well, and in every other place your webhook sends it. Uncoil only deletes its own copy.
 
 ## If a call does not show up
 
