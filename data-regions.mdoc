@@ -56,10 +56,10 @@ Where each kind of data is stored for the EU cloud:
 | Event queue | Our own Inngest server | Lauterbourg, France | Yes, on a server we run |
 | Cache and rate limits | Our own Redis | Lauterbourg, France | Yes, on a server we run |
 | Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
-| Emails we send | Resend | Ireland (AWS eu-west-1) | Yes |
+| Emails we send | Resend | United States | No. They are sent from Ireland and stored in the United States. Alert and failure emails can include the error text of a run |
 | Emails when Resend is full or down | Brevo | France, Germany and Belgium | Yes |
 | Payments | Stripe | Stripe's own regions | No, billing only |
-| Site analytics, if you accept it | PostHog and Google Analytics | United States | No, page visits only |
+| Site analytics, if you accept it | PostHog and Google Analytics | Germany (PostHog) and United States (Google) | Partly. PostHog keeps its data in Germany |
 | AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, only when you run one |
 
 The server we run is a Contabo machine in Lauterbourg, France, on the German border. It hosts the web app, the API, the trace database, the event queue and the cache.
