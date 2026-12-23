@@ -206,7 +206,7 @@ The response holds `runs` and `next_cursor`. When more runs match, `next_cursor`
 
 Each run has a `status` and an `outcome`. `status` is `failed` when any step failed, even if the run got past the error or is still going. `outcome` says how the run stands, by the same rule as the Tracing page:
 
-| `outcome` | Meaning |
+| Outcome | Meaning |
 | --- | --- |
 | `running` | No closing step yet, and a step ended in the last five minutes. A step may already have failed. |
 | `failed` | The run ended with an error, or its last step failed and nothing arrived for five minutes. |
