@@ -14,18 +14,21 @@ Uncoil checks every enabled rule on a schedule, about every five minutes. A rule
 
 ## Choose a metric
 
-Every rule uses one of eight metrics. A rule fires when the value is greater than its limit.
+Every rule uses one of nine metrics. A rule fires when the value is greater than its limit.
 
 | Metric | What it measures | Limit is |
 | --- | --- | --- |
 | Failed runs | Runs with a failed status inside the window | A count |
 | Failed steps | Steps that errored inside the window, counting steps in runs a retry later saved | A count. The form suggests 0, so any failed step alerts. |
+| Wrong answers | Runs that finished without an error but whose answer looks wrong, inside the window | A count. The form suggests 0, so the first one alerts. |
 | Cost | Total cost of runs inside the window | US dollars |
 | Slow runs (p95) | The duration that 95 percent of runs finish within, inside the window | Seconds |
 | Minutes without runs | Time since the most recent run | Minutes |
 | Steps | The number of steps (spans) in the longest run inside the window | Steps. The form suggests 100. |
 | Failures vs before | How many percent more failed runs the window has than the window just before it | A percent. The form suggests 50. |
 | Spend vs before | How many percent more spend the window has than the window just before it | A percent. The form suggests 50. |
+
+Wrong answers counts the runs that [Failures](/docs/failure-types) labels **Possible wrong answer** or **Unconfirmed action**. Labels are added a few minutes after a run ends, so the alert comes a little later than the run. You get one message when the count passes the limit, with a link to the Failures page, and no message for each further run. To be told only about a jump, set the limit to what you see on a normal day. The labels come from text rules that work on English answers and catch the plainest cases, so a quiet alert does not prove that every answer was right. To grade more answers, add an [evaluator](/docs/evaluation).
 
 The two "vs before" metrics compare the window with the one of the same length right before it. If the earlier window had no failures or spend, there is nothing to compare to and the value stays 0.
 
