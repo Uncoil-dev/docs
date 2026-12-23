@@ -75,9 +75,10 @@ The agent told the caller it was done, but book_slot failed: Slot already taken
 
 The failed step says it too, so the message shows up in error lists. A second try that worked clears it. A lookup that failed is shown on its own step and does not fail the call. Uncoil tells the two apart by the tool's name, so use a verb: `book_slot`, `create_appointment`, `cancel_booking`, `send_sms` and `transfer_call` change something, while `get_customer`, `check_availability` and `customer_lookup` only look something up. A tool whose name says neither, such as `n8n_webhook`, fails the call only when the agent said it was done.
 
-Two limits to know about:
+Three limits to know about:
 
 - Uncoil can only go by what your endpoint answers. If it says "ok" for a booking it did not make, or describes the problem in words Uncoil does not know or in another language, nothing shows the failure. Return `{"success": false, "message": "Slot already taken"}` instead.
+- Tools that Retell runs after the call has ended are not read, so a booking made there is not checked.
 - The words an agent uses to say it is done are recognized in English only. In other languages the call still fails when the booking failed, but the error doesn't mention what the agent said.
 
 When the agent says something is booked, cancelled or sent and no tool ran in the call, the run gets the tag `said-done-no-tool`. It is a tag and not an error, because some setups book after the call.
