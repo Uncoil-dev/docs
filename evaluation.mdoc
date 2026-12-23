@@ -72,7 +72,9 @@ Your own coding agent (Claude Code, Codex, OpenCode or any agent that supports M
 Open **Project settings**, then **LLM Connections**, in the project whose checks you want graded. Both steps have a prompt there, made for that project: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
 
 1. Connect your agent, once per project. It shows you a sign-in page: choose the same project there. The agent saves a key in `.uncoil` in your home folder, adds the Uncoil tools and checks that they belong to that project. Your existing keys keep working, and this does not turn on tracing.
-2. Close the agent, start it again so it loads the tools, and ask it to grade.
+2. Ask it to grade. You need at least one AI judge in the project. **Open in Claude Code** starts a new session. If you copy the prompt instead, close the agent and start it again first, so it loads the tools.
+
+If you choose another project at sign-in by mistake, the agent stops. Revoke the key it just made on that project's API keys page.
 
 The prompt carries the project's id, and Uncoil refuses the checks and the grades when the agent is connected to another project.
 
