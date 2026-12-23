@@ -71,7 +71,7 @@ What this means in practice for an EU project:
 - Traces, steps, prompts, model output and tool output are stored in Lauterbourg, France, on a ClickHouse server we run. Account and project data stay in Ireland.
 - Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
-- An AI check or AI answer on Uncoil's key is off until an owner or admin of the project turns it on. Then only the run text it needs is sent. With your own AI key the text goes to the provider you picked, unless Uncoil's AI is on as well: then Ask AI on a run uses Uncoil's AI, and so does everything else while your key can't be read.
+- An AI check or AI answer on Uncoil's key is off until an owner or admin of the project turns it on. Then only the run text it needs is sent. With your own AI key the text goes to the provider you picked. While that key can't be read, it goes to Uncoil's AI instead, but only if that is on.
 - Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
 
 If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/self-hosting).
