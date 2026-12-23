@@ -108,21 +108,34 @@ With a signing secret, the request carries an `X-Uncoil-Signature: t=<unix secon
 
 When one of your users asks you to erase their data, open the project **Settings**, choose the **Data** tab, and use **Delete one person's data**. Only project admins can do this.
 
-1. Pick **End user id** or **Session id** and enter the id your app sends with its traces.
-2. Select **Find their runs**. Uncoil shows how many runs, steps and sessions will go.
-3. Type the id again and the word `DELETE`, then confirm.
+1. Pick **End user ids** or **Session ids** and enter the id your app sends with its traces. To delete several at once, such as every call of one caller, paste up to 100 ids with one on each line.
+2. Select **Find their runs**. Uncoil shows how many runs, steps and sessions will go. For a list it shows the runs of each id, and which ids were not found.
+3. For one id, type the id again. For a list, type the number of runs. Then type the word `DELETE` and confirm. If the number of runs of a list has changed in the meantime, nothing is deleted and you look them up again.
 
-Every run the id appears in is deleted as a whole, not only the steps that carry the id, because a run's other steps hold the same conversation. That covers steps and evaluation scores in analytics storage, and the run summary, session, comments, alerts, scores, annotations, evaluation results, share links and cached views in the dashboard. Kept runs are deleted too: an erasure request outranks keeping a run.
+Every run the id appears in is deleted as a whole, because a run's other steps hold the same conversation. This is what goes:
 
-The dashboard copies are deleted first and trace storage last. If anything fails, you see an error: run it again with the same id and it finishes the rest. Afterwards the audit log has one **data.erase** entry with the run and step counts and a short reference, a keyed hash of the id, so you can show the request was handled without storing the id itself.
+- The steps, evaluation scores and failure labels in trace storage.
+- The run in the dashboard with its comments, alerts, scores, reviewers' notes, evaluation results, share links, AI summary and saved copies. Kept runs go too: an erasure request outranks keeping a run.
+- AI explanations of the errors those runs hit. The error group stays, and the explanation can be written again from another run.
+- Topics made with one of those runs. All topics of the project are cleared then, and the next build makes them again from the runs that are left.
+- The text of a fix note or a stop that was about one of those runs. The fix and the stop stay in place.
+- For an end user id, also the feedback they left on any run, their daily cost counters, and their id in budget alerts.
+
+A session that also holds someone else's runs stays, with its person, name, tags and totals taken from those runs.
+
+If the deletion fails part way, you see an error: run it again with the same ids to delete the rest. The audit log gets a **data.erase** entry for each id when the deletion starts and another when it is done, with the run and step counts and a short reference. The reference is a keyed hash of the id, so you can show the request was handled without storing the id itself.
 
 What stays:
 
 - Rows you copied into a dataset or experiment are separate copies. Remove them there as well.
-- Cached charts can show the user's cost total for up to a day, until they refresh.
-- Trace storage removes the rows in the background, usually within minutes.
-- A run still in progress keeps sending steps. Wait until the user's runs have finished before deleting.
-- Downloads you made earlier are outside Uncoil.
+- Saved views, filters and dashboard widgets that contain the person's id or name.
+- Other runs that carry neither id, even when their text mentions the person. If your app sends no end user id, delete by session id.
+- Steps that arrive after the deletion. Wait until the person's runs have finished. The preview warns you when a run has a step from the last 10 minutes.
+- Feedback sent before its run arrived. It waits for up to a day and is saved if the run comes in.
+- Run ids without content, for example in the audit log and in alert counts. Leave personal details out of the ids you choose.
+- Records of runs whose steps are already past your plan's history. They can no longer be found by a person's id.
+- Backups, until the oldest copy is deleted after 14 days.
+- Downloads you made earlier, and emails, Slack messages and webhooks already sent. Delete those where they arrived.
 
 ## Handle exported files carefully
 
