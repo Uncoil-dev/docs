@@ -26,9 +26,9 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Bad output format | The output couldn't be parsed or didn't match the expected shape. | A parse or validation error such as `JSONDecodeError` |
 | Tool error | A tool ran and returned an error. | The first failing step is a tool call |
 | Named a tool that didn't run | The answer says it used a named tool, but no step for that tool ran. | The tool's name in the final answer, compared with the recorded steps |
-| Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but no successful step did it, or it says it handed the chat to a person and no step did. | The final answer's claim has no matching successful tool call. A tool that returns a refusal, such as `{"ok": false}`, counts as not successful even when it raised no error. |
-| Possible wrong answer | The answer gives a time limit, a price or a delivery date that differs from the one a tool returned for the same thing. | The final answer compared with the tool results. Delivery dates one day apart are not flagged, because of time zones. |
-| Answered after an empty search | Every lookup found nothing, but the answer still gives specific figures. | Figures in the answer that appear nowhere in the run |
+| Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but no successful step did it, or it says it handed the chat to a person and no step had to do with that. | The final answer's claim has no matching successful tool call. A tool that returns a refusal, such as `{"ok": false}`, counts as not successful for refunds, cancellations and hand-overs, even when it raised no error. |
+| Possible wrong answer | The answer gives a time limit, a price or a delivery date that differs from the one a tool returned for the same thing. | The final answer compared with the tool results. Delivery dates one day apart are not flagged, because of time zones, and neither is a run where another tool may have changed the delivery. |
+| Answered after an empty search | Every lookup found nothing, but the answer still gives at least two specific figures. | Figures in the answer that appear nowhere in the run |
 | Made-up link, ID or source | The answer gives a link, an ID or a cited source that no step returned. | The final answer compared with everything the model was given |
 | Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
 | Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer: an SSN next to the words SSN or social security, or a live secret key |
@@ -56,7 +56,7 @@ Pick a type to see its impact card:
 
 - Mark tool steps as tool calls and model steps as model calls. The SDKs do this for you. Generic OpenTelemetry spans without a tool or model name tend to land in **Other error**.
 - Send an end-user id with each run, so **Users affected** and the customer in the run list are filled in.
-- Let a tool that turns something down say so in its result, for example `{"ok": false}`. Then an answer that calls it done is flagged.
-- Keep payload capture on for the final answer if you want **Unconfirmed action**, **Possible wrong answer**, **Gave up** and **Unsafe answer**. These read the answer text.
+- Let a tool that turns something down say so in its result, for example `{"ok": false}`. Then an answer that says the refund, cancellation or hand-over happened can be flagged.
+- Keep payload capture on for the final answer if you want the types that read the answer: **Named a tool that didn't run**, **Unconfirmed action**, **Possible wrong answer**, **Answered after an empty search**, **Made-up link, ID or source**, **Gave up** and **Unsafe answer**.
 
 Labels are kept for as long as your plan keeps run data, and they're deleted with the run.
