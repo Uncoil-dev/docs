@@ -49,7 +49,7 @@ def answer(question: str):
     return llm.complete(question, context=search_docs(question))
 ```
 
-The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer.
+The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer. The decorator sets them once for every call, so when one server answers many customers, [set the customer and chat for each request](/docs/tags-and-metadata#set-the-customer-and-chat-for-each-request) instead.
 
 Each call of the decorated function is one trace. A key belongs to one region, EU or US, and the client refuses a mismatched configuration instead of sending data to the wrong place.
 
