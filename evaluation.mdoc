@@ -45,7 +45,7 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 ## AI judges
 
-Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-6 Luna or GPT-5.6 Luna. Checks saved with GPT-4o mini or GPT-4.1 mini move to GPT-6 Luna on January 13, 2027, the day before OpenAI switches those models off. Grades can differ a little after that, and the check says so.
 
 ### Check an AI judge against your own labels
 
@@ -58,7 +58,7 @@ Before you switch an AI judge on, see how often it agrees with you. Open the eva
 
 ### Use your own AI account
 
-AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+AI judges, the assistant and Ask AI on a run can use your own model account instead of Uncoil's. Search by meaning always runs on Uncoil's. Open **Project settings**, then **LLM Connections**:
 
 - **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
 - **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
@@ -103,7 +103,7 @@ In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. 
 
 A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
 
-Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
+Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-6 Luna, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
 
 ### A passed run with a failed check
 
