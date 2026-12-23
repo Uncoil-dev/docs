@@ -42,7 +42,7 @@ npx @uncoil.dev/sdk verify run_123
 ```text
 Fixed: no run has failed this way since.
 Since 2026-12-09T10:00:00.000Z: 0 of 140 runs failed this way. Before: 9 of 120 runs.
-Checked production · support-agent · search_docs (claude-sonnet-4-5). Also seen in 1 other setup, not checked.
+Checked production · support-agent · search_docs (claude-sonnet-5-6). Also seen in 1 other setup, not checked.
 ```
 
 It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page.

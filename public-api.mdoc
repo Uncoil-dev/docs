@@ -95,7 +95,7 @@ The object holds no input or output bodies. To read those, fetch the run's spans
     "stepIndex": 6,
     "errorType": "TimeoutError",
     "errorMessage": "Request timed out after 30s",
-    "parentChain": ["support_agent", "gpt-4o"]
+    "parentChain": ["support_agent", "claude-sonnet-5-6"]
   }
 }
 ```
@@ -206,7 +206,7 @@ The response holds `runs` and `next_cursor`. When more runs match, `next_cursor`
 An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
-curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
+curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=claude-sonnet-5-6" \
   -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
