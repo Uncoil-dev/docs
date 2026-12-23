@@ -9,17 +9,15 @@ contentType: guide
 
 # Move from Langfuse to Uncoil
 
-This guide moves your Langfuse history into Uncoil. You can export and start sending new traces today. The import itself needs the next SDK release. The importer reads a Langfuse observations export and turns it into runs.
+This guide moves your Langfuse history into Uncoil. The import needs SDK 0.9.0 or newer. The importer reads a Langfuse observations export and turns it into runs.
 
 ## Step 1: export observations
 
 Export observations, not only traces. Each observation becomes one step, so a traces-only export imports each trace as a single step. Download the observations from the Langfuse UI, or fetch them from its public observations API. The importer reads a JSON array, JSON lines, or `{"data": [...]}`. Both camelCase fields and the snake_case names used in blob-storage exports work.
 
-## Step 2: import, after the next SDK release
+## Step 2: import
 
-The published SDK (0.8.1) cannot import a Langfuse export yet: it stops without importing anything. The format ships with the next SDK release. Until then, do step 1 so you have the file, and go on to step 3.
-
-Once the release is out, update the SDK. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
+Update the SDK to 0.9.0 or newer. Older versions stop without importing anything. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
 npx @uncoil.dev/sdk import observations.jsonl --format langfuse-json --dry-run

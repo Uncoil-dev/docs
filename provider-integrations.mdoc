@@ -56,6 +56,20 @@ import { UncoilTracingProcessor } from "@uncoil.dev/sdk";
 addTraceProcessor(new UncoilTracingProcessor());
 ```
 
+Each trace becomes one run, with its agents, model calls, tools and handoffs as steps. To fill in the session and user, set them on the trace:
+
+```ts
+import { Runner } from "@openai/agents";
+
+const runner = new Runner({ groupId: "chat-42", traceMetadata: { user_id: "user-7" } });
+await runner.run(agent, "Where is my order?");
+```
+
+A failed step shows the SDK's message and the cause, for example `Error running tool: Error: order missing`. With `traceIncludeSensitiveData: false` the cause is left out (use version 0.14.3 or later of the Agents SDK for this). Two things depend on the Agents SDK:
+
+- Newer versions hide the reason when a tool fails and you use their default error handler. Pass your own `errorFunction` to `tool()` to keep it.
+- Before version 0.23, a run that throws is never closed by the Agents SDK, so its failed steps arrive without a final step. Streamed runs are not affected.
+
 Do not combine it with `init()` or a provider wrapper for the same calls, or each model call is recorded twice.
 
 For the Google Gen AI SDK (`@google/genai`), wrap the client once. `models.generateContent` and `models.generateContentStream` are traced, with reasoning tokens counted as output:
@@ -107,6 +121,13 @@ from agents import add_trace_processor
 add_trace_processor(uncoil.openai_agents_processor())
 ```
 
+These rules decide how a run ends, from SDK 0.9.0 on:
+
+- A run that raises an error is a failed run with the reason. So is one that hits its turn limit when no error handler answers it, and one stopped by a timeout.
+- A run that recovers from a failure is completed, for example after a retry that worked.
+- A streamed run you cancel is completed, with `cancelled: true` in its metadata.
+- With `trace_include_sensitive_data=False`, error texts that can hold private data are left out. The run then shows the kind of error only.
+
 Do not combine it with `uncoil.init()` or a provider wrapper for the same calls, or each model call is recorded twice.
 
 For the Google Gen AI SDK (`google-genai`, installed with `pip install 'uncoil-sdk[google-genai]'`), wrap the client once. `client.models.generate_content` and `generate_content_stream` are traced, and so are the same calls on `client.aio.models`, with reasoning tokens counted as output:
@@ -125,7 +146,8 @@ Each call records the model, input and output, latency, token usage, time to fir
 
 Supported calls:
 
-- OpenAI chat completions and Responses `create` and `parse`, plus their streams.
+- OpenAI chat completions and Responses `create` (also with `stream` turned on), `parse` and `stream`.
+- OpenAI `chat.completions.runTools` (TypeScript), with one step for each model call it makes. Record the tools themselves with `observe` or `span`.
 - OpenAI `embeddings.create` (Python), recorded as a retrieval step.
 - The `with_raw_response` versions of the OpenAI and Anthropic `create` calls (Python).
 - OpenAI clients pointed at Groq, Mistral, Together or OpenRouter, recorded under that provider's name instead of OpenAI.
@@ -179,7 +201,14 @@ The callback receives the provider, model, input and output tokens, and the raw 
 
 Use either a framework's model callbacks or a provider wrapper for each model call, not both. Using both records the same call twice.
 
-Stream conversion helpers such as `.tee()` and `.toReadableStream()` are passed through and are not observed. Iterate the wrapped stream itself to capture complete usage and time to first token. When you stop a stream early, close it so the partial output is recorded once.
+Stream conversion helpers such as `.tee()` and `.toReadableStream()` are passed through and are not observed. Iterate the wrapped stream itself to capture complete usage and time to first token. When you stop a stream early, close it so the partial output is recorded once. In Python, leaving the `with` block of an OpenAI `stream()` call does this for you.
+
+A stream stopped early usually has no token counts, because OpenAI sends them in its last chunk. The same goes for a structured output `stream()` in Python that hits its token limit, because OpenAI's package raises an error before that chunk is read.
+
+To get token counts for chat streams, Uncoil adds `stream_options: { include_usage: true }` to the request. This has two effects:
+
+- A plain `create` with streaming turned on hands your code one extra last chunk with an empty `choices` list. Check that `choices` is not empty before you read `choices[0]`. The `stream()` and `runTools` helpers do not pass this chunk on.
+- Some OpenAI-compatible providers refuse the option. Uncoil then sends your request once more exactly as you wrote it, and leaves the option out of later calls to that provider and model. Those calls are recorded without token counts. When you set `stream_options` yourself, your request is never sent again. A provider that refuses the request without naming the option is not covered: that call fails with the provider's error.
 
 ## Next steps
 

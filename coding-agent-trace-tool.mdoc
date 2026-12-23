@@ -22,7 +22,7 @@ The quickest way is the SDK command, which writes the right file for your editor
 npx @uncoil.dev/sdk mcp install --client claude-code
 ```
 
-`--client` takes `claude-code` (`.mcp.json`), `cursor` (`.cursor/mcp.json`), `vscode` (`.vscode/mcp.json`), `codex` (`.codex/config.toml`) or `opencode` (`opencode.json`). SDK 0.8.1 only knows `claude-code` and `cursor` so far. For the others, set the server up by hand. Editors do not read `.env.local`, so set `UNCOIL_API_KEY` in the shell you start the editor from, or the server answers 401.
+`--client` takes `claude-code` (`.mcp.json`), `cursor` (`.cursor/mcp.json`), `vscode` (`.vscode/mcp.json`), `codex` (`.codex/config.toml`) or `opencode` (`opencode.json`). The last three need SDK 0.9.0 or newer. Editors do not read `.env.local`, so set `UNCOIL_API_KEY` in the shell you start the editor from, or the server answers 401.
 
 To set it up by hand in Claude Code, add the server once:
 
@@ -92,7 +92,7 @@ When you open a failed run in Tracing, the red bar at the top has **Fix with Cla
 
 The prompt uses the same redaction as stored payloads, so keys and personal data stay hidden. With the trace MCP connected, the agent can call `get_run` with the run id to see the steps, and `get_span` to read what went into one. Claude Code opens in your home folder, so tell it which project to work in.
 
-Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off. SDK 0.8.1 does not print the line for passing runs yet.
+Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off. The line for passing runs needs SDK 0.9.0 or newer.
 
 ## Example prompt
 

@@ -9,7 +9,7 @@ contentType: guide
 
 # Move from LangSmith to Uncoil
 
-This guide moves your LangSmith history into Uncoil. You can export and start sending new traces today. The import itself needs the next SDK release. The importer reads LangSmith runs written as JSON and turns them into runs.
+This guide moves your LangSmith history into Uncoil. The import needs SDK 0.9.0 or newer. The importer reads LangSmith runs written as JSON and turns them into runs.
 
 ## Step 1: export runs
 
@@ -27,11 +27,9 @@ with open("runs.jsonl", "w") as f:
 
 The output of the runs query API works too.
 
-## Step 2: import, after the next SDK release
+## Step 2: import
 
-The published SDK (0.8.1) cannot import a LangSmith export yet: it stops without importing anything. The format ships with the next SDK release. Until then, do step 1 so you have the file, and go on to step 3.
-
-Once the release is out, update the SDK. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
+Update the SDK to 0.9.0 or newer. Older versions stop without importing anything. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
 npx @uncoil.dev/sdk import runs.jsonl --format langsmith-json --dry-run
