@@ -13,6 +13,8 @@ Vapi sends a report when a call ends. Point it at Uncoil and each call shows up 
 
 ## Set it up
 
+The shortest way is the setup page of a new project: choose **Connect Retell or Vapi**, then **Vapi**, and follow the steps there. By hand it goes like this:
+
 1. In Uncoil, open **API keys** in the project for your phone agents, press **New key**, choose **Send data only** and make the key. It replaces the project's key, so use a new project if an app already sends to this one.
 2. In Vapi, open Integrations, then **Server Configuration**, and press **Add Custom Credential**. Choose **Bearer Token**, name it "Uncoil", paste the key as the token and save.
 3. Open the assistant, go to **Advanced**, then **Webhook Server**. Set the URL and pick the Uncoil credential:
@@ -50,6 +52,10 @@ Use the same key for all clients and give each assistant's address its own `clie
 
 If you set the server URL on the phone number or the organization instead of the assistant, one address covers every assistant under it, and so does its `client=` name. Vapi uses the assistant's address first, then the phone number's, then the organization's.
 
+## Show a client one call
+
+Press **Share** on the call and tick **Hide cost and tokens**. The [Retell guide](/docs/retell#show-a-client-one-call) has the details.
+
 ## A booking that failed
 
 Vapi asks tools to answer with status 200 also when they fail, and to put the problem in an `error` field. Uncoil reads what came back and marks the tool step as failed when:
@@ -68,7 +74,7 @@ Vapi already keeps the transcript, the recording, tool logs and the cost of each
 
 ## What is stored
 
-Each reply of the assistant is a step and so is each tool. A 20-reply call with 3 tools uses about 24 spans of your plan. Uncoil does not take over the caller's number field, the recording links, the system prompt or the variables. What callers say goes through the project's [redaction rules](/docs/redaction).
+Each reply of the assistant is a step together with what the caller said before it, and so is each tool. What the caller said right before a tool is a step of its own. A 20-reply call with 3 tools uses about 27 spans of your plan. Uncoil does not take over the caller's number field, the recording links, the system prompt or the variables. What callers say goes through the project's [redaction rules](/docs/redaction).
 
 ## Delete a caller's data
 

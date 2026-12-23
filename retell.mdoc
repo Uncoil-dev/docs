@@ -13,6 +13,8 @@ Paste one web address in Retell and each finished call shows up in Uncoil as a r
 
 ## Set it up
 
+The shortest way is the setup page of a new project: choose **Connect Retell or Vapi**, press **Make the address** and paste what you get in Retell (step 5). By hand it goes like this:
+
 1. In Uncoil, create a project for your phone agents. Use a new one, because the next step replaces the project's key.
 2. Open **API keys**, press **New key**, choose **Send data only** and make the key. Copy it: it is shown once.
 3. Put the key and the client's name in this address:
@@ -57,6 +59,10 @@ Plans include 2 projects on Free, 3 on Pro and 10 on Team. The runs of all your 
 
 The run is named after the agent in Retell, so give agents names you can tell apart, such as "Fjord Dental booking line".
 
+## Show a client one call
+
+Open the call in Tracing, press **Share** and tick **Hide cost and tokens** before you make the link. The client reads the whole call without an account: what was said, each tool and where it broke. They can't open any other call. Figures inside a tool's input or result still show, so check the link yourself first. A link that is already on keeps its settings: turn it off and make a new one to change them.
+
 ## A booking that failed
 
 Retell counts a tool call as successful when your endpoint answers with a status from 200 to 299. Many booking endpoints answer 200 and write the problem in the body, so the call looks fine while nothing was booked. Uncoil reads the result as well.
@@ -96,7 +102,7 @@ Recordings stay in Retell.
 
 ## What is stored
 
-Each reply of the agent is a step and so is each tool. A 20-reply call with 3 tools uses about 24 spans of your plan. Retell gives no times for tools, so a tool step has no length and sits where the last words before it ended.
+Each reply of the agent is a step together with what the caller said before it, and so is each tool. What the caller said right before a tool is a step of its own. A 20-reply call with 3 tools uses about 27 spans of your plan. Retell gives no times for tools, so a tool step has no length and sits where the last words before it ended.
 
 Uncoil does not take over the caller's and agent's phone number fields, the recording links or the dynamic variables. A number the caller says out loud, or that is sent to a tool, is part of the text. What callers say goes through the project's [redaction rules](/docs/redaction). The agent's data storage setting in Retell is followed: with personal details excluded, Uncoil stores Retell's cleaned transcript and leaves out the call summary, which has no cleaned version, and with basic attributes only it stores no text. Without text, a failed booking can't be seen.
 
