@@ -1,0 +1,112 @@
+---
+slug: retell
+title: Retell
+description: Send every finished Retell call to Uncoil with one web address, keep clients apart, and see bookings that failed.
+section: Connect
+order: 8.2
+contentType: guide
+---
+
+# Retell
+
+Paste one web address in Retell and each finished call shows up in Uncoil as a run: what the caller said, what the agent answered, every tool with its input and result, the cost and the length. There is no code to write.
+
+## Set it up
+
+1. In Uncoil, create a project for your phone agents. Use a new one, because the next step replaces the project's key.
+2. Open **API keys**, press **New key**, choose **Send data only** and make the key. Copy it: it is shown once.
+3. Put the key and the client's name in this address:
+
+   ```text
+   https://eu.cloud.uncoil.dev/api/webhooks/retell?key=YOUR_KEY&client=Fjord%20Dental
+   ```
+
+4. Open the address in your browser. It answers with the name of your project when the key is right.
+5. In Retell, open the agent, go to **Webhook settings** and paste the address in **Agent Level Webhook URL**. Leave the `call_analyzed` event on.
+6. Make a test call. The run appears in **Tracing** after Retell has finished its analysis of the call.
+
+> **Does the agent already have a webhook?** Retell sends an agent's events to one address only, and an agent's own address switches off the account address for that agent. Don't replace an address you already use. Follow the next section.
+
+### When the webhook goes to n8n, Make or your own server
+
+Keep your address in Retell and pass a copy on. In n8n or Make, add an HTTP request step right after the webhook: method `POST`, the Uncoil address from step 3, and the webhook's body unchanged as JSON. On your own server:
+
+```ts
+// body is the JSON Retell sent you, unchanged.
+await fetch(process.env.UNCOIL_RETELL_URL!, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+}).catch(() => undefined); // A problem at Uncoil must not break your webhook.
+```
+
+Pass on every event. Uncoil stores `call_analyzed` and answers the others with `200`.
+
+## Keep clients apart
+
+There are two ways, and the difference is who may see the calls.
+
+| | One project for all clients | One project per client |
+| --- | --- | --- |
+| Setup | Same key, another `client=` name in each agent's address | Another key in each agent's address |
+| Find one client | Filter Tracing by the tag `client:Fjord Dental` | Open the client's project |
+| Errors and costs | Counted together until you filter by the tag | Counted per client |
+| Who can see calls | Everyone in the project sees every client | Only the people you let into that project's workspace |
+
+Plans include 2 projects on Free, 3 on Pro and 10 on Team. The runs of all your projects share the plan's monthly spans. If a client gets a login of their own, put their project in a workspace of its own.
+
+The run is named after the agent in Retell, so give agents names you can tell apart, such as "Fjord Dental booking line".
+
+## A booking that failed
+
+Retell counts a tool call as successful when your endpoint answers with a status from 200 to 299. Many booking endpoints answer 200 and write the problem in the body, so the call looks fine while nothing was booked. Uncoil reads the result as well.
+
+A tool step is marked as failed when:
+
+- Retell says the tool failed, or
+- the result is JSON with `success`, `ok` or `booked` set to `false`, or without a "yes" there and with an `error`, a `status` of `error` or `failed`, a code from 400 to 599, or a message that says it failed, or
+- the result is text that says so, such as "Error: calendar offline" or "That slot is already taken".
+
+The whole call is marked as failed when the last try of a tool that changes something for the caller failed. If the agent told the caller it was done anyway, the error says so:
+
+```text
+The agent told the caller it was done, but book_slot failed: Slot already taken
+```
+
+The failed step says it too, so the message shows up in error lists. A second try that worked clears it. A lookup that failed is shown on its own step and does not fail the call. Uncoil tells the two apart by the tool's name, so use a verb: `book_slot`, `create_appointment`, `cancel_booking`, `send_sms` and `transfer_call` change something, while `get_customer`, `check_availability` and `customer_lookup` only look something up. A tool whose name says neither, such as `n8n_webhook`, fails the call only when the agent said it was done.
+
+Two limits to know about:
+
+- Uncoil can only go by what your endpoint answers. If it says "ok" for a booking it did not make, or describes the problem in words Uncoil does not know or in another language, nothing shows the failure. Return `{"success": false, "message": "Slot already taken"}` instead.
+- The words an agent uses to say it is done are recognized in English only. In other languages the call still fails when the booking failed, but the error doesn't mention what the agent said.
+
+When the agent says something is booked, cancelled or sent and no tool ran in the call, the run gets the tag `said-done-no-tool`. It is a tag and not an error, because some setups book after the call.
+
+## What Uncoil adds to Retell's own call history
+
+Retell already shows the transcript, the recording, the tool calls and its own analysis of each call. If you run one agent and read its calls yourself, that may be all you need. Uncoil adds:
+
+- calls that failed behind a "successful" tool result, as described above
+- the same error across many calls in one group, with how often it happened
+- calls from Retell, Vapi and your own code in one place
+- an email to the project owner when a call fails, at most one an hour per project and ten a day in all (Slack messages need Pro or Team, see [Alerts](/docs/alerts))
+
+Recordings stay in Retell.
+
+## What is stored
+
+Each reply of the agent is a step and so is each tool. A 20-reply call with 3 tools uses about 24 spans of your plan. Retell gives no times for tools, so a tool step has no length and sits where the last words before it ended.
+
+Uncoil does not take over the caller's and agent's phone number fields, the recording links or the dynamic variables. A number the caller says out loud, or that is sent to a tool, is part of the text. What callers say goes through the project's [redaction rules](/docs/redaction). The agent's data storage setting in Retell is followed: with personal details excluded, Uncoil stores Retell's cleaned transcript and leaves out the call summary, which has no cleaned version, and with basic attributes only it stores no text. Without text, a failed booking can't be seen.
+
+## If a call does not show up
+
+| Answer | Reason |
+| --- | --- |
+| `200` with `"ignored": true` | The event was not `call_analyzed`. Turn that event on for the agent |
+| `401` | The key is missing, mistyped, expired or revoked |
+| `403` | The key can read data, or is paused. The answer says which. In the address, use a key made with **Send data only** |
+| `422` | The body was changed on the way. Pass it on as you got it |
+| `429` | The plan's limit is reached, see [Plans and limits](/docs/plans-and-limits) |
+
+A web address can end up in logs and screenshots. That is why only a send-only key works in it: whoever finds it can send runs to the project but can't read any. If one leaks, make a new key and paste the new address.
