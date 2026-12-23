@@ -67,7 +67,7 @@ It counts the runs that failed the same way as `run_123` since your newest fix n
 
 Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, the one where it failed the most runs is checked, and `others` says how many were left out. Every count and verdict applies to that setup only, not to the rest of your project.
 
-If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare" and no counts are given. If the error never failed before the fix, there is no setup to compare. Then the counts cover every run in the project, and the answer is either "No earlier failures to compare" or "Still failing".
+If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare". The JSON then has 0 for every count and `false` for `latestRunFailed`, which say nothing about the fix. If the error never failed before the fix, there is no setup to compare. Then the counts cover every run in the project, and the answer is either "No earlier failures to compare" or "Still failing".
 
 The answer is one of these. In the JSON, `status` is `fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline` or `not_comparable`, in the order of the table. It can also be `recovered`: the error still happens, but every run that hit it since the fix got past it.
 
@@ -78,7 +78,7 @@ The answer is one of these. In the JSON, `status` is `fixed`, `better`, `still_f
 | Still failing | It happens at half the earlier rate or more. |
 | Too early to tell | Fewer than 20 runs since the fix. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
-| Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
+| Came back | The fix held for a clean stretch and then the failure returned, or two or more of the last 24 hours' runs failed at half the earlier rate or more (only checked when the fix is over two days old). |
 | Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
 
@@ -91,18 +91,21 @@ The thresholds:
 The checks run in this order and the first match wins:
 
 1. It never failed before the fix: "Still failing" if it failed since, otherwise "No earlier failures to compare".
-2. Two or more failures since, at half the earlier rate or more: "Still failing".
-3. Fewer than 20 runs since: "Too early to tell".
-4. Any failure since, at half the earlier rate or more: "Still failing".
-5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
-6. A baseline that is not solid: "Earlier baseline too small to tell".
-7. No failures since: "Fixed". Otherwise "Better".
+2. The fix held for a clean stretch, then the failure returned: "Came back".
+3. Two or more failures since, at half the earlier rate or more: "Still failing".
+4. Fewer than 20 runs since: "Too early to tell".
+5. Any failure since, at half the earlier rate or more: "Still failing".
+6. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
+7. A baseline that is not solid: "Earlier baseline too small to tell".
+8. No failures since: "Fixed". Otherwise "Better".
+
+In step 2, the clean stretch is the runs before the first failure since the fix. It counts when those runs alone would have read "Fixed". From that failure on, two or more runs must have failed, at half the earlier rate or more. `returned` is then `true` in the JSON.
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 
-Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the JSON, and a "The latest run failed this way." line on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
+Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the JSON, and a "The latest run failed this way." line on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The Tracing page leaves the line out when the status is "Still failing" or "Came back", which already say it, and when it is `recovered`.
 
-Add `since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, send `group=<id>&since=<time or release>` instead of `runId`.
+Add `since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, send `group=<id>&since=<time or release>` instead of `runId`. To find the id, click the error group: it is the `errorGroup` value in the page address.
 
 To stop a CI job after a deploy, read `status` and fail the job on `still_failing` or `came_back`. Read `latestRunFailed` too if the job should also stop when only the newest run failed.
 
@@ -139,7 +142,7 @@ To list every note for one fingerprint, call `GET /api/v1/fixes?fingerprint=<id>
 
 ## Limits
 
-- 60 writes and 300 reads per minute for each project.
+- 60 writes and 300 reads per minute for each project. The fix check allows 30 calls per minute.
 - Notes over 500 characters are rejected, not cut short.
 
 ## Related
