@@ -77,7 +77,7 @@ Pipecat has no step for a tool, so Uncoil reads the call and its result from the
 
 When the model is down and nothing answers what the caller said last, the call is marked as failed. A call where a retry or a backup model answered is not.
 
-Pipecat's Anthropic, Google and Bedrock services write a failed model request only to your own log. Uncoil then sees a request that brought no answer: the `llm` step reads "No answer: the request ended without text or tokens." The call is marked as failed when that was the last thing that happened before the turn ended. The reason stays in your log. A caller who hung up or talked on leaves the same step, without the failed mark on the call.
+Pipecat's Anthropic, Google and Bedrock services write a failed model request only to your own log. Uncoil then sees a request that brought no answer: the `llm` step reads "No answer: the request ended without text or tokens." The call is marked as failed when nothing was said after that request and the caller stayed on the line for at least four seconds. A caller who hung up or talked on leaves the same step, but the call is not marked. The reason for the failure stays in your log.
 
 If the model fails right after a tool call in the same turn, the call is not marked as failed.
 
