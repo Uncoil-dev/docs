@@ -72,7 +72,7 @@ Your own coding agent (Claude Code, Codex, OpenCode or any agent that supports M
 1. Connect the agent once by telling it: `Connect this agent to Uncoil using uncoil.dev/connect.md`.
 2. Ask it to grade. **Project settings**, then **Providers**, has the prompt ready: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
 
-The agent reads each check's rubric with `list_ai_checks`, reads runs with `get_run` and `get_span`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
+The agent reads each check's rubric with `list_ai_checks`, reads each run in one call with `read_run_to_grade`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
 
 There is no "Sign in with Claude, ChatGPT or Grok" button. Anthropic does not allow other services to use Claude plan logins, and ChatGPT and SuperGrok plan sign-in is open only to partners those companies pick. Grading inside your own agent, a pasted API key, or OpenRouter are the ways they allow.
 
