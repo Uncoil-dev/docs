@@ -129,7 +129,7 @@ On Free, test-set runs on costlier models or with very long rows can stop before
 
 Nothing is ever billed after use. When the plan's checks and any top-ups are used, AI checks pause until they reset. They also pause while our [monthly AI budget](#monthly-ai-budget) is used up, and that takes none of your checks.
 
-A call to Uncoil's AI that gives no answer does not use a check. The check goes back to the plan or the top-up it came from. We may still pay for calls that run out of time or come back empty, so for those there is a limit of 50 a day per project. Past the limit such a call uses a check, and **Settings → Billing** says so. If you were shown any part of an answer, the check is used.
+A call to Uncoil's AI that gives no answer does not use a check. The check goes back to the plan or the top-up it came from. We may still pay for calls that run out of time or come back empty, so for those there is a limit of 50 a day per project. After a server error on the AI service's side, the check always comes back. Past the limit such a call uses a check, and **Settings → Billing** says so. If you were shown any part of an answer, the check is used.
 
 If Uncoil's AI isn't answering at all, the message says that it is a problem on our side and not your limit.
 
@@ -143,6 +143,10 @@ Extra AI checks (monthly levels and one-time top-ups) aren't for sale right now.
 All use of Uncoil's own model key, on every plan, draws from one monthly budget shared by all projects. That covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant. Before a call, Uncoil sets aside the most that call could cost. When the answer is back, only the real cost stays booked.
 
 If the budget runs out, these features pause until the 1st of the next month (UTC) and say so. It is our limit, not yours, so no AI checks are used, on the plan or on top-ups. Tracing, code rules, word search and everything on your own AI key keep working.
+
+One account can use up to $1 of this budget a month, on any plan and counted over all projects of the same owner. That way nobody can use it up for everyone. When an account reaches its share, only its own projects pause, with a message that says so. An ordinary AI check costs well under a tenth of a cent.
+
+When the AI service answers with several server errors in a row, calls wait a minute before they try again.
 
 On Free, the playground and experiments also share a daily limit of $0.025 of model use per Free project, so one project can't use up the budget for everyone. It is counted at what each answer really costs and starts over at midnight UTC. On `gpt-5.6-luna`, the playground's default, $0.025 is roughly 40 answers of a few hundred words. Dearer models use it up faster. A run is refused if the most it could cost is more than what is left of the day, and a very long prompt on a dear model can be too large for the limit on its own. An experiment that reaches the limit stops and says how many rows it finished. Running it again starts from the first row.
 
