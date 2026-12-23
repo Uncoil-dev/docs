@@ -107,7 +107,17 @@ Data older than a window is deleted once a day and cannot be brought back. Kept 
 
 ## AI checks
 
-AI checks are AI judge grades and AI test grades that run on Uncoil's model. [Searches by meaning](/docs/observability#search-by-meaning) have their own daily limit (20 a day per project on Free, 200 on paid plans) and are not counted. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+AI checks are AI judge grades and AI test grades that run on Uncoil's model. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+
+### Turning Uncoil's AI on
+
+AI on Uncoil's own key is off for a project until its owner or an admin turns it on. The switch is in the Assistant and in **Project settings → LLM Connections**, and it names the company that gets the text and where it runs. Today that is OpenAI, in the United States. It covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant.
+
+While it is off, nothing is sent to that AI and no AI checks are used. The ready-made Ask AI questions, code rules and word search don't need it. You can turn it off again at any time, and each change is in the audit log. If we move to another company or region, it is off again until an owner or admin agrees to the new one.
+
+A project with its own AI key doesn't need the switch. Its text goes to the company you picked.
+
+### What each plan includes
 
 | Plan | Included AI checks |
 | --- | --- |
@@ -130,7 +140,7 @@ Extra AI checks (monthly levels and one-time top-ups) aren't for sale right now.
 
 ### Monthly AI budget
 
-All use of Uncoil's own model key, on every plan, draws from one monthly budget shared by all projects. That covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words or by meaning, and the Assistant. Before a call, Uncoil sets aside the most that call could cost. When the answer is back, only the real cost stays booked.
+All use of Uncoil's own model key, on every plan, draws from one monthly budget shared by all projects. That covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant. Before a call, Uncoil sets aside the most that call could cost. When the answer is back, only the real cost stays booked.
 
 If the budget runs out, these features pause until the 1st of the next month (UTC) and say so. It is our limit, not yours, so no AI checks are used, on the plan or on top-ups. Tracing, code rules, word search and everything on your own AI key keep working.
 
