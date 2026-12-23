@@ -77,6 +77,8 @@ Pipecat has no step for a tool, so Uncoil reads the call and its result from the
 
 When the model is down and nothing answers what the caller said last, the call is marked as failed. A call where a retry or a backup model answered is not.
 
+Pipecat's Anthropic, Google and Bedrock services don't report a failed model request as failed. With those, look for an `llm` step without an answer.
+
 ## See why a tool failed
 
 When a tool raises, Pipecat tells the model only that it failed, and the reason stays in your own log. To see the reason in Uncoil, catch the error and return it as the result:
