@@ -85,7 +85,7 @@ def handle_message(question, customer_id, chat_id):
     return traced(question)
 ```
 
-Every model and tool call recorded inside the run gets the same ids, so you don't set them again. The run then shows under that customer on the **Users** page, with their cost and failed runs, and the runs of one chat line up on the **Sessions** page. Keep the same `sessionId` for every message of a chat.
+The model and tool calls inside belong to that run, so you don't set the ids on them. The run shows under that customer on the **Users** page, with their cost and failed runs, and the runs of one chat line up on the **Sessions** page. Keep the same `sessionId` for every message of a chat.
 
 If `runAgent` is already wrapped once with `traceAgent` or `@trace_agent`, remove that wrap. With both, each request gives two runs, and the one with the model and tool calls has no ids.
 
