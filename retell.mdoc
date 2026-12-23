@@ -100,6 +100,17 @@ Each reply of the agent is a step and so is each tool. A 20-reply call with 3 to
 
 Uncoil does not take over the caller's and agent's phone number fields, the recording links or the dynamic variables. A number the caller says out loud, or that is sent to a tool, is part of the text. What callers say goes through the project's [redaction rules](/docs/redaction). The agent's data storage setting in Retell is followed: with personal details excluded, Uncoil stores Retell's cleaned transcript and leaves out the call summary, which has no cleaned version, and with basic attributes only it stores no text. Without text, a failed booking can't be seen.
 
+## Delete a caller's data
+
+Every step of a call carries Retell's call id as its session id, so you can delete one call at a time. You need to be an admin of the project.
+
+1. In Retell, open **Call History**, filter by the caller's phone number and copy the session ID of each call. Do this before you delete anything there, because Uncoil doesn't store the phone number field and can't look a caller up by it.
+2. In Uncoil, open the project's **Settings**, choose the **Data** tab and go to **Delete one person's data**. Pick **Session id**, paste the id and press **Find their runs**.
+3. Type the id again and the word `DELETE`, then confirm. Repeat this for each call.
+4. Delete the call in Retell as well, and in every other place your webhook sends it. Uncoil only deletes its own copy.
+
+[Delete one person's data](/docs/export#delete-one-persons-data) lists what is removed and what stays.
+
 ## If a call does not show up
 
 | Answer | Reason |
