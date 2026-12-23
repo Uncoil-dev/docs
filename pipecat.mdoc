@@ -1,0 +1,103 @@
+---
+slug: pipecat
+title: Pipecat voice agents
+description: Send Pipecat calls to Uncoil over OpenTelemetry and read each call as a conversation.
+section: Instrument
+order: 5
+contentType: guide
+---
+
+# Pipecat voice agents
+
+Pipecat can report every call over OpenTelemetry. Point its tracing at Uncoil and each call becomes one run with the caller's words, the replies, the model requests and the tool calls. You don't need the Uncoil SDK.
+
+## Set it up
+
+Install Pipecat's tracing extra and the exporter:
+
+```bash
+pip install "pipecat-ai[tracing]" opentelemetry-exporter-otlp-proto-http
+```
+
+Set `UNCOIL_API_KEY`, then set up tracing once, before you build the pipeline:
+
+```python
+import os
+
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from pipecat.utils.tracing.setup import setup_tracing
+
+setup_tracing(
+    service_name="sales-bot",
+    exporter=OTLPSpanExporter(
+        endpoint="https://eu.cloud.uncoil.dev/api/otel",
+        headers={"Authorization": f"Bearer {os.environ['UNCOIL_API_KEY']}"},
+    ),
+)
+```
+
+Use `https://us.cloud.uncoil.dev/api/otel` for a US key. The run gets the service name, so give each agent its own.
+
+Turn tracing on for the pipeline, together with the metrics that hold the token counts:
+
+```python
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+
+worker = PipelineWorker(
+    pipeline,
+    params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+    enable_tracing=True,
+    conversation_id=call_id,
+)
+```
+
+`conversation_id` is optional. It becomes the run's session, so pass your phone provider's call id if you want to find a call by it.
+
+If your process stops when the call ends, send the last steps first:
+
+```python
+from opentelemetry import trace
+
+trace.get_tracer_provider().force_flush()
+```
+
+This setup was tested with Pipecat 1.19.0.
+
+## What a call looks like
+
+| Step | What it shows |
+| --- | --- |
+| `turn 1`, `turn 2` | How long the caller waited for an answer, and whether the turn was cut short |
+| `stt` | What the caller said, as the speech-to-text heard it |
+| `llm` | One model request with its messages, answer, tokens, cost and time to first token |
+| The tool's name | The tool's arguments and result. A tool that raised is shown as failed |
+| `tts` | The text that was sent to be spoken |
+
+Pipecat has no step for a tool, so Uncoil reads the call and its result from the next model request. That is why a tool shows no duration, and why a tool that ends the call, with no model request after it, is not shown.
+
+When the model is down and nothing answers what the caller said last, the call is marked as failed. A call where a retry or a backup model answered is not.
+
+## See why a tool failed
+
+When a tool raises, Pipecat tells the model only that it failed, and the reason stays in your own log. To see the reason in Uncoil, catch the error and return it as the result:
+
+```python
+async def look_up_price(params):
+    try:
+        price = await prices.get(params.arguments["sku"])
+    except Exception as error:
+        await params.result_callback({"error": str(error)})
+        return
+    await params.result_callback({"price": price})
+```
+
+The step then shows your error text as its result. It is not marked as failed, because the tool did return something. The model reads the same text, so leave out anything the caller should not hear.
+
+## What is not recorded
+
+- Audio. Only text and timing are sent.
+- The cost of speech-to-text and voice. The run's cost is the model's cost.
+
+The project's [redaction rules](/docs/redaction) apply to all text that arrives.
+
+If a call does not appear, see [Troubleshooting](/docs/troubleshooting).
