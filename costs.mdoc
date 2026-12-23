@@ -69,6 +69,8 @@ Cached input tokens are priced at cache rates. When a step says how many input t
 
 Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Models that are not on the list, such as Claude 3.5 Sonnet, get no price. GovCloud has its own rates, so add your own price under **Model Definitions** for calls you make there.
 
+On Claude models with a published fast mode price, such as Claude Opus 5.6, a fast call costs twice the list price, cached tokens included. On other Claude models a fast call shows **cost unknown** unless you send its cost or save your own price. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
+
 ### See the token split and cache hits
 
 Open a trace and select an LLM step. When the step reports cache counts, its details list fresh input, cache read and cache write tokens, and the cache hit rate: the share of that step's input tokens read from the cache. The trace header shows the same rate for the whole run (for example "72% cached"); hover it for the full split of fresh input, cache read, cache write and output. Steps that report no cache counts show none of these rows.

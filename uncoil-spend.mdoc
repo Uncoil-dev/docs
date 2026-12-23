@@ -22,7 +22,7 @@ A plain total tells you the bill, not the cause. After the table, `uncoil-spend`
 
 | Flag | What happened |
 | --- | --- |
-| `cold-cache` | You were idle for more than five minutes, the prompt cache expired, and the whole conversation was written to the cache again. The amount shown is the extra you paid over a cache read. |
+| `cold-cache` | Claude Code only. You were idle for more than five minutes, the prompt cache expired, and the whole conversation was written to the cache again. The amount shown is the extra you paid over a cache read. |
 | `big-context` | Some calls carried more than 150k tokens of context. Every one of them reads all of it again. Running `/compact` earlier helps. |
 | `subagents` | Subagents made up a quarter or more of the session. |
 
@@ -44,7 +44,7 @@ A repo is the folder that holds `.git` above the folder the session ran in.
 
 ## How costs are worked out
 
-Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model with no known price counts as $0 and is named in the output.
+Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price, or twice the input price when Claude keeps them for an hour. OpenAI models before GPT-5.6 have no extra charge for cache writes. Models that charge more for long prompts are priced that way, and fast mode calls cost twice the normal price on Claude models with a published fast mode price. The calls that summarize a Claude Code conversation (`/compact`) are counted. Web searches and small calls such as session titles are not, because Claude Code does not keep their usage in its logs. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model without a confirmed price shows as unknown, is named in the output and is left out of the total.
 
 ## Send the history to Uncoil
 
@@ -54,6 +54,6 @@ To keep the history and share it with your team, add `--send` with a project API
 UNCOIL_API_KEY=uncoil_sk_live_... npx uncoil-spend --send --days 30
 ```
 
-Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn is updated rather than counted twice.
+Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn shows once. The tool also leaves out work that Claude Code plugin 0.3.1 or older stored under other ids. It needs the plugin's list of sent turns in `~/.claude/uncoil-state` for that, so run it on the same computer. That work is also left out when you send to a different Uncoil project than the plugin used.
 
 The source is in the [Uncoil skill repository](https://github.com/Uncoil-dev/skill/tree/main/spend).
