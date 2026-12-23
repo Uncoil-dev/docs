@@ -101,9 +101,19 @@ In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. 
 
 ### Catch green runs that look wrong
 
-A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
+A run can finish without an error and still give a wrong answer. The **Green run looks wrong** template is an AI judge that reads the whole run: the conversation the model was given, every tool step with what it returned, and the final answer. It fails a run when the answer says something the run shows to be wrong:
 
-Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
+- It says it did something, such as a refund or a booking, but the step for it was refused or failed, or no step did it.
+- A date, amount, status or name contradicts what a tool returned.
+- The answer is empty or cut off, holds an error message or placeholder text, or answers a different question.
+
+An honest "that is not possible" passes when the steps support it. So does a detail that no step mentions, because the agent may know it from elsewhere.
+
+Turn it on under **Evaluators**: choose **New evaluator**, then **AI judge**, then the template. It starts with every finished run, at most 50 a day, and you can change both. Whatever rule it is saved with, it only grades runs that finished without an error. It needs a model: your own key under **Settings**, **LLM Connections**, your own coding agent, or Uncoil's AI. Each grade on Uncoil's model key is one AI check and counts toward the same limits as every other AI judge.
+
+A failed run is listed on the **Failures** page as a possible wrong answer, with the judge's reason, unless that page already lists the run for another reason. It also counts for an alert rule that watches **Wrong answers**, and it shows under **Failing examples** on the evaluator page. "Possible" is meant literally: a judge can be wrong, so read the answer before you act on it. To see how often it agrees with you, use **Compare with my labels**.
+
+For long runs the judge reads the newest 25 tool steps and shortens long texts. Emails, phone and card numbers, birth dates and keys are hidden before anything is sent to a model. If your agent does not record its tool calls as steps, the judge reads the last model call instead and has less to go on.
 
 ### A passed run with a failed check
 
