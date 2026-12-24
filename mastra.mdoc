@@ -13,7 +13,14 @@ The TypeScript SDK includes `UncoilMastraExporter`, which implements Mastra's `O
 
 ## Set it up
 
-Install the SDK and set your key, then add the exporter:
+Install the SDK and Mastra's observability package, and set your key:
+
+```bash
+npm install @uncoil.dev/sdk @mastra/core @mastra/observability
+export UNCOIL_API_KEY=uncoil_sk_live_...
+```
+
+Then add the exporter to the Mastra instance that holds your agents:
 
 ```ts
 import { Mastra } from "@mastra/core";
@@ -21,13 +28,18 @@ import { Observability } from "@mastra/observability";
 import { UncoilMastraExporter } from "@uncoil.dev/sdk";
 
 export const mastra = new Mastra({
+  agents: { support }, // your own agents
   observability: new Observability({
     configs: {
-      default: { serviceName: "my-app", exporters: [new UncoilMastraExporter()] },
+      default: { serviceName: "my-app", exporters: [new UncoilMastraExporter() as never] },
     },
   }),
 });
 ```
+
+The current SDK types do not match Mastra's exporter type, so TypeScript needs the `as never`. Leave it out in plain JavaScript.
+
+Call the agent through the `mastra` object, for example `mastra.getAgent("support").generate("Hello")`. An agent you call on its own does not go through the exporter. Leave out `traceAgent` and `traceTools` for the same agent, or its steps are recorded twice.
 
 The exporter reads `UNCOIL_API_KEY` like the rest of the SDK. Pass `{ client }` to use a custom `UncoilClient`.
 
@@ -46,5 +58,9 @@ Mastra's internal chunk, inference and processor spans are not sent; their child
 ## Options
 
 The exporter takes the same options as the other integrations: `captureInput`, `captureOutput`, `calculateCost` and `name`. For example, `new UncoilMastraExporter({ captureInput: false })` keeps prompts out of Uncoil.
+
+## Stop a run at a limit
+
+The exporter alone cannot stop an agent. Set `defaultOptions: mastraGuard` on the agent, so a [Spend Guard](/docs/spend-guard#mastra) limit ends the run.
 
 If a trace does not appear, run `npx uncoil doctor`. See [Troubleshooting](/docs/troubleshooting).

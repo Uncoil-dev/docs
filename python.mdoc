@@ -39,6 +39,8 @@ uncoil login
 
 It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` or `--region us`, `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
 
+Signing in to an existing project replaces its key, so another computer or server using the old key stops recording. To run the same project in two places, copy the key instead. See [Use a second computer](/docs/cli#use-a-second-computer).
+
 Configure the rest on the decorator:
 
 ```python
@@ -51,7 +53,7 @@ def answer(question: str):
 
 The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer.
 
-Each call of the decorated function is one trace. A key belongs to one region, EU or US, and the client refuses a mismatched configuration instead of sending data to the wrong place.
+Each call of the decorated function is one trace. A key belongs to one region (only the EU is open today), and the client refuses a mismatched configuration instead of sending data to the wrong place.
 
 ## Check your setup
 
@@ -133,9 +135,35 @@ def answer(question):
 
 `type` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. Exceptions are recorded with their type and message and then raised again. `observe` also accepts `name`, `capture_input=False` and `capture_output=False` when arguments or results should stay out of the trace.
 
+## Trace tools that run in parallel
+
+Tools started with `asyncio.gather` or `asyncio.to_thread` stay in the run on their own. A `ThreadPoolExecutor` is different: Python does not tell its threads which run is current. Without help, each tool ends up in a run of its own, without the session or user, and the agent's run looks incomplete and too cheap.
+
+Wrap the function you hand to the pool with `in_current_run`. This needs SDK 0.9.0 or newer.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+@uncoil.trace_agent(session_id="session-42")
+def answer(question):
+    queries = plan_queries(question)
+    with ThreadPoolExecutor() as pool:
+        return list(pool.map(uncoil.in_current_run(search_docs), queries))
+```
+
+- It also works with `pool.submit(uncoil.in_current_run(search_docs), query)`, `threading.Thread(target=uncoil.in_current_run(work))` and `loop.run_in_executor`.
+- Call it inside the agent, where you hand over the work. The steps hang from the step that is open at that moment. A function wrapped outside a run, for example at import time, is left as it is.
+- `max_steps` and the [Spend Guard](/docs/spend-guard) count these steps too, so a limit can now stop a tool in a thread. The error comes back through `result()` or `map`, like any other error.
+- Runs can share one pool. Each thread gets its own values back after every call, so steps never land in another run.
+- Wait for the results before the agent returns, because the run ends at that point. If a limit stops work that is still going after that, the finished run changes to failed.
+
+Uncoil does not patch Python's thread pools. A background job that your agent starts and leaves running would otherwise be counted in that run for as long as it lives, so you choose which work belongs to the run.
+
+A `ProcessPoolExecutor` runs in other processes and is not covered. A generator function, or a lambda that returns a coroutine, is not covered either: its code runs after the call has returned. Wrap a function that reads the generator to the end instead.
+
 ## Trace an agent that streams
 
-An agent that streams its answer with `yield` is one run, async or not. The run stays open until the stream ends, with every model call and tool inside it, also when a web framework such as FastAPI reads the stream. This needs a version newer than 0.8.1.
+An agent that streams its answer with `yield` is one run, async or not. The run stays open until the stream ends, with every model call and tool inside it, also when a web framework such as FastAPI reads the stream. This needs SDK 0.9.0 or newer.
 
 ```python
 @uncoil.trace_agent()
@@ -150,11 +178,55 @@ A timeout around the code that reads an async stream, such as `asyncio.wait_for`
 
 A normal generator agent starts when its first item is read, so wrong arguments raise an error at that point and not at the call.
 
-Decorate the function that has the `yield` in it. A function that only returns another generator ends its run at once.
+### Agents that return a stream
+
+An agent that returns a stream made elsewhere is one run too. That can be a generator, or a FastAPI or Starlette `StreamingResponse`. This also needs SDK 0.9.0 or newer.
+
+```python
+@app.post("/chat")
+@uncoil.trace_agent()
+async def chat(question: str):
+    return StreamingResponse(stream_model(question), media_type="text/event-stream")
+```
+
+You get the same response object back, with the same status, headers and chunks, and each chunk is passed on as it comes. The run's output is the text of the answer. For audio, images and other data it is the type and size.
+
+A tool that breaks while the answer is sent fails the run. When the browser tab is closed, the agent's work is cancelled and the run ends as completed with `cancelled: true`. A stream that nobody reads ends its run when Python drops it.
+
+On a host that may freeze your app after the answer, such as a serverless one, call `uncoil.flush()` before you return the stream. The end of the answer then waits until the run's last spans are sent, for up to 2 seconds. The chunks are not delayed. If the reader leaves early nothing waits, and those spans are only sent if the app runs again.
+
+### Flask and Django
+
+Streamed answers of Flask and Django are one run in the same way, in sync and async views. This also needs SDK 0.9.0 or newer.
+
+```python
+# Flask
+@app.post("/chat")
+@uncoil.trace_agent()
+def chat():
+    question = request.json["question"]
+    return Response(stream_model(question), mimetype="text/event-stream")
+```
+
+```python
+# Django
+def chat(request):
+    return answer(request.POST["question"])
+
+@uncoil.trace_agent()
+def answer(question):
+    return StreamingHttpResponse(stream_model(question), content_type="text/event-stream")
+```
+
+A Flask view may also return the generator itself, alone or with a status and headers, and `stream_with_context` works too. Files from `send_file` and `FileResponse` are left alone, and their run ends at once.
+
+After `uncoil.flush()`, the end of the answer can wait for up to 2 seconds here too. When a normal (not async) view returns a response object, the wait comes while the server closes the response. Over HTTP/1.1 the visitor then usually has the whole answer already. Over HTTP/1.0, which some proxies use, the connection closes after the wait. A server worker that handles one request at a time is busy until then.
+
+For other frameworks, decorate the generator that writes the answer.
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs a version newer than 0.8.1.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs a version newer than SDK 0.9.0.
 
 ```python
 @uncoil.trace_agent(name="researcher")
@@ -170,7 +242,7 @@ If the inner agent fails and the outer one carries on, the inner step shows the 
 
 These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended. So is one started in a plain thread, because Python does not tell a new thread which run is current.
 
-Before you upgrade from 0.8.1 or older, set `separate_run=True` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
+Before you upgrade from 0.9.0 or older, set `separate_run=True` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
 
 ## Stop runaway loops
 
@@ -191,26 +263,35 @@ except uncoil.StepLimitError:
 
 ## Record finished calls directly
 
+When you already have the numbers, record a finished call without wrapping it. Do it inside a `trace_agent` function, so the calls belong to that run:
+
 ```python
-from uncoil import llm_call, tool_call
+import uncoil
 
-llm_call(
-    input_data=question,
-    output_data=reply.text,
-    model_id="your-model-id",
-    cost_usd=0.002,
-    latency_ms=800,
-    input_tokens=reply.usage.input,
-    output_tokens=reply.usage.output,
-)
+@uncoil.trace_agent(name="support-agent")
+def answer(question):
+    results = search(question)
+    uncoil.tool_call(
+        tool_name="web_search",
+        input_data={"q": question},
+        output_data=results,
+        latency_ms=1200,
+    )
 
-tool_call(
-    tool_name="web_search",
-    input_data={"q": question},
-    output_data=results,
-    latency_ms=1200,
-)
+    reply = call_model(question, results)
+    uncoil.llm_call(
+        input_data=question,
+        output_data=reply.text,
+        model_id="your-model-id",
+        cost_usd=0.002,
+        latency_ms=800,
+        input_tokens=reply.usage.input,
+        output_tokens=reply.usage.output,
+    )
+    return reply.text
 ```
+
+Outside a run the calls have nothing to attach to, and every such call in the project ends up in one run called `unknown`.
 
 ## Wrap provider clients
 
@@ -233,13 +314,15 @@ response = index.as_query_engine().query("What changed in the refund policy?")
 
 Inputs and outputs have obvious secrets removed and are capped at 10,000 characters. Do not record anything you would not want stored. Delivery problems never interrupt your agent.
 
-Spans are queued and sent from a background thread, so tracing does not wait on the network. Spans still queued when the program exits get up to two seconds to send. In serverless handlers, or anywhere the process is frozen or stopped right after a request, send what is queued before returning:
+Spans are queued and sent from background threads, so tracing does not wait on the network. When the program exits, queued spans are sent for up to 5 seconds, or until Uncoil accepts nothing for two seconds. In serverless handlers, or anywhere the process is frozen or stopped right after a request, send what is queued before returning:
 
 ```python
 uncoil.flush(timeout=5)  # returns False if spans were still waiting after 5 seconds
 ```
 
 `client.flush()` does the same for one client. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
+
+A run can go over your plan's spans per minute. The rest then wait and are sent when the minute is over, and you get one `rate_limited` warning. If the pause is longer than the `flush` timeout, `flush` returns `False` at once. See [when a run is over the per-minute limit](/docs/troubleshooting#a-run-over-the-per-minute-limit).
 
 ## Feedback, scores and prompts
 
@@ -281,19 +364,28 @@ client = uncoil.UncoilClient(
 
 Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are shown in the trace viewer. This needs SDK 0.9.0 or newer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
 ## Runtime policy, helpers and errors
 
 These names are exported from `uncoil` alongside the client:
 
-- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking.
-- `CostCeilingExceeded` is raised when a cost limit stops a call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
+- `RuntimePolicy` sets limits for a call: `max_cost_per_run`, `max_cost_per_day`, `max_cost_per_user_per_day`, `fallback_chain`, `max_attempts`, `backoff_ms` and `latency_budget_ms`. It only blocks calls when `enforcement_mode="enforce"`; the default `"observe"` records without blocking. The cost limits cover only calls made through `client.orchestrate()`. Calls through `wrap_openai` and `wrap_anthropic` skip them, and calls started at the same moment can go past a limit together: see [which cost limit to use](/docs/spend-guard#which-cost-limit-should-i-use).
+- `client.orchestrate(policy, call, model)` calls a model, retries it, and moves on to the next model in `fallback_chain`. Each try is a step, so a failed one stays visible with its error. See [how the run ends](#how-a-run-with-retries-ends).
+- `CostCeilingExceeded` is raised when a cost limit stops an `orchestrate()` call. It carries `ceiling` and `current_cost` in USD, and `daily`. `LatencyBudgetExceeded` is raised when a call goes over its latency budget.
 - `CancellationToken` is passed to your call function so it can stop early. Check `token.is_cancelled`, or call `token.check()` in long loops.
 - `current_run_id()` and `current_span_id()` return the ids of the run and step you are inside.
 - `build_redactor(pii=True, patterns=None, fn=None)` builds the clean-up the client applies to prompts and answers.
 - `sample_bucket(run_id)` returns a stable number from 0 to 1 for a run id. The run is kept when it is below `sample_rate`.
 - `load_uncoil_env()` copies `UNCOIL_*` lines from `.env.local` and `.env` into the environment. Values already set win.
+
+### How a run with retries ends
+
+A failed try in `orchestrate()` does not fail the run while another model can still answer, and no failed-run email goes out for it. How the run ends depends on where you call it:
+
+- Outside a run, one call is one run. It ends as completed when any model answers and as failed when none does.
+- Inside an agent, the agent decides. If the agent catches the error and carries on, the run is completed.
+- With your own run id, the call can fail the run when no model answers, but it never completes it, because more steps may follow.
 
 ## Turn off, debug and defaults
 
@@ -301,9 +393,9 @@ These `UncoilClient` options, and the environment variables behind them, change 
 
 - `enabled=False` makes the client a no-op. Your code still runs, but nothing is sent and no key is needed. To do this without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. The argument wins over the variable, and the variable is read when the client is created.
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
-- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
-- `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
-- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it, so the next start sends spans a crash or network outage left behind. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line. The passing-run line needs SDK 0.9.0 or newer.
+- `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default: spans are sent for up to 5 seconds, or until Uncoil accepts nothing for two seconds.
+- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it, so the next start sends spans a crash or network outage left behind. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped. This needs SDK 0.9.0 or newer.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal

@@ -11,7 +11,7 @@ contentType: quickstart
 
 Uncoil connects the model calls, tool calls, prompts, costs, failures, and evaluation signals inside an agent run. This guide takes you from an empty project to one useful trace in the dashboard. Plan on about five minutes.
 
-You need an Uncoil project and its API key. The key belongs to one region, EU or US, so create the project in the region where you want your data stored. See [Choose an Uncoil Cloud region](/docs/data-regions) if you are unsure.
+You need an Uncoil project and its API key. Projects and keys are in the EU region, the only one open today. See [data regions](/docs/data-regions) for where each kind of data is stored.
 
 ## 1. Install the SDK
 
@@ -27,7 +27,7 @@ pip install uncoil-sdk
 
 ## 2. Set your API key
 
-The quickest way is to sign in from the terminal. It opens your browser, asks you to pick a project and confirm the code shown in the terminal, then saves the key to `.env.local` in the current folder. The key is never printed.
+The quickest way is to sign in from the terminal. It opens your browser, asks you to pick a project and confirm the code shown in the terminal, then saves the key to `.env.local` in the current folder. The key is never printed. If you had a project's setup page open in the same browser and it has no data yet, that project is already selected.
 
 ```bash
 npx @uncoil.dev/sdk login
@@ -41,6 +41,8 @@ uncoil login
 ```
 
 On a remote machine or in CI, add `--no-browser` and open the printed address on any device. The `npx` command needs Node 18 or newer. See [CLI workflows](/docs/cli) for every option.
+
+> Already signed in on another computer or server? A project has one key, and signing in to the same project again replaces it, so the other one stops recording. Copy the key across instead. See [Use a second computer](/docs/cli#use-a-second-computer).
 
 Or copy a key from the API keys page and keep it in a server-side environment variable. The SDK reads `UNCOIL_API_KEY` automatically, so you do not need to pass it in code. When the variable is unset, both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the working folder, so a key saved by `login` works with plain `node` or `python`.
 
@@ -90,7 +92,27 @@ export const answer = traceAgent(
 await answer("Where is my order?");
 ```
 
-Replace `searchDocs` and `callModel` with your own functions. If you already use the OpenAI or Anthropic SDK, you can skip the manual `span` calls and wrap the client once instead. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
+In Python, the same run looks like this:
+
+```python
+import uncoil
+
+
+@uncoil.trace_agent(name="support-agent", environment="development", release="quickstart")
+def answer(question: str):
+    with uncoil.span("search-docs", type="tool", input=question):
+        docs = search_docs(question)
+
+    with uncoil.span("chat", type="llm", input=question) as step:
+        reply = call_model(question, docs)
+        step.set(model="your-model-id", input_tokens=reply.usage.input, output_tokens=reply.usage.output)
+    return reply.text
+
+
+answer("Where is my order?")
+```
+
+Replace `searchDocs` and `callModel` (`search_docs` and `call_model` in Python) with your own functions. If you already use the OpenAI or Anthropic SDK, you can skip the manual `span` calls and wrap the client once instead. See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations).
 
 ## 4. Verify the result
 
@@ -131,6 +153,9 @@ Usually the key is missing, the key and region disagree, or nothing ran inside a
 
 **How long does data take to show up?**
 A healthy first run should appear in the dashboard within a minute. If it does not, see the troubleshooting guide.
+
+**What if my first run fails?**
+The setup page names the step that broke and shows its error message. Press **Open the failed step** to see that step's input and output.
 
 **Which SDK versions do I need?**
 The install commands above take the current release of `@uncoil.dev/sdk` for TypeScript or `uncoil-sdk` for Python, so you do not need to pin a version. The Python package supports Python 3.8 and newer.

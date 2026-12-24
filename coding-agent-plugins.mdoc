@@ -67,11 +67,12 @@ Replies are sent when a session goes idle. The plugin works with OpenCode 1.x pl
 | Setting | Variable | Default |
 | --- | --- | --- |
 | API key | `UNCOIL_API_KEY` | none, so nothing is sent |
-| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
+| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
 | Repo (Codex) | `UNCOIL_REPO` | name of the folder that holds `.git`, sent as a `repo:<name>` tag; empty turns it off |
 | Content (Codex) | `UNCOIL_CODEX_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
+| Content (OpenCode) | `UNCOIL_OPENCODE_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
 | Switch off | `UNCOIL_CODEX_ENABLED=false` or `UNCOIL_OPENCODE_ENABLED=false` | on |
 
 The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_CODEX_MAX_CHARS` and `UNCOIL_CODEX_DEBUG`. With full content, each prompt, answer and tool output is cut at 20,000 characters.
@@ -82,7 +83,7 @@ On the **Costs** page, group spend by **Session**, **User** or **Repo** to see w
 
 The Codex plugin sends only the model, tokens, timing, tool names and exit codes by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
 
-The OpenCode plugin sends prompts, answers and tool inputs and outputs. Uncoil removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
+The OpenCode plugin also hides prompts, answers and tool text by default. For a failed tool it sends the first line of the error, cut to 200 characters. Set `UNCOIL_OPENCODE_CONTENT=full` to send the text, after the same secrets are replaced. Uncoil then removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)). Plain digits with nothing nearby that says phone or card are stored as sent. Do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
 
 ## Common questions
 

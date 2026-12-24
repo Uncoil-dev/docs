@@ -45,17 +45,17 @@ const runAgent = traceAgent(async (question: string) => callModel(question), {
 Every option is optional. These are the ones you will use most:
 
 - `name`: the trace name shown in the dashboard. Defaults to the function name.
-- `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then the region in the API key, then `"eu"`, so a US key works without extra setup. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
+- `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then the region in the API key, then `"eu"`. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
 - `environment`, `release`, `deploymentId`: compare runs across deployments.
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
-- `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
-- `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, the next start sends what was left. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. In Node.js 20.16 and later, a script that calls `process.exit()` or stops on an uncaught error also sends its last spans: the exit waits for them, for up to 2 seconds. That does not cover feedback and scores, or a process stopped by a signal such as Ctrl+C. Call `flush()` first if you need longer. Pass `false` to turn all of this off.
+- `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, the next start sends what was left. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped. This needs SDK 0.9.0 or newer.
 - `enabled`: set `false` to make the client a no-op. Your code still runs, but nothing is sent and no warnings are printed.
 
 To turn tracing off without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. An explicit `enabled` option wins over the variable, and the variable is read when the client is created.
 
-A key belongs to one region. If the key and the configured region disagree, the client throws `Uncoil API key region mismatch` when it is created, instead of sending data to the wrong place.
+A key belongs to one region. If the key and the configured region disagree, the client warns once with `Uncoil API key region mismatch` and records nothing, instead of sending data to the wrong place. An unknown region or a `host` that is not a full web address does the same. Your agent runs as usual. The one exception is a run that uses `remoteKillSwitch`: it stops, because the switch cannot be checked.
 
 ## Check your setup
 
@@ -126,7 +126,7 @@ export const answer = traceAgent(async (question: string) => {
 
 ## Trace an agent that streams
 
-An agent written as an `async function*` is one run until its stream ends, with every model call and tool inside it. This needs a version newer than 0.8.1.
+An agent written as an `async function*` is one run until its stream ends, with every model call and tool inside it. This needs SDK 0.9.0 or newer.
 
 ```ts
 export const answer = traceAgent(async function* (question: string) {
@@ -136,11 +136,35 @@ export const answer = traceAgent(async function* (question: string) {
 
 If the reader stops early (`break`, or `return()` on the stream), the run ends as completed with what was sent so far and `cancelled: true` in its metadata. A stream that is dropped without either keeps its run open, because JavaScript never tells the agent.
 
-Wrap the function that has the `yield` in it: a function that only returns a stream made elsewhere ends its run at once. `observe()` does not cover async generators. Compile to ES2018 or newer, so the function is still an async generator when it runs.
+Wrap the function that has the `yield` in it: a function that only returns a generator or a bare `ReadableStream` made elsewhere ends its run at once. `observe()` does not cover streams. Compile to ES2018 or newer, so the function is still an async generator when it runs.
+
+### Chat routes that return a Response
+
+An agent that returns a streamed web `Response`, such as a chat route in Next.js, is one run until the body ends. This also needs SDK 0.9.0 or newer.
+
+```ts
+import { after } from "next/server";
+import { flush, traceAgent } from "@uncoil.dev/sdk";
+
+const chat = traceAgent(async function chat(request: Request) {
+  return new Response(streamAnswer(await request.json()), { headers: { "Content-Type": "text/event-stream" } });
+});
+
+export async function POST(request: Request) {
+  after(() => flush()); // on serverless: send the last steps once the answer has been streamed
+  return chat(request);
+}
+```
+
+Your user gets the same status, headers and bytes, and each chunk is passed on as it arrives. The run's output is the text of the body. For audio, images and other data it is the type and size.
+
+An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A stream that nobody reads or cancels keeps its run open.
+
+A response that is not a stream ends its run at once: text, HTML, JSON, bytes, a `Blob`, a form or no body. In Bun these, apart from JSON and an empty body, end their run when the body has been read. A body passed on from `fetch` counts as a stream when its type is an event stream or JSON lines.
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs a version newer than 0.8.1.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs a version newer than SDK 0.9.0.
 
 ```ts
 const research = traceAgent(async (topic: string) => searchDocs(topic), { name: "researcher" });
@@ -154,7 +178,7 @@ If the inner agent fails and the outer one carries on, the inner step shows the 
 
 These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended.
 
-Before you upgrade from 0.8.1 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
+Before you upgrade from 0.9.0 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
 
 ## Stop runaway loops
 
@@ -176,30 +200,35 @@ try {
 
 ## Record finished calls directly
 
-When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it:
+When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it. Do it inside a `traceAgent` function, so the calls belong to that run:
 
 ```ts
-import { llmCall, toolCall } from "@uncoil.dev/sdk";
+import { llmCall, toolCall, traceAgent } from "@uncoil.dev/sdk";
 
-await llmCall({
-  input: question,
-  output: reply.text,
-  modelId: "your-model-id",
-  inputTokens: reply.usage.input,
-  outputTokens: reply.usage.output,
-  costUsd: 0.002,
-  latencyMs: 800,
-});
+export const answer = traceAgent(async (question: string) => {
+  const results = await search(question);
+  await toolCall({
+    toolName: "web_search",
+    input: { q: question },
+    output: results,
+    latencyMs: 1200,
+  });
 
-await toolCall({
-  toolName: "web_search",
-  input: { q: question },
-  output: results,
-  latencyMs: 1200,
-});
+  const reply = await callModel(question, results);
+  await llmCall({
+    input: question,
+    output: reply.text,
+    modelId: "your-model-id",
+    inputTokens: reply.usage.input,
+    outputTokens: reply.usage.output,
+    costUsd: 0.002,
+    latencyMs: 800,
+  });
+  return reply.text;
+}, { name: "support-agent" });
 ```
 
-Both calls attach to the step they were made in. Cost is whatever you pass: Uncoil does not guess prices. See [Track model cost and latency](/docs/costs).
+Both calls attach to the step they were made in. Outside a run they have nothing to attach to, and every such call in the project ends up in one run called `unknown`. Pass `costUsd: 0` to let Uncoil price well-known models from public list prices. See [Track model cost and latency](/docs/costs).
 
 ## Wrap provider clients
 
@@ -233,11 +262,13 @@ await openai.responses.create({ model: process.env.OPENAI_MODEL!, input: "Hello"
 Two helpers cover the rest of an agent. Both take the same options as `init` (`client`, `name`, `captureInput`, `captureOutput`, `calculateCost`):
 
 ```ts
+import { openai } from "@ai-sdk/openai";
 import { wrapLanguageModel } from "ai";
 import { traceTools, uncoilMiddleware } from "@uncoil.dev/sdk";
 
 // Vercel AI SDK: record every model call made through this model.
-const model = wrapLanguageModel({ model: openai("gpt-4o"), middleware: uncoilMiddleware() });
+// TypeScript needs "as never" until the SDK types match the AI SDK's. Leave it out in plain JavaScript.
+const model = wrapLanguageModel({ model: openai("gpt-4o"), middleware: uncoilMiddleware() as never });
 
 // Any plain functions or `{ execute }` tool objects: each call becomes a tool step.
 const tools = traceTools({ searchDocs, sendEmail });
@@ -257,9 +288,9 @@ const client = new UncoilClient({
 
 Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are shown in the trace viewer. This needs SDK 0.9.0 or newer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
-When a run wrapped in `traceAgent` ends in an interactive terminal, the SDK prints a link to it: `Uncoil: run done -> https://…`, or `Uncoil: run failed at step "..." -> https://…` on failure. Both are off in production; set `failureLinks: true` or `false` to choose, or `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
+When a run wrapped in `traceAgent` ends in an interactive terminal, the SDK prints a link to it: `Uncoil: run done -> https://…`, or `Uncoil: run failed at step "..." -> https://…` on failure. Both are off in production; set `failureLinks: true` or `false` to choose, or `UNCOIL_RUN_LINKS=0` to silence only the passing-run line. The passing-run line needs SDK 0.9.0 or newer.
 
 ## Send spans before the process ends
 
@@ -275,7 +306,11 @@ export async function POST(request: Request) {
 }
 ```
 
+For a streamed `Response`, call `flush()` in `after()` as shown above. If you call it before you return, the end of the answer waits until the last steps are sent, for up to 2 seconds. The text itself is not delayed.
+
 `flush(timeoutMs)` changes the wait, and `client.flush()` waits for one client.
+
+A run can go over your plan's spans per minute. The rest then wait and are sent when the minute is over, and you get one `rate_limited` warning. If the pause is longer than the `flush` timeout, `flush` returns `false` at once. See [when a run is over the per-minute limit](/docs/troubleshooting#a-run-over-the-per-minute-limit).
 
 ## List topics from the terminal
 
@@ -285,12 +320,34 @@ npx @uncoil.dev/sdk topics --json
 
 This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.
 
+## Retry and fall back to another model
+
+`client.orchestrate()` calls a model, retries it, and moves on to the next model in `fallbackChain`:
+
+```ts
+const answer = await client.orchestrate({
+  model: "gpt-4o",
+  policy: {
+    enforcementMode: "observe",
+    fallbackChain: ["gpt-4o-mini"],
+    retryPolicy: { maxAttempts: 2, backoffMs: 500, backoffMultiplier: 2, retryableErrors: ["timeout", "5xx", "rate_limit"] },
+  },
+  call: (model, signal) => callModel(model, signal),
+});
+```
+
+Each try is a step, so a failed one stays visible with its error. A failed try does not fail the run while another model can still answer, and no failed-run email goes out for it. How the run ends depends on where you call it:
+
+- Outside a run, one call is one run. It ends as completed when any model answers and as failed when none does.
+- Inside an agent, the agent decides. If the agent catches the error and carries on, the run is completed.
+- With your own run id, the call can fail the run when no model answers, but it never completes it, because more steps may follow.
+
 ## Other exports
 
 | Name | What it is |
 | --- | --- |
 | `SpendGuard`, `SAFE_GUARD` | The guard class behind the `guard` option, and the ready-made safe preset. |
-| `CostCeilingError` | Thrown when a per-run or daily cost ceiling stops a call. |
+| `CostCeilingError` | Thrown when a per-run, daily or per-user cost ceiling stops an `orchestrate()` call. Calls through `wrapOpenAI` and `wrapAnthropic` skip these ceilings. |
 | `currentTraceContext()`, `currentSpanId()` | Read the run and step in progress, for correlating logs. |
 | `defaultClient()`, `uninit()` | The shared client created by `init()`, and a way to turn it off again. |
 | `integrationPayload()` | Trim and clean a value the way built-in integrations do before sending. |

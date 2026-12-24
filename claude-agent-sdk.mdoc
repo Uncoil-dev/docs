@@ -43,13 +43,23 @@ Create one tracer per run.
 | Step | Source | Fields |
 | --- | --- | --- |
 | Tool call | `PreToolUse`, `PostToolUse`, `PostToolUseFailure` hooks | tool name, input, output or error, latency |
-| Model call | each assistant message | model, input and output tokens, stop reason, text |
+| Model call | the assistant messages with the same id | model, input tokens (cached tokens included), output tokens, stop reason, text |
 | Run | the final result message | cost reported by the agent SDK, turn count, session id, error subtype |
 
 Tool calls and model calls are children of the run. A tool the user interrupts is marked cancelled, not failed. If you stop reading the stream early, open steps are marked cancelled.
 
+The run's cost is the total the agent SDK reports. Model calls appear while the agent works, each priced from its tokens. When the run ends, its own step gets the rest of the total, so everything adds up to the reported cost once. If the model calls already cost more than that total, for example with higher prices saved in your project, the run shows the sum of its calls.
+
+A run that stops without a total, such as one that was killed, keeps the steps it already sent and their cost. That cost can read too low, because the agent SDK leaves most output tokens out of its messages until the end.
+
+SDK version 0.8.1 and older add the cost of each model call on top of the total.
+
 ## Options
 
 The tracer accepts the same options as the provider wrappers: `client`, `name`, `capture_input=False` and `capture_output=False`. Redaction and size caps apply.
+
+## Stop a run at a limit
+
+Inside a run with a [Spend Guard](/docs/spend-guard#claude-agent-sdk), the same hooks stop the agent when it reaches a limit. Create the tracer inside the guarded function.
 
 See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the other framework integrations.
