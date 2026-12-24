@@ -69,7 +69,7 @@ Both sides come from one setup: the same environment, trace name and step. The s
 
 If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare". The JSON then has 0 for the run counts and `false` for `latestRunFailed`, which say nothing about the fix. If the error did not happen before the fix, or had already stopped in the stretch right before it, there is no setup to compare. Then the counts cover every run in the project, and the answer is "No earlier failures to compare", "Still failing" or, while a run that hit the error is still going, "Too early to tell".
 
-The answer is one of these. In the JSON, `status` is `fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline`, `not_comparable` or `recovered`, `error_gone`, in the order of the table.
+The answer is one of these. In the JSON, `status` is `fixed`, `error_gone`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline`, `not_comparable` or `recovered`, in the order of the table.
 
 | Status | Meaning |
 | --- | --- |
