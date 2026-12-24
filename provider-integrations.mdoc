@@ -119,7 +119,7 @@ reply = client.models.generate_content(model="gemini-3.8-flash", contents="Hello
 
 ## What is recorded
 
-Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata.
+Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata. For the OpenAI Agents SDK, most prompts and tool inputs are not recorded, so the input of those steps can be empty.
 
 Supported calls:
 
