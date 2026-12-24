@@ -68,7 +68,7 @@ Runs with neither `run_end` nor `error` show as running.
 
 ## Limits
 
-- **One span per request.** The endpoint does not take batches. To send many spans in one request, use OTLP HTTP JSON at `/api/otel`. See [Integrations](/docs/integrations).
+- **One span per request.** The endpoint does not take batches. To send many spans in one request, use OTLP over HTTP (JSON or protobuf) at `/api/otel`. See [Integrations](/docs/integrations).
 - **Request size:** up to 1 MB. Larger bodies are refused with `413`.
 - **Free plan span size:** spans over 256 KB are trimmed, not refused. Input and output keep up to 64 KB of text each, and a note marks where the text was cut.
 - **Rate:** Free projects can send 300 spans per minute. Paid projects can send 6,000 per minute.
@@ -87,7 +87,7 @@ Errors are JSON with an `error` message, and some include a `code`.
 | `413` | The body is over 1 MB. | Send smaller inputs and outputs, or split the work into more spans. |
 | `422` | The body is not valid JSON, or a field is missing or has the wrong type. | Fix the field named in `error`. Do not retry unchanged. |
 | `429` with code `rate_limit_exceeded` | Too many spans this minute. | Wait for the `Retry-After` seconds, then retry. The response carries the same `X-RateLimit-*` headers, with `X-RateLimit-Remaining` at `0`. |
-| `429` with code `daily_limit_reached` or `plan_limit_reached` | The project reached its daily or monthly span limit. | Wait for `Retry-After`, or upgrade from the `upgradeUrl` in the response. |
+| `429` with code `daily_limit_reached` or `plan_limit_reached` | The account reached its daily or monthly span limit. | Upgrade from the `upgradeUrl` in the response, or wait until the limit resets: `retryAfterSeconds` in the body says when. `Retry-After` is 60 seconds at most, so a client that waits for it notices an upgrade within about a minute. |
 | `503` | Storage or the quota service is briefly unavailable. | Retry the same span. `Retry-After` gives the wait when it is set. |
 
 After a `429` or `503`, retry the same span with the same `spanId`.

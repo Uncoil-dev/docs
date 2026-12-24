@@ -144,30 +144,35 @@ try {
 
 ## Record finished calls directly
 
-When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it:
+When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it. Do it inside a `traceAgent` function, so the calls belong to that run:
 
 ```ts
-import { llmCall, toolCall } from "@uncoil.dev/sdk";
+import { llmCall, toolCall, traceAgent } from "@uncoil.dev/sdk";
 
-await llmCall({
-  input: question,
-  output: reply.text,
-  modelId: "your-model-id",
-  inputTokens: reply.usage.input,
-  outputTokens: reply.usage.output,
-  costUsd: 0.002,
-  latencyMs: 800,
-});
+export const answer = traceAgent(async (question: string) => {
+  const results = await search(question);
+  await toolCall({
+    toolName: "web_search",
+    input: { q: question },
+    output: results,
+    latencyMs: 1200,
+  });
 
-await toolCall({
-  toolName: "web_search",
-  input: { q: question },
-  output: results,
-  latencyMs: 1200,
-});
+  const reply = await callModel(question, results);
+  await llmCall({
+    input: question,
+    output: reply.text,
+    modelId: "your-model-id",
+    inputTokens: reply.usage.input,
+    outputTokens: reply.usage.output,
+    costUsd: 0.002,
+    latencyMs: 800,
+  });
+  return reply.text;
+}, { name: "support-agent" });
 ```
 
-Both calls attach to the step they were made in. Cost is whatever you pass: Uncoil does not guess prices. See [Track model cost and latency](/docs/costs).
+Both calls attach to the step they were made in. Outside a run they have nothing to attach to, and every such call in the project ends up in one run called `unknown`. Pass `costUsd: 0` to let Uncoil price well-known models from public list prices. See [Track model cost and latency](/docs/costs).
 
 ## Wrap provider clients
 

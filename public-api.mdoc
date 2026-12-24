@@ -33,7 +33,7 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/ingest` | Send one span in Uncoil's native JSON format. |
-| `POST` | `/api/otel` | Send spans as OTLP HTTP JSON (`resourceSpans`). |
+| `POST` | `/api/otel` | Send spans as OTLP over HTTP, JSON (`resourceSpans`) or protobuf. |
 | `POST` | `/api/feedback` | Attach feedback or a named score to a trace. |
 | `GET` | `/api/prompts/{name}` | Fetch the prompt version deployed to an environment. |
 | `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
