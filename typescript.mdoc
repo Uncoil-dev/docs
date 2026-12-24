@@ -156,7 +156,7 @@ export async function POST(request: Request) {
 }
 ```
 
-Your user gets the same status, headers and bytes, and each chunk is passed on as it arrives. The run's output is the text of the body. For audio, images and other data it is the type and size.
+Your user gets the same status, headers and bytes, and each chunk is passed on as it arrives. By default the run's output is the type and size of the body, and an error in the stream sends only its type. Set `UNCOIL_CAPTURE_ALL_TEXT=true` to record the text of the answer and the full error message. For audio, images and other data the output is always the type and size.
 
 An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A stream that nobody reads or cancels keeps its run open.
 
