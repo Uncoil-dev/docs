@@ -44,7 +44,7 @@ A rule has these settings:
 - **Environment.** Optional. When set, only runs from that environment are counted.
 - **Destinations.** At least one of email, Slack, a webhook, or PagerDuty.
 
-The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. A project can have up to 25 rules.
+The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. It replays the check every five minutes and tells you how many times the rule would have gone off, or that the limit was never crossed. It reads up to 2,000 recent runs. If your project has more than that in seven days, the preview says since when it checked. A project can have up to 25 rules.
 
 ## Choose where alerts go
 
