@@ -50,7 +50,7 @@ You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json
 
 Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
 
-Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the input price.
+Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the cache prices you saved, or at the input price where you left them blank.
 
 ## See where the money goes
 
@@ -77,7 +77,7 @@ To check spend without an account first, run the free [uncoil-spend](/docs/uncoi
 | Setting | Variable | Default |
 | --- | --- | --- |
 | API key | `UNCOIL_API_KEY` | none, so nothing is sent |
-| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
+| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
 | Repo | `UNCOIL_REPO` | name of the folder that holds `.git`; empty turns it off |

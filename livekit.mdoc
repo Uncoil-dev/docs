@@ -1,0 +1,146 @@
+---
+slug: livekit
+title: LiveKit voice agents
+description: Send LiveKit Agents calls to Uncoil over OpenTelemetry and read each call as a conversation.
+section: Instrument
+order: 5
+contentType: guide
+---
+
+# LiveKit voice agents
+
+LiveKit Agents reports every call over OpenTelemetry. Point its tracer at Uncoil and each call becomes one run with the caller's words, the replies, the model requests and the tool calls. You don't need the Uncoil SDK.
+
+## Set it up in Python
+
+LiveKit Agents already installs the OpenTelemetry packages. Set `UNCOIL_API_KEY`, then add this at the start of your entrypoint, before `session.start`:
+
+```python
+import os
+
+from livekit.agents import AgentServer, JobContext
+from livekit.agents.telemetry import set_tracer_provider
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+server = AgentServer()
+
+
+def send_calls_to_uncoil(ctx: JobContext) -> TracerProvider:
+    provider = TracerProvider()
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
+        endpoint="https://eu.cloud.uncoil.dev/api/otel",
+        headers={"Authorization": f"Bearer {os.environ['UNCOIL_API_KEY']}"},
+    )))
+    set_tracer_provider(provider)
+
+    async def flush():
+        provider.force_flush()
+
+    ctx.add_shutdown_callback(flush)
+    return provider
+
+
+@server.rtc_session(agent_name="sales")
+async def entrypoint(ctx: JobContext):
+    send_calls_to_uncoil(ctx)
+    # create your AgentSession and start it as before
+```
+
+Use `https://us.cloud.uncoil.dev/api/otel` for a US key. The shutdown callback matters: LiveKit stops the job's process when the call ends, and the last steps would be lost without it.
+
+This setup was tested with LiveKit Agents 1.9.6 for Python.
+
+## Set it up in Node
+
+Add the two OpenTelemetry packages:
+
+```bash
+npm install @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-proto
+```
+
+Then set the tracer at the start of your entry function:
+
+```typescript
+import { defineAgent, telemetry } from "@livekit/agents";
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
+import { BatchSpanProcessor, NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
+
+export default defineAgent({
+  entry: async (ctx) => {
+    const provider = new NodeTracerProvider({
+      spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter({
+        url: "https://eu.cloud.uncoil.dev/api/otel",
+        headers: { Authorization: `Bearer ${process.env.UNCOIL_API_KEY}` },
+      }))],
+    });
+    provider.register();
+    telemetry.setTracerProvider(provider);
+    ctx.addShutdownCallback(async () => {
+      await provider.forceFlush();
+    });
+
+    // connect, create your AgentSession and start it as before
+  },
+});
+```
+
+Keep `provider.register()`. Without it the steps don't know which call they belong to, and one call arrives as many separate runs.
+
+This setup was tested with LiveKit Agents 1.12.1 for Node. The Node version doesn't report the text that was sent to be spoken, so read the reply on `agent_turn`. When a tool raises, it reports "An internal error occurred" in place of your error text.
+
+## What a call looks like
+
+The run has the name of the LiveKit agent, `sales` in the example. Its steps are:
+
+| Step | What it shows |
+| --- | --- |
+| `user_turn` | What the caller said, as the speech-to-text heard it |
+| `agent_turn` | The caller's words and the reply |
+| `llm_request` | One model request with its messages, answer, tokens, cost and time to first token |
+| `function_tool` | The tool's name, arguments and result. A tool that raised is shown as failed |
+| `tts_request` | The text that was sent to be spoken |
+| `on_user_turn_completed` | Shown when your hook raised `StopResponse`, with a line that says no reply was given |
+
+LiveKit also reports steps that repeat these, such as `llm_node` around `llm_request`. Uncoil leaves them out, so they don't fill the call or count toward your plan.
+
+LiveKit often asks the model while the caller is still talking, and drops the request when they go on. That step reads "No reply: LiveKit dropped this request before the model answered." It is normal in a healthy call.
+
+When the model is down and nothing answers what the caller said last, the call is marked as failed. A call where a retry or a backup model answered is not.
+
+## See why a call went silent
+
+If your agent mutes itself, for example because a voicemail check decided that a machine picked up, the call shows that no reply was given but not why. LiveKit doesn't report the reason, so add a step of your own where you make the decision:
+
+```python
+from livekit.agents import Agent, StopResponse
+from opentelemetry import trace
+
+
+class SalesAgent(Agent):
+    def __init__(self, tracer: trace.Tracer):
+        super().__init__(instructions="You sell bike lights by phone.")
+        self.tracer = tracer
+        self.answered_by = "person"  # set by your own voicemail check
+
+    async def on_user_turn_completed(self, turn_ctx, new_message):
+        if self.answered_by == "machine":
+            with self.tracer.start_as_current_span("reply_muted") as span:
+                span.set_attribute("input.value", new_message.text_content or "")
+                span.set_attribute("output.value", "Voicemail check said machine")
+                span.set_status(trace.StatusCode.ERROR, "Reply muted by voicemail check")
+            raise StopResponse()
+```
+
+Create it with `SalesAgent(provider.get_tracer("sales"))`, using the provider that `send_calls_to_uncoil` returns. The error status turns it into a failed step, which gives the call a failure label you can filter by. Leave the status out if muting is expected.
+
+## What is not recorded
+
+- Audio. Only text and timing are sent.
+- The cost of speech-to-text and voice. The run's cost is the model's cost.
+- A failure label for a call where your agent chose not to reply, unless you add a failed step as above.
+
+To keep what people say out of Uncoil in Python, call `set_tracer_provider(provider, allow_pii=False)`. LiveKit then removes the text before it is sent, and you still get steps, timing and tokens. It only removes LiveKit's own text: attributes you set yourself, like `input.value` in the example above, are still sent. The project's [redaction rules](/docs/redaction) apply to all text that arrives.
+
+If a call does not appear, see [Troubleshooting](/docs/troubleshooting).
