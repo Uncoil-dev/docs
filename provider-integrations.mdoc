@@ -63,7 +63,7 @@ import { GoogleGenAI } from "@google/genai";
 import { wrapGoogleGenAI } from "@uncoil.dev/sdk";
 
 const ai = wrapGoogleGenAI(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
-const reply = await ai.models.generateContent({ model: "gemini-2.5-flash", contents: "Hello" });
+const reply = await ai.models.generateContent({ model: "gemini-3.8-flash", contents: "Hello" });
 ```
 
 ## Python
@@ -114,7 +114,7 @@ import uncoil
 from google import genai
 
 client = uncoil.wrap_google_genai(genai.Client())
-reply = client.models.generate_content(model="gemini-2.5-flash", contents="Hello")
+reply = client.models.generate_content(model="gemini-3.8-flash", contents="Hello")
 ```
 
 ## What is recorded
