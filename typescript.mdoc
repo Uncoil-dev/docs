@@ -198,6 +198,29 @@ await openai.responses.create({ model: process.env.OPENAI_MODEL!, input: "Hello"
 
 `init()` returns a function that switches tracing off again. Use `init()` or the wrappers in [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the same calls, not both, or each call is recorded twice.
 
+In a Next.js app, `init()` needs two files. Without the line in `next.config.ts`, it does not see your OpenAI and Anthropic calls:
+
+```ts
+// next.config.ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  serverExternalPackages: ["@uncoil.dev/sdk", "openai", "@anthropic-ai/sdk"],
+};
+
+export default nextConfig;
+```
+
+```ts
+// instrumentation.ts, next to your app folder
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { init } = await import("@uncoil.dev/sdk");
+    await init().ready;
+  }
+}
+```
+
 Two helpers cover the rest of an agent. Both take the same options as `init` (`client`, `name`, `captureInput`, `captureOutput`, `calculateCost`):
 
 ```ts
