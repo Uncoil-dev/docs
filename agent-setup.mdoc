@@ -25,6 +25,7 @@ Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast
    Show me the web address and code it prints, then wait. I'll approve in the browser. It saves UNCOIL_API_KEY to .env.local. Never ask me to paste a key, never print it, and make sure .env.local is in .gitignore.
 4. Add tracing at startup, once, server-side only:
    - openai / Anthropic SDK: import { init } from "@uncoil.dev/sdk"; init();
+     In Next.js: call init() inside register() in instrumentation.ts, only when process.env.NEXT_RUNTIME is "nodejs", and add serverExternalPackages: ["@uncoil.dev/sdk", "openai", "@anthropic-ai/sdk"] to next.config
    - Vercel AI SDK: wrap the model with uncoilMiddleware()
    - LangChain/LangGraph: callbacks: [new UncoilLangGraphHandler()]
    - Python: follow https://www.uncoil.dev/docs/python
