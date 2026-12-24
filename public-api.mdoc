@@ -47,13 +47,13 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 
 ## Send a span
 
-The fields are described in the [Ingestion API](/docs/api).
+The fields are described in the [Ingestion API](/docs/api). Use the real time in `createdAt`: a run older than your plan's history is accepted but not shown.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/ingest \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"spanId":"span_123","runId":"run_123","spanType":"llm_call","createdAt":"2026-01-01T12:00:00Z","latencyMs":420,"input":"What is our refund policy?","output":"Refunds are accepted within 30 days."}'
+  -d '{"spanId":"span_123","runId":"run_123","spanType":"llm_call","createdAt":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","latencyMs":420,"input":"What is our refund policy?","output":"Refunds are accepted within 30 days."}'
 ```
 
 ## Send OTLP spans
@@ -64,7 +64,7 @@ Use this from an OpenTelemetry exporter that sends HTTP JSON. See [Integrations]
 curl -X POST https://eu.cloud.uncoil.dev/api/otel \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"resourceSpans":[{"scopeSpans":[{"spans":[{"traceId":"5b8efff798038103d269b633813fc60c","spanId":"eee19b7ec3c1b174","name":"chat","startTimeUnixNano":"1767268800000000000","endTimeUnixNano":"1767268800420000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"chat"}},{"key":"gen_ai.request.model","value":{"stringValue":"your-model-id"}}]}]}]}]}'
+  -d '{"resourceSpans":[{"scopeSpans":[{"spans":[{"traceId":"5b8efff798038103d269b633813fc60c","spanId":"eee19b7ec3c1b174","name":"chat","startTimeUnixNano":"'"$(date +%s)"'000000000","endTimeUnixNano":"'"$(date +%s)"'420000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"chat"}},{"key":"gen_ai.request.model","value":{"stringValue":"your-model-id"}}]}]}]}]}'
 ```
 
 The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit applies after decompression and returns `413` when exceeded. Any other encoding returns `415`, and a body that is not valid gzip returns `422`.
