@@ -18,7 +18,7 @@ Pass the failed run id and a short note:
 npx @uncoil.dev/sdk fix run_123 "Retry the search tool with a 30 second timeout"
 ```
 
-The server looks at the run's first failed step and saves the note under that failure. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
+The server finds the step whose error ended the run and saves the note under that failure. An error the run got past, such as a busy server before a retry, is used only when nothing else failed. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
 
 You can also call the API directly:
 
@@ -56,6 +56,7 @@ The answer is one of:
 | Status | Meaning |
 | --- | --- |
 | Fixed | 20 or more runs since, none failed this way, and the earlier rate is solid (see below). |
+| Error gone, check the cause | It would read "Fixed", but a tool that came back empty in the runs that failed still does (see below). |
 | Better | It still happens, at under half the earlier rate, and the earlier rate is solid. |
 | Still failing | It happens at half the earlier rate or more. |
 | Too early to tell | Fewer than 20 runs since the fix. |
@@ -78,7 +79,16 @@ The checks run in this order and the first match wins:
 4. Any failure since, at half the earlier rate or more: "Still failing".
 5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
 6. A baseline that is not solid: "Earlier baseline too small to tell".
-7. No failures since: "Fixed". Otherwise "Better".
+7. No failures since: "Error gone, check the cause" when a tool still comes back empty, otherwise "Fixed".
+8. Anything else: "Better".
+
+### When the error is gone but the cause may not be
+
+A fix can stop an error without fixing its cause. Say an order lookup finds nothing, and the refund after it fails. A patch that refuses to refund without an order makes the error go away, but the customer still gets no refund.
+
+So before it says "Fixed", the check looks for a tool that came back empty in at least 80% of the runs that failed (3 or more) and in at most 10% of the good ones (5 or more). If that tool still comes back empty at half the earlier rate or more, in runs where the step that failed did not go through, the answer is "Error gone, check the cause". It names the tool and one run to read (`emptyStep` in the API). Empty means `[]`, `{}`, `null`, or JSON that holds one of those and otherwise only zeros, false and empty text, such as `{"count":0,"orders":[]}`.
+
+This is a reason to look, not proof that the fix is wrong: your agent may now handle the empty result well, for example by asking the customer for the right number. Read the run to find out. Runs sent without content can't be checked this way.
 
 So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
 
@@ -86,7 +96,7 @@ Whatever the status says, the check also reports whether the newest run since th
 
 Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
 
-`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
+`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Error gone, check the cause", "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
 
 The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 

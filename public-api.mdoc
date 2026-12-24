@@ -42,7 +42,7 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/projects/me` | Show the id and name of the key's project. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
-| `GET` | `/api/v1/runs/{runId}` | Read one run's summary and, if it failed, its first failing step. |
+| `GET` | `/api/v1/runs/{runId}` | Read one run's summary and, if it failed, the step whose error ended it. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
 
 ## Send a span
@@ -71,11 +71,11 @@ The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit ap
 
 ## Read one run and its failure
 
-`GET /api/v1/runs/{runId}` returns the summary of one run in the key's project as `run`, plus a `failure` object that names the first failing step. `failure` is `null` when the run did not fail.
+`GET /api/v1/runs/{runId}` returns the summary of one run in the key's project as `run`, plus a `failure` object that names the step whose error ended the run. For a run that got past every error, it is the first failing step. `failure` is `null` when the run did not fail.
 
 | Field | Meaning |
 | --- | --- |
-| `stepId` | Span id of the first failing step. |
+| `stepId` | Span id of that step. |
 | `stepName` | Tool name, else model id, else span type. |
 | `stepType` | Span type of that step. |
 | `stepIndex` | Zero-based position of the step among the run's spans, oldest first. |
