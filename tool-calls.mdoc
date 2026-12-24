@@ -53,4 +53,18 @@ const tools = traceTools({ searchDocs, sendEmail });
 tools = uncoil.trace_tools({"search_docs": search_docs, "send_email": send_email})
 ```
 
+In Python, `trace_tools` only records plain functions. A tool that a framework decorator already turned into its own object, such as `@function_tool` in the OpenAI Agents SDK or `@tool` in CrewAI and Agno, passes through without being recorded. For those, put `observe` on the line under the framework's decorator:
+
+```python
+from agents import function_tool
+
+@function_tool
+@uncoil.observe(type="tool")
+def lookup_order(order_id: str) -> str:
+    """Look up an order by id."""
+    return orders.find(order_id)
+```
+
+`observe` records every argument, including a context object the framework passes in. Add `capture_input=False` if that object holds anything private.
+
 Once tool calls are recorded, open a failed call and compare its arguments with the response to find the cause.
