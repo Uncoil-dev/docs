@@ -25,7 +25,7 @@ from pydantic_ai import Agent
 
 uncoil.init()
 
-agent = Agent("openai:gpt-4o", name="support")
+agent = Agent("openai:gpt-6-luna", name="support")
 
 @uncoil.trace_agent(name="support")
 def answer(question: str):
