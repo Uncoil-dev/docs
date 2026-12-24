@@ -60,7 +60,7 @@ Use the filter buttons above the table to show only the rows with one verdict, s
 
 ## Decide whether the gate passes
 
-Uncoil shows the evidence; it does not block a release on its own. Write the gate down before you run the candidate, so the result cannot move the goalposts. A gate built from the comparison might read:
+Uncoil (AI agent tracing for developers) shows the evidence; it does not block a release on its own. Write the gate down before you run the candidate, so the result cannot move the goalposts. A gate built from the comparison might read:
 
 - no rows marked **Worse**, or only rows the team has reviewed;
 - **Matches expected** no lower than the baseline;
@@ -71,7 +71,7 @@ Rows marked **Changed** have no expected answer to settle them. Read them before
 
 ## Run evals from code
 
-`Eval` in the TypeScript and Python SDKs runs your agent over a list of test cases in your own pipeline, scores each answer, and fails the build when the pass rate drops below your minimum or a case that passed on `main` now fails. Each case is also recorded as a run, so a failing case opens as a trace.
+`Eval` in the TypeScript and Python SDKs runs your agent over a list of test cases in your own pipeline, scores each answer, and fails the build when the pass rate drops below your minimum or a case that passed on `main` now fails. Each case is also recorded as a run, so a failing case opens as a trace. SDK 0.8.1 does not have `Eval` yet.
 
 ```typescript
 import { Eval, includes } from "@uncoil.dev/sdk";

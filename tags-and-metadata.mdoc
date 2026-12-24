@@ -9,7 +9,7 @@ contentType: reference
 
 # Tags and metadata
 
-Labels are what let you answer questions such as "which runs belong to this customer?" or "did this release get slower?". Uncoil gives every span a small set of typed context fields, plus a free-form `metadata` object for everything else. This page lists each field, how to set it in both SDKs, and what the ingest endpoint checks.
+Labels are what let you answer questions such as "which runs belong to this customer?" or "did this release get slower?". Uncoil (AI agent tracing for developers) gives every span a small set of typed context fields, plus a free-form `metadata` object for everything else. This page lists each field, how to set it in both SDKs, and what the ingest endpoint checks.
 
 ## The fields
 
@@ -110,9 +110,11 @@ Use these fields to filter runs in the dashboard. Start with [Trace and inspect 
 
 ### The environment switch
 
-Tracing and Costs have an environment switch in the page header, next to the time range. It lists the environments your project sent traces from in the last 90 days, busiest first. Pick one, for example `production`, and the page shows only runs from it.
+Tracing has an environment switch in the page header, next to the time range. It lists the environments your project sent traces from in the last 90 days, busiest first. Pick one, for example `production`, and the page shows only runs from it.
 
-The pick is remembered for each project in your browser. Open Costs or Sessions after picking `production` on Tracing and they already show production only. Choose **All environments** to clear it. A link that names an environment, for example one a teammate shared, always opens on that environment.
+The pick is remembered for each project in your browser. Open Tracing again after picking `production` and it still shows production only. Choose **All environments** to clear it. A link that names an environment, for example one a teammate shared, always opens on that environment.
+
+The pick applies to Tracing only. On Costs, group the ledger by **Environment** and select one to filter the page. Sessions has its own environment menu.
 
 ### Eval runs on the Sessions page
 

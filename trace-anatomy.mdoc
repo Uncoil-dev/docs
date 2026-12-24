@@ -23,11 +23,16 @@ A run can hit an error and still finish. When one attempt fails and a retry insi
 
 - An `error` followed by a later `run_end` ends the run **completed**. The run keeps `errorCount`, the number of error spans it hit, so a completed run with an `errorCount` above zero is a recovered run.
 - A `run_end` followed by a later `error` ends the run **failed**.
+- A run that never sends a closing span is marked **failed** when the step that ended last failed and nothing arrives for five minutes, unless it looks like a run left out by your [sample rate](/docs/alerts). A later step that goes well, or a `run_end`, undoes this.
 - Spans that arrive out of order do not undo a later outcome, and a cancelled run stays cancelled.
 
 Recovered runs do not count toward the failed-run total, the project error rate or the [Failed runs alert](/docs/alerts). The error span itself stays in the trace, so you can still open the failed attempt and see what went wrong.
 
-On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden. A run with errors and no closing span yet counts as failed.
+On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. Click the tile to open the failed runs. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden.
+
+A run that is still going shows as **running**, with its failed steps beside it, for example **running · 1 error**. The errors filter lists it too. It is not counted as failed on Home or Tracing until it ends with an error, or until its last step failed and nothing arrives for five minutes. If a later step went well before the run went quiet, it shows as recovered. A run that ends with an error shows as failed right away.
+
+The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, or failed without saying why, the bar names the first failed step that no retry got past.
 
 When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
 
@@ -60,7 +65,7 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 
 Three chips above the traces list narrow it in one click, and click a chip again to clear it:
 
-- **Failed** shows runs with at least one error.
+- **Failed** shows runs that ended failed. Runs that recovered or are still running are left out; type `status:error` to list every run with an error. Picking a status turns this chip off.
 - **Slow** shows runs as slow as the slowest 5% on the page, using the p95 latency of the current results.
 - **Costly** shows runs that cost 3 times the median priced run or more.
 
@@ -74,6 +79,47 @@ Slow and Costly are greyed out when the current results have no latency or price
 4. Compare the prompt version, model and tool arguments against a known-good run.
 
 See [Trace and inspect agent runs](/docs/observability) for the dashboard workflow, and [Instrument tool calls](/docs/tool-calls) for what to record around tools.
+
+## Why a run failed
+
+A failed step with an error you can act on shows a fix box under that step, with a likely cause and a way to check the fix. The run-level investigation panel above the steps covers three other cases: a quality check failed (including on a run that finished without errors), a run is recorded as failed but no step recorded an error, and a run is recorded as failed but all of its recorded step errors were followed by a successful retry. A run with an ordinary failed step does not open the panel automatically. The panel separates what the trace confirms from what is only possible.
+
+The heading of the panel says what happened, for example "Check failed", "Run failed without a step error", "Run failed after recovered step errors" or "Run failed and a check failed".
+
+The panel reports execution and outcome separately. Execution is whether the steps ran and ended well. Outcome is whether the answer was right, as judged by checks. A run can succeed in execution and still fail a check. A recovered step error does not make the run correct.
+
+If a run is recorded as failed but its step errors were followed by a successful retry, the panel says the recorded errors do not explain the failed status. It then lists what is missing. If older check results were not read, the panel says more checks may have failed.
+
+The panel has these sections:
+
+- Confirmed evidence
+- Possible explanations
+- Missing evidence
+- Recommended next investigation
+- How to verify a correction
+
+The panel never invents a root cause. For a failed step, the step's fix box gives a likely cause and a way to check the fix. The fix box says "Recovered" when a later call with the same recorded input succeeded.
+
+## Copy a fix prompt
+
+The copy buttons hand a failure to a coding agent. The copied prompt contains:
+
+- What the agent was asked, in the user's own words. If that was not recorded, the prompt says so.
+- The failed step, its error and its input.
+- The steps before the failure, nearest first, each with a short input and output. A long run shows up to eight: the ones the failed step's values came from, empty or failed results, then the nearest steps.
+- The stack trace, when one was recorded.
+- The models and tools used.
+- What to do, and how to check the fix.
+
+Credentials such as API keys, bearer tokens, webhook secrets and passwords are masked before the text is copied.
+
+Text from your traces is marked as untrusted data. The prompt tells the agent to ignore any instructions inside it.
+
+The prompt tells the agent never to replay a write, such as a payment, an email or a database change. For a timed-out or uncertain write, it asks the agent to confirm what happened to the original request first.
+
+Long prompts are shortened by cutting the data sections. The instructions and the verification steps are never cut.
+
+Billing and quota errors depend on the kind of step. For a model call (an LLM step), the advice points to your model provider account. For a tool call, such as a payment or invoice tool, the advice does not assume a model provider. It asks you to find out whose account or quota is involved before you retry, even when the tool name contains a word like gpt or claude. The step fix box and the copied prompt use the same classification, so they give the same advice.
 
 ## Finding similar runs
 

@@ -8,16 +8,26 @@ order: 18
 
 # Uncoil plugin for Claude Code and Cursor
 
-The Uncoil plugin gives Claude Code and Cursor the know-how to set up and debug Uncoil in your project. Ask in plain words and the agent picks the matching skill. It also registers the read-only [Uncoil docs server](/docs/mcp-server), so the agent can read the current documentation instead of relying on memory.
+The Uncoil plugin gives Claude Code and Cursor the know-how to set up and debug Uncoil (AI agent tracing for developers) in your project. Ask in plain words and the agent picks the matching skill. It also registers the read-only [Uncoil docs server](/docs/mcp-server), so the agent can read the current documentation instead of relying on memory.
 
 ## Install in Claude Code
 
-Add the marketplace and install the plugin:
+From your shell, one command adds the marketplace and installs the plugin (Claude Code v2.1.292 or later):
+
+```bash
+claude plugin install uncoil --marketplace Uncoil-dev/skill
+```
+
+Or add the marketplace and install in two steps, in a shell or a session:
 
 ```text
 /plugin marketplace add Uncoil-dev/skill
 /plugin install uncoil@uncoil
 ```
+
+Run `claude plugin details uncoil` to check the install. It lists 15 skills and two servers. Then open your agent's project and ask "Add Uncoil tracing to this project." The `instrument-with-uncoil` skill installs the SDK, opens a browser sign-in and checks that a first trace arrives.
+
+The plugin also registers the trace server. It reads the project key from `UNCOIL_API_KEY`, so `/mcp` shows it as failed (HTTP 401) until you set that variable in the shell that starts Claude Code. The docs server and the skills work without it. Through the trace server Claude can list and read runs and AI checks in your project, and one tool, `save_ai_check_grade`, saves a grade you ask for.
 
 ## Install in Cursor
 
@@ -34,14 +44,14 @@ Then run **Developer: Reload Window** and check that the skills and the `uncoil-
 
 ## Install in Antigravity
 
-The repository is also an Antigravity plugin with the same skills, the docs server and the read-only trace server. Clone it and install the folder:
+The repository is also an Antigravity plugin with the same skills, the docs server and the trace server. Clone it and install the folder:
 
 ```bash
 git clone https://github.com/Uncoil-dev/skill uncoil-skill
 agy plugin install ./uncoil-skill
 ```
 
-Antigravity asks for a project API key before it turns on the trace server, which only reads runs from that project.
+Antigravity asks for a project API key before it turns on the trace server, which only sees runs in that project.
 
 ## Other agents
 
@@ -73,7 +83,7 @@ npx skills add Uncoil-dev/skill
 
 ## Keys and data
 
-The skills never ask you to paste an API key into chat. Signing in runs `npx @uncoil.dev/sdk login`, which saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in the folder. Keep that file out of git. The plugin does not read your traces: project keys send data in, and traces are read in the dashboard.
+The skills never ask you to paste an API key into chat. Signing in runs `npx @uncoil.dev/sdk login`, which saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in the folder. Keep that file out of git. Project keys send data in. Only the trace server reads runs and saves grades, and only in the project its key belongs to.
 
 ## Common questions
 

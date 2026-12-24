@@ -1,0 +1,59 @@
+---
+slug: uncoil-spend
+title: Check Claude Code and Codex spend with uncoil-spend
+description: uncoil-spend is a free command line tool that reads your local Claude Code and Codex logs and shows what you spent, by day, repo or session, and why a session cost what it did.
+section: Connect
+order: 18.25
+---
+
+# Check Claude Code and Codex spend with uncoil-spend
+
+`uncoil-spend` is a free command line tool. It reads the session logs that Claude Code and Codex already keep on your machine and prints what each day, repo or session cost at list prices. You need no account and no API key, and nothing leaves your computer unless you ask it to.
+
+```bash
+npx uncoil-spend
+```
+
+It needs Node.js 20 or newer. The logs it reads are in `~/.claude/projects` and `~/.codex/sessions`.
+
+## Why a session was expensive
+
+A plain total tells you the bill, not the cause. After the table, `uncoil-spend` looks at your costliest sessions and flags three common reasons:
+
+| Flag | What happened |
+| --- | --- |
+| `cold-cache` | You were idle for more than five minutes, the prompt cache expired, and the whole conversation was written to the cache again. The amount shown is the extra you paid over a cache read. |
+| `big-context` | Some calls carried more than 150k tokens of context. Every one of them reads all of it again. Running `/compact` earlier helps. |
+| `subagents` | Subagents made up a quarter or more of the session. |
+
+For each of those sessions it also lists the three prompts that cost the most. That text only appears in your terminal.
+
+## Options
+
+| Option | Effect |
+| --- | --- |
+| `--by day`, `repo`, `session`, `model` or `tool` | How rows are grouped. The default is `day`. |
+| `--days N` or `--since YYYY-MM-DD` | The period. The default is the last 30 days. |
+| `--tool claude`, `codex` or `all` | Which agent to read. |
+| `--top N` | How many rows to print. |
+| `--no-waste` | Skip the flags and costly prompts. |
+| `--json` | Print JSON for scripts. |
+| `--send` | Also send the spend to your Uncoil project. |
+
+A repo is the folder that holds `.git` above the folder the session ran in.
+
+## How costs are worked out
+
+Each model call is priced at the provider's list price. Cache reads use the cached rate and cache writes cost 1.25 times the input price. If you are on a Claude or ChatGPT subscription, you pay less than the figure shown, so read it as what the same work would cost on the API. A model with no known price counts as $0 and is named in the output.
+
+## Send the history to Uncoil
+
+To keep the history and share it with your team, add `--send` with a project API key:
+
+```bash
+UNCOIL_API_KEY=uncoil_sk_live_... npx uncoil-spend --send --days 30
+```
+
+Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn is updated rather than counted twice.
+
+The source is in the [Uncoil skill repository](https://github.com/Uncoil-dev/skill/tree/main/spend).

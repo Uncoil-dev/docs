@@ -46,7 +46,7 @@ def run_planner(task):
 
 For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats, and leaves the remote kill switch off. Pass a policy object to set your own values.
 
-Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. The SDK checks the limit before the step is sent, so the list prices Uncoil adds on arrival do not count toward it. Token, step, time and loop limits work without it.
+Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. The SDK checks the limit before the step is sent, so the list prices Uncoil (AI agent tracing for developers) adds on arrival do not count toward it. Token, step, time and loop limits work without it.
 
 Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Callback integrations (LangGraph, Mastra, OpenAI Agents) report after the fact, so they count toward the limits but cannot be refused before they start.
 
@@ -77,13 +77,13 @@ curl -X DELETE https://eu.cloud.uncoil.dev/api/guard/halts \
   -d '{"scope": "agent", "target": "planner"}'
 ```
 
-`scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project. Use the US host for US keys.
+`scope` is `run` (target: the run id), `agent` (target: the agent name) or `project` (no target). `GET /api/guard/halts?runId=...&agent=...` returns the halt that applies, checking run, then agent, then project.
 
 ## From the dashboard
 
 Open the project's **Settings** and pick **Spend guard** (under **Safety**). It shows the same flags the SDK, CLI and API use:
 
-- **Stop every agent.** A switch for the project-wide kill switch. Turning it on stops every guarded run at its next step; turning it off lets new runs start.
+- **Stop every agent.** A switch for the project-wide kill switch. Turning it on stops guarded runs that have `remoteKillSwitch` on (`remote_kill_switch` in Python): each one refuses its next step once it sees the switch. Runs without that option keep going. Turning it off lets new runs start.
 - **Cost cap per run.** The project cost cap described below. Leave the box empty to remove it.
 - **Stopped runs and agents.** Every run or agent halt in force, each with **Let it run** to lift it.
 
@@ -91,13 +91,11 @@ Turning the switch or a cap on is part of Pro and Team. Lifting a halt or removi
 
 ## Project cost cap
 
-Coming soon: the project cost cap ships with the next release. Until then `uncoil guard set-cap` and `PUT /api/guard/cap` are not available.
-
-A project cost cap is one dollar limit per run for every guarded run in the project, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
+A project cost cap is one dollar limit per run for the guarded runs in the project that have `remoteKillSwitch` on, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
 
 ```bash
-uncoil guard set-cap 5      # cap every guarded run at $5
-uncoil guard set-cap off    # remove the cap
+npx @uncoil.dev/sdk guard set-cap 5      # cap those runs at $5
+npx @uncoil.dev/sdk guard set-cap off    # remove the cap
 
 # The same call over the API
 curl -X PUT https://eu.cloud.uncoil.dev/api/guard/cap \
@@ -105,21 +103,21 @@ curl -X PUT https://eu.cloud.uncoil.dev/api/guard/cap \
   -d '{"maxCostUsd": 5}'
 ```
 
-Send `{"maxCostUsd": null}` to remove the cap. The value must be a number above 0. The response returns the cap that is now saved. Use the US host for US keys.
+Send `{"maxCostUsd": null}` to remove the cap. The value must be a number above 0. The response returns the cap that is now saved.
 
 How runs use it:
 
 - Guarded runs with `remoteKillSwitch: true` read the cap from the same check as the kill switch (`GET /api/guard/halts` returns `maxCostUsd`). A run applies the lower of the project cap and its own `maxCostUsd`.
 - A new cap reaches running agents on their next check, within a few seconds. The check response is never cached.
 - If a check fails, the run keeps the last cap it saw. A run that never reached Uncoil has no project cap, and the kill switch itself still fails closed as described above.
-- The TypeScript SDK applies the cap. The Python SDK does not read it yet.
+- Both SDKs apply the cap.
 
-## Coming soon: try limits first, per-user caps, simulate
+## Try limits first, per-user caps, simulate
 
-These ship with the next SDK release. Until then the options below are ignored or rejected by the current version.
+These are in SDK version 0.8.1 and later.
 
 - **Dry run.** Set `dryRun: true` (`dry_run=True` in Python) to try limits on production traffic. The guard never throws or aborts: the first time a limit would have stopped a run, it adds one `guard_stop` step marked `dry_run: true`, calls `onStop` and logs one line, and the run carries on.
-- **Per-user and per-session caps (TypeScript).** `maxCostPerUserUsd` (over a rolling `userWindowMs`, 24 hours by default) and `maxCostPerSessionUsd` stop new steps once the client's `endUserId` or `sessionId` has spent that much across runs in the same process. The reason is `user_cap` or `session_cap`. Runs without that id are not limited, and tracking is in memory, so it resets on restart.
+- **Per-user and per-session caps.** `maxCostPerUserUsd` (over a rolling `userWindowMs`, 24 hours by default) and `maxCostPerSessionUsd` (`max_cost_per_user_usd`, `user_window_ms` and `max_cost_per_session_usd` in Python) stop new steps once the client's `endUserId` or `sessionId` has spent that much across runs in the same process. The reason is `user_cap` or `session_cap`. Runs without that id are not limited, and tracking is in memory, so it resets on restart.
 - **Simulate.** `npx @uncoil.dev/sdk guard simulate --max-cost 2 --max-steps 50` replays your most recent runs (100 by default, up to 500 with `--last`) against a cost cap and a step limit and prints how many runs the guard would have stopped and the estimated spend avoided. It only reads runs and changes nothing. Run summaries hold totals, so the estimate assumes spend grows evenly across a run's steps.
 
 ## The stop receipt
@@ -143,11 +141,13 @@ The message, error text and checkpoint are stored as step content, so they follo
 
 Uncoil has two ways to stop spend. The Spend Guard cost cap runs in your process for each guarded run. The cost ceilings in a project's runtime policy (Settings, under Cost ceilings) are checked on the Uncoil server through `orchestrate()`, so every server that uses the same project key shares one count.
 
+In SDK 0.8.1 and older the `orchestrate()` ceilings do not follow real spend: a ceiling set only in code never stops a call, and an expensive call that passes the ceiling is not counted. Use the Spend Guard cost cap when a limit has to hold.
+
 | | Spend Guard cost cap | Runtime policy cost ceilings |
 | --- | --- | --- |
 | One run | Yes: `maxCostUsd` | Yes: Max cost per run |
-| One user | Coming soon | Coming soon |
-| Whole project | Coming soon: a project-wide cap per run, set from the CLI or API | Yes: Max cost per day, across all runs (UTC day) |
+| One user | Yes: `maxCostPerUserUsd`, counted in each process | Yes: Max cost per user per day (UTC day) |
+| Whole project | A project-wide cap per run, set from Settings, the CLI or the API | Yes: Max cost per day, across all runs (UTC day) |
 | Where it runs | In your process, before each step, model call or tool call | On the Uncoil server, before and after each `orchestrate()` call |
 | Works across servers | No: each process counts its own runs | Yes: counts are stored per project |
 | If the check fails | The run stops | The call goes ahead |
@@ -158,13 +158,16 @@ Use the Spend Guard for agents: it is the one that stops loops and long runs, an
 
 ## Cap what one user can spend per day
 
-Coming with the next release: the server-side code and SDK support are not merged yet.
-
-The project's runtime policy can set a daily cap for each end user (Max cost per user per day). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user.
+The project's runtime policy can set a daily cap for each end user (Max cost per user per day). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user. In SDK 0.8.1 and older this cap has the same gap as the other `orchestrate()` ceilings (see [which cost limit to use](#which-cost-limit-should-i-use)).
 
 ```ts
 await client.orchestrate({
-  policy: { enforcementMode: "enforce", maxCostPerUserPerDay: 5 },
+  policy: {
+    enforcementMode: "enforce",
+    maxCostPerUserPerDay: 5,
+    fallbackChain: [],
+    retryPolicy: { maxAttempts: 0, backoffMs: 0, backoffMultiplier: 1, retryableErrors: [] },
+  },
   endUserId: user.id, // or set endUserId on the client
   model: "gpt-4o-mini",
   call: (model, signal) => callModel(model, signal),
@@ -184,4 +187,4 @@ client.orchestrate(
 
 Each call needs a cost, so pass `calculateCost` (`calculate_cost` in Python). The limit itself comes from the project's runtime policy; the SDK sends the end user with each cost check. When a user has reached the cap, the call does not run: TypeScript throws `CostCeilingError` with `reason: "user_cap"`, Python raises `CostCeilingExceeded`, and the trace gets a blocked step with reason `user_cap`. The cost check answers `{"allowed":false,"reason":"maxCostPerUserPerDay","currentCost":...,"ceiling":...}`. If Uncoil cannot be reached, the call goes ahead (fail open).
 
-**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`, also coming with the next release) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.
+**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.

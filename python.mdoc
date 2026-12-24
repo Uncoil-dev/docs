@@ -39,6 +39,8 @@ uncoil login
 
 It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` or `--region us`, `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
 
+Signing in to an existing project replaces its key, so another computer or server using the old key stops recording. To run the same project in two places, copy the key instead. See [Use a second computer](/docs/cli#use-a-second-computer).
+
 Configure the rest on the decorator:
 
 ```python
@@ -51,7 +53,7 @@ def answer(question: str):
 
 The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer.
 
-Each call of the decorated function is one trace. A key belongs to one region, EU or US, and the client refuses a mismatched configuration instead of sending data to the wrong place.
+Each call of the decorated function is one trace. A key belongs to one region (only the EU is open today), and the client refuses a mismatched configuration instead of sending data to the wrong place.
 
 ## Check your setup
 
@@ -152,26 +154,35 @@ except uncoil.StepLimitError:
 
 ## Record finished calls directly
 
+When you already have the numbers, record a finished call without wrapping it. Do it inside a `trace_agent` function, so the calls belong to that run:
+
 ```python
-from uncoil import llm_call, tool_call
+import uncoil
 
-llm_call(
-    input_data=question,
-    output_data=reply.text,
-    model_id="your-model-id",
-    cost_usd=0.002,
-    latency_ms=800,
-    input_tokens=reply.usage.input,
-    output_tokens=reply.usage.output,
-)
+@uncoil.trace_agent(name="support-agent")
+def answer(question):
+    results = search(question)
+    uncoil.tool_call(
+        tool_name="web_search",
+        input_data={"q": question},
+        output_data=results,
+        latency_ms=1200,
+    )
 
-tool_call(
-    tool_name="web_search",
-    input_data={"q": question},
-    output_data=results,
-    latency_ms=1200,
-)
+    reply = call_model(question, results)
+    uncoil.llm_call(
+        input_data=question,
+        output_data=reply.text,
+        model_id="your-model-id",
+        cost_usd=0.002,
+        latency_ms=800,
+        input_tokens=reply.usage.input,
+        output_tokens=reply.usage.output,
+    )
+    return reply.text
 ```
+
+Outside a run the calls have nothing to attach to, and every such call in the project ends up in one run called `unknown`.
 
 ## Wrap provider clients
 
@@ -242,7 +253,7 @@ client = uncoil.UncoilClient(
 
 Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are shown in the trace viewer. SDK 0.8.1 does not send images yet. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
 ## Runtime policy, helpers and errors
 
@@ -262,9 +273,9 @@ These `UncoilClient` options, and the environment variables behind them, change 
 
 - `enabled=False` makes the client a no-op. Your code still runs, but nothing is sent and no key is needed. To do this without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. The argument wins over the variable, and the variable is read when the client is created.
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
-- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
+- `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. In an interactive terminal a passing run also prints `Uncoil: run done -> https://…` (when the project id is known). Both lines are on unless the environment is `production`; pass `failure_links=True` or `False` to choose. Set `UNCOIL_RUN_LINKS=0` to silence only the passing-run line. SDK 0.8.1 does not print the passing-run line yet.
 - `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
-- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil has it, so the next start sends spans a crash or network outage left behind. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- `spool` keeps each span in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it, so the next start sends spans a crash or network outage left behind. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass `spool="/path"` (or set `UNCOIL_SPOOL_DIR`) to choose the folder, or `spool=False` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped. SDK 0.8.1 does not have this yet.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal

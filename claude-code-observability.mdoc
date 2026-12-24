@@ -26,7 +26,7 @@ Add the Uncoil marketplace and install the tracing plugin:
 /plugin install uncoil-tracing@uncoil
 ```
 
-Create a project for coding sessions in Uncoil and copy its key, so sessions do not mix with your app's traces. Set the key where Claude Code runs, then restart Claude Code:
+Create a project for coding sessions in Uncoil (AI agent tracing for developers) and copy its key, so sessions do not mix with your app's traces. Set the key where Claude Code runs, then restart Claude Code:
 
 ```bash
 export UNCOIL_API_KEY="uncoil_sk_live_..."
@@ -50,7 +50,7 @@ You can also put `UNCOIL_API_KEY` in the `env` block of `~/.claude/settings.json
 
 Tool calls sit under the model call that asked for them, so the waterfall reads in the order Claude worked. Every run carries a `claude-code` tag.
 
-Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the input price.
+Cost comes from public list prices, or from the [model prices](/docs/costs) in your project settings when you save your own. With list prices, cache reads and cache writes are priced at Anthropic's cache rates, so long sessions that reuse the cache are not overcounted. Your own saved prices charge cached tokens at the cache prices you saved, or at the input price where you left them blank.
 
 ## See where the money goes
 
@@ -70,12 +70,14 @@ For more detail, open **Costs** in the project and group the spend by:
 
 Spend over time shows the cost per day. Click any row to see only those traces.
 
+To check spend without an account first, run the free [uncoil-spend](/docs/uncoil-spend) tool on your own machine. It reads your local logs and can send the history here later.
+
 ## Settings
 
 | Setting | Variable | Default |
 | --- | --- | --- |
 | API key | `UNCOIL_API_KEY` | none, so nothing is sent |
-| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key (`eu` or `us`) |
+| Host or region | `UNCOIL_HOST` or `UNCOIL_REGION` | the region of your key |
 | Environment | `UNCOIL_ENVIRONMENT` | none |
 | User | `UNCOIL_USER_ID` | none |
 | Repo | `UNCOIL_REPO` | name of the folder that holds `.git`; empty turns it off |

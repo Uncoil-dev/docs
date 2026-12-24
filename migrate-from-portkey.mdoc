@@ -30,7 +30,7 @@ Portkey keeps logs for 3 days on Dev and 30 days on Pro. To keep them, open **Ex
 
 ## Step 2: bring the export into Uncoil
 
-`import` ships with the next SDK release and is not in the published package yet. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). When it is out, count first, then send:
+See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
 npx @uncoil.dev/sdk import portkey-logs.jsonl --format portkey-json --dry-run
@@ -55,7 +55,7 @@ Imported runs are tagged `portkey-import`. Your Uncoil plan's retention still ap
 
 ## Step 3: map your headers
 
-Portkey reads labels from `x-portkey-*` headers or the matching SDK options. Uncoil reads them from fields set once on the SDK, or on one step.
+Portkey reads labels from `x-portkey-*` headers or the matching SDK options. Uncoil (AI agent tracing for developers) reads them from fields set once on the SDK, or on one step.
 
 | Portkey | Uncoil |
 | --- | --- |

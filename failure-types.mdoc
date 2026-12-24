@@ -8,7 +8,7 @@ order: 10.5
 
 # See why runs fail and what it costs
 
-The **Failures** page answers three questions: why do our runs fail, which reason costs us most, and is it getting better. A few minutes after a run finishes, Uncoil gives it one failure type from a fixed list, with a one-line reason and the step that shows it. The list is the same in every project, so you can compare weeks and releases.
+The **Failures** page answers three questions: why do our runs fail, which reason costs us most, and is it getting better. Soon after a run finishes, Uncoil (AI agent tracing for developers) gives it one failure type from a fixed list, with a one-line reason and the step that shows it. The list is the same in every project, so you can compare weeks and releases.
 
 Failure types are decided by rules from the steps you already send. No model is called, no AI key is needed, and labels don't count toward your span quota. They work on every plan, for chat agents and for batch or API agents alike.
 
@@ -25,12 +25,34 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error about an invalid, missing or required argument or field, or an unknown tool. Other validation errors, such as a declined payment, stay a Tool error. |
 | Bad output format | The output couldn't be parsed or didn't match the expected shape. | A parse or validation error such as `JSONDecodeError` |
 | Tool error | A tool ran and returned an error. | The first failing step is a tool call |
-| Claimed without doing | The answer says it refunded, cancelled, booked or sent something, but no successful step did it. | The final answer's claim has no matching successful tool call |
+| Named a tool that didn't run | The answer says it used a named tool ("I called track_package"), but no step for that tool ran. | A first-person "called, checked, used, ran or queried" followed by a tool name, with no step of that name in the run |
+| Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but the recorded steps do not confirm it. | The final answer's claim has no matching successful tool call |
+| Possible wrong answer | The answer states a time limit or a price that differs from the one a tool returned for the same thing, such as 14 days in the policy and 90 days in the answer. | Exactly one duration or amount on each side, about the same subject, in units that compare. Months compare with years, days never with months, and $49 equals $49.00. Sentences with exceptions, plans, regions, fees, discounts or quantities are skipped. |
+| Answered after an empty search | Every lookup before the answer found nothing, but the answer still gives specific figures. | Each tool or retrieval step returned an empty list, an empty results field or "0 results", and the answer has two or more figures that appear nowhere in the run. An empty recorded output doesn't count, and answers that say nothing was found are left alone. |
+| Made-up link, ID or source | The answer gives a link, an ID such as a tracking number, or a cited source such as "(Smith 2024)" that appears in nothing the model was given and no step returned. | The answer step's input must be recorded. A link also needs that input to hold the tool results, so a link from a system prompt you don't record is never flagged. |
 | Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
 | Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer: an SSN next to the words SSN or social security, or a live secret key |
 | Other error | An error that doesn't fit any type above. | Fallback |
 
+## Flags that are not confirmed
+
+**Named a tool that didn't run**, **Possible wrong answer**, **Answered after an empty search** and **Made-up link, ID or source** read the answer text of runs that finished without an error. They never change the run's status. Each label says how sure it is:
+
+- **Verified** means the trace itself proves it. Today only **Named a tool that didn't run** can be verified: the tool's definition was in a model call's input, the model's tool requests were recorded, and none of them asked for that tool.
+- **Not confirmed** means the trace points at a problem but can't prove it. For example, a tool may run outside tracing, or a rule may have an exception the tool text leaves out. Open the run and check the answer before acting on it.
+
+When the text needed for a check wasn't recorded or was masked, the run gets no flag. That means there wasn't enough evidence, not that the answer was right.
+
 Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
+
+## When a run gets its type
+
+- A run that sent its closing step is sorted at the next pass. Passes happen every five minutes, and within seconds while someone has the page open.
+- A run that stopped without a closing step, such as a killed process, is sorted after five minutes with no new steps.
+- A run that gets more steps later is sorted again, so a slow run that fails at the end moves from healthy to failed.
+- Imported runs are sorted too, however old they are. A large import takes a while: newest runs go first, at least 1,000 every five minutes for each project.
+
+Until then the page says how many runs are **still being sorted**. They are not counted as failed yet.
 
 ## Read the impact of a type
 
@@ -51,6 +73,6 @@ Pick a type to see its impact card:
 
 - Mark tool steps as tool calls and model steps as model calls. The SDKs do this for you. Generic OpenTelemetry spans without a tool or model name tend to land in **Other error**.
 - Send an end-user id, so **Users affected** is filled in.
-- Keep payload capture on for the final answer if you want **Claimed without doing**, **Gave up** and **Unsafe answer**. These read the answer text.
+- Keep payload capture on for the final answer if you want **Unconfirmed action**, **Gave up**, **Unsafe answer** and the four flags above. These read the answer text. **Made-up link, ID or source** also needs the input of the final model call.
 
 Labels are kept for as long as your plan keeps run data, and they're deleted with the run.

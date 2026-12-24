@@ -17,11 +17,11 @@ You do not need a big migration. Send traces to Uncoil while your current tool k
 3. Run your agent. Check that each run shows its model calls, tool calls, cost and errors.
 4. After a week of matching results, turn the old tool off.
 
-Uncoil receives traces after the work is done, so it is never in your request path.
+With the SDK or OpenTelemetry, Uncoil receives traces after the work is done, so it is not in your request path. Only the optional [AI gateway](/docs/ai-gateway) puts Uncoil between your app and the provider.
 
 ## If you already use OpenTelemetry
 
-Send OTLP HTTP JSON to `https://eu.cloud.uncoil.dev/api/otel` with the project API key. Most setups only change the endpoint and the key. See [OpenTelemetry and integrations](/docs/integrations).
+Send OTLP over HTTP (protobuf or JSON) to `https://eu.cloud.uncoil.dev/api/otel` with the project API key. Most setups only change the endpoint and the key. See [OpenTelemetry and integrations](/docs/integrations).
 
 ## Coming from another tool
 
@@ -37,11 +37,13 @@ Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use H
 
 ## Bring old traces with you
 
-For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `langfuse-json` (Langfuse observations, see [Move from Langfuse](/docs/migrate-from-langfuse)), `langsmith-json` (LangSmith runs, see [Move from LangSmith](/docs/migrate-from-langsmith)), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `portkey-json` (Portkey logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+
+The published SDK cannot import [Langfuse](/docs/migrate-from-langfuse) or [LangSmith](/docs/migrate-from-langsmith) exports yet. Both formats ship with the next SDK release, so export your data now and keep the file.
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
-Your plan's retention still applies: data older than the plan keeps (7, 30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. Cost stays at zero unless you supply a rate card.
+Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. A model without a known price shows "cost unknown" unless you send the cost or save your own price.
 
 ## What does not move
 
@@ -49,7 +51,7 @@ Datasets, prompts and scores have no bulk import. Recreate the important ones in
 
 ## Check your bill first
 
-The [tracing bill calculator](https://www.uncoil.dev/tools/ai-observability-cost-calculator) compares the monthly cost on each tool for your own traffic. The [Switch to Uncoil](https://www.uncoil.dev/switch) page has the same steps with comparison links.
+The [tracing bill calculator](https://www.uncoil.dev/tools/ai-observability-cost-calculator) compares the monthly cost on each tool for your own traffic. Side-by-side notes for each tool are on the [comparison pages](https://www.uncoil.dev/compare).
 
 ## Next steps
 

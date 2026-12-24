@@ -21,7 +21,7 @@ A logging proxy sits between your app and the model provider. You change the bas
 | Labels | Usually request headers. | Fields and metadata on the span. |
 | Cost | Often priced for you. | Priced from public list prices, your project prices, or your own rate card. Unknown models are never guessed. |
 
-Because Uncoil is not in the request path, an Uncoil outage cannot slow down or break a model call. See [Trace and inspect agent runs](/docs/observability).
+Because Uncoil (AI agent tracing for developers) is not in the request path, an Uncoil outage cannot slow down or break a model call. See [Trace and inspect agent runs](/docs/observability).
 
 ## Step 1: wrap the client and keep the proxy
 
@@ -89,7 +89,7 @@ Change the base URL back to the provider's own address, or to a gateway you stil
 A proxy shows each request on its own. A trace joins them into a run, so you can see which step failed and what came before it:
 
 - Tool calls, retries and errors appear in order inside one run. See [What is in a trace](/docs/trace-anatomy).
-- Failed runs can be traced to the step that caused them. See [Trace and inspect agent runs](/docs/observability).
+- A failed run opens on the step that failed, with every step before it in order. See [Trace and inspect agent runs](/docs/observability).
 - Spend can be grouped by any metadata key, such as a customer or a feature. See [Track model cost and latency](/docs/costs).
 
 ## Next steps
