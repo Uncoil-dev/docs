@@ -71,7 +71,7 @@ Rows marked **Changed** have no expected answer to settle them. Read them before
 
 ## Run evals from code
 
-`Eval` in the TypeScript and Python SDKs runs your agent over a list of test cases in your own pipeline, scores each answer, and fails the build when the pass rate drops below your minimum or a case that passed on `main` now fails. Each case is also recorded as a run, so a failing case opens as a trace.
+`Eval` in the TypeScript and Python SDKs runs your agent over a list of test cases in your own pipeline, scores each answer, and fails the build when the pass rate drops below your minimum or a case that passed on `main` now fails. Each case is also recorded as a run, so a failing case opens as a trace. This needs SDK 0.9.0 or newer.
 
 ```typescript
 import { Eval, includes } from "@uncoil.dev/sdk";
