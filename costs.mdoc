@@ -69,19 +69,35 @@ with uncoil.span("chat", type="llm", input=question) as step:
 
 ## Project model prices
 
-You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. **Start from common prices** fills in list prices you can edit. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
+You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. Cache read, cache write and long cache write prices are optional. **Start from common prices** fills in list prices you can edit, cache prices included. For a model already in your list, it only fills in blank cache prices, and only when your input and output prices equal the common ones. Nothing changes until you save. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
 
 When a step arrives with token counts but no cost (or a cost of zero), Uncoil works out the cost in this order:
 
 1. A positive cost sent by your code always wins. A zero your code marks as known (`costKnown: true`, for example a local model) stays zero.
 2. Your project's prices: the longest row name that matches the start of the step's model id. A provider prefix such as `openai/` is ignored when matching.
-3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. These costs are marked as list prices.
-4. Otherwise the step stays at zero. Uncoil (AI agent tracing for developers) does not guess.
+3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. Claude versions can also be written with a dot, as gateways such as OpenRouter do (`claude-haiku-4.5`). These costs are marked as list prices.
+4. Otherwise the step has no known cost and shows "cost unknown". Uncoil (AI agent tracing for developers) does not guess.
 
-Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price and cache writes at 1.25 times the input price on Anthropic models (the normal input price elsewhere). The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the input price you saved.
+Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price. Cache writes cost 1.25 times the input price on Anthropic models and on OpenAI models from GPT-5.6 on, and the normal input price elsewhere. Writes kept longer cost more when the provider's usage says how many there were: 2 times the input price for 1 hour at Anthropic, 2.5 times for 12 hours at OpenAI. The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the cache prices you saved, or at your input price where you left them blank. If a step does not report cache writes, they are priced as normal input: Uncoil does not estimate them.
+
+Claude calls in fast mode cost twice the list price, cached tokens included, as Anthropic charges. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
+
+### Amazon Bedrock prices
+
+Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Models that are not on the list, such as Claude 3.5 Sonnet, get no price. GovCloud has its own rates, so add your own price under **Model Definitions** for calls you make there.
 
 ### See the token split and cache hits
 
 Open a trace and select an LLM step. When the step reports cache counts, its details list fresh input, cache read and cache write tokens, and the cache hit rate: the share of that step's input tokens read from the cache. The trace header shows the same rate for the whole run (for example "72% cached"); hover it for the full split of fresh input, cache read, cache write and output. Steps that report no cache counts show none of these rows.
 
-List prices are standard rates, without batch, priority, regional or long-prompt pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.
+Some models charge more for the whole call when its prompt, cached tokens included, is over a size: Claude Haiku 5.5 above 100,000 tokens, GPT-5.4, 5.5, 5.6 and the GPT-6 models above 272,000 (not GPT-5.4 mini or nano), Gemini 2.5 Pro and 3.1 Pro above 200,000, and Grok 4.3 to 4.7 from 200,000. List prices follow those rates for steps that hold one model call. A step that adds up several calls, such as a Codex turn, an agent step or a row of an imported usage CSV, stays at the normal rate, because its total says nothing about the size of each prompt. A price you save is one rate for every prompt size.
+
+List prices are standard rates, without batch, priority or regional pricing. To use your own rate for a model, add it here; to keep a self-hosted model that shares a vendor's name at zero, save it with a price of 0. A saved price applies to new steps within a few minutes. Steps already stored are not re-priced.
+
+### When a cost is unknown
+
+A step whose cost Uncoil does not know, because there is no price for its model or your code sent a cost that is not a number, shows "cost unknown". A run or total with some known cost shows the known part followed by "+ unknown", for example "$0.0275 + unknown". A real $0, such as a local model, shows $0. If your code passes 0 itself for a model with no price, also set `costKnown: true` in the step's metadata, or save a price of 0 for the model. Otherwise a step with tokens shows "cost unknown". To fix it, add a price for the model or check your cost function. This applies to new runs. Stored runs keep "cost unknown".
+
+An agent or wrapper step that names no model and only repeats the token totals of its child calls is not counted as unknown.
+
+In CSV and JSON exports the cost stays a number, and is empty when nothing is known. The last column says how many steps have an unknown cost.
