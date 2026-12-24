@@ -224,11 +224,13 @@ export async function register() {
 Two helpers cover the rest of an agent. Both take the same options as `init` (`client`, `name`, `captureInput`, `captureOutput`, `calculateCost`):
 
 ```ts
+import { openai } from "@ai-sdk/openai";
 import { wrapLanguageModel } from "ai";
 import { traceTools, uncoilMiddleware } from "@uncoil.dev/sdk";
 
 // Vercel AI SDK: record every model call made through this model.
-const model = wrapLanguageModel({ model: openai("gpt-6-luna"), middleware: uncoilMiddleware() });
+// In TypeScript, SDK 0.8.1 and older need "as never". Leave it out in plain JavaScript.
+const model = wrapLanguageModel({ model: openai("gpt-6-luna"), middleware: uncoilMiddleware() as never });
 
 // Any plain functions or `{ execute }` tool objects: each call becomes a tool step.
 const tools = traceTools({ searchDocs, sendEmail });
