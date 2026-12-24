@@ -23,7 +23,7 @@ Nothing has been switched off. If you want a self-serve tool with published pric
 
 ## Option A: send your existing spans to Uncoil too
 
-`HoneyHiveTracer.init()` sets up a standard OpenTelemetry tracer provider. Add a second exporter to it, and every span your instrumentors make also goes to Uncoil. Uncoil only takes OTLP over HTTP as JSON, and the OpenTelemetry Python exporter sends protobuf, so use the small `UncoilJsonExporter` class from the [Python exporter section](/docs/integrations#python-exporter) of the OpenTelemetry page:
+`HoneyHiveTracer.init()` sets up a standard OpenTelemetry tracer provider. Add a second exporter to it, and every span your instrumentors make also goes to Uncoil. Uncoil takes OTLP over HTTP as protobuf or JSON, so the standard OpenTelemetry Python exporter works. The example uses the small `UncoilJsonExporter` class from the [Python exporter section](/docs/integrations#python-exporter) of the OpenTelemetry page:
 
 ```python
 import os
@@ -36,7 +36,7 @@ tracer = HoneyHiveTracer.init(api_key=os.environ["HH_API_KEY"], source="producti
 
 # The new part: a second destination for the same spans.
 tracer.provider.add_span_processor(BatchSpanProcessor(UncoilJsonExporter(
-    "https://eu.cloud.uncoil.dev/api/otel",  # us.cloud.uncoil.dev for a US key
+    "https://eu.cloud.uncoil.dev/api/otel",
     os.environ["UNCOIL_API_KEY"],
 )))
 

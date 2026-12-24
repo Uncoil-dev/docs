@@ -82,7 +82,7 @@ client = Anthropic(
 
 | Header | Required | What it does |
 | --- | --- | --- |
-| `x-uncoil-key` | Yes | Your Uncoil project key. Calls without a valid key are refused with 401 and never reach the provider. |
+| `x-uncoil-key` | Yes | Your Uncoil project key. Calls without a valid key are refused with 401 and never reach the provider. A [paused Free key](/docs/plans-and-limits#when-a-free-key-is-paused) is refused with 403 and code `key_paused`. |
 | `x-uncoil-user` | No | Who made the call. Shows as the user on the run, so you can filter and total cost per person. |
 | `x-uncoil-session` | No | Groups calls into one session. |
 
@@ -92,7 +92,7 @@ Each call becomes one run, tagged `gateway`, with one model call inside it:
 
 - the request body as input, and the reply text (or the full reply when it is not streamed) as output, each cut at 200,000 characters;
 - the model, input and output tokens, and time to first byte for streamed replies;
-- cost, from your project's model prices, or from Uncoil's common price list when the project has none. Anthropic cache reads count at 0.1x and cache writes at 1.25x the input price.
+- cost, from your project's model prices, or from Uncoil's common price list when the project has none. Cached tokens use the [cache prices](/docs/costs) in that list. If you saved a Claude price without cache prices, cache reads count at 0.1x and cache writes at 1.25x its input price.
 
 A call the provider refuses, such as a wrong provider key, is recorded as a failed run with the provider's status and message, and the provider's answer is passed back to you unchanged. Your project's redaction rules, rate limits and plan limits apply as they do for SDK traces. If recording fails, the call itself still goes through.
 
@@ -100,5 +100,6 @@ For streamed Chat Completions calls the gateway asks OpenAI to include token usa
 
 ## Limits
 
+- The gateway only sees model calls. Tool calls run inside your app, so they are not recorded, and one agent run shows up as several separate runs. To find the step that broke an agent, use the [SDK](/docs/quickstart), which records the whole run.
 - Only OpenAI (`api.openai.com`) and Anthropic (`api.anthropic.com`) are supported today.
 - The gateway does not cache replies, retry failed calls or switch providers.
