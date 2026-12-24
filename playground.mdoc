@@ -27,12 +27,14 @@ With no project connection, runs fall back to a key set on the Uncoil server:
 | `OPENAI_API_KEY` | OpenAI models |
 | `ANTHROPIC_API_KEY` | Claude models (any model name starting with `claude`) |
 
+On Uncoil's key, a Free project has a [small daily limit](/docs/plans-and-limits#monthly-ai-budget) that the playground shares with experiments. When a run doesn't fit, its lane says so. Your own key and paid plans have no such limit.
+
 If there is no project connection and no server key, the page says **Connect a model to run this** with a link to LLM Connections, and runs stay switched off; you can still write the prompt and fill in values. Models whose provider has no server key are struck through. On a [self-hosted](/docs/self-hosting) install, you can also set the keys in the server environment.
 
 ## Write and run a prompt
 
 1. Write the prompt in **Prompt text**. Add `{{name}}` anywhere to create a variable; a box for its value appears under the prompt. Every variable needs a value before you can run.
-2. Pick up to three models. The built-in list is `gpt-5.6-luna`, `gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.2-astra` and `gpt-4o-mini`. Type any other name, such as a Claude model, into **Add model** and press Enter.
+2. Pick up to three models. The built-in list is `gpt-5.6-luna`, `gpt-6-luna`, `gpt-6.2-sol` and `gpt-6.2-astra`. Type any other name, such as a Claude model, into **Add model** and press Enter.
 3. Set **Temp** (temperature) between 0 and 2. The default is 0.2. Claude models use at most 1.
 4. Press **Run**, or **Run on N models**.
 
