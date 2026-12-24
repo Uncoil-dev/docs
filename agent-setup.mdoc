@@ -79,7 +79,7 @@ The agent may ask permission to run `npx`, install packages, and edit files. App
 - **No link appears.** Run `npx @uncoil.dev/sdk login --no-browser` yourself and open the printed link on any device. The code expires after 10 minutes; run the command again for a new one.
 - **Traces land in the wrong project.** Run `npx @uncoil.dev/sdk doctor`. It names the project the key belongs to. Run `npx @uncoil.dev/sdk login` in this folder to switch.
 - **`No Uncoil API key was found`.** Both SDKs print this as a warning and record nothing, so your app keeps running. Both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in, so run the agent from the folder where you ran `login`. Or set `UNCOIL_API_KEY` in the environment (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
-- **Another computer stopped recording.** Signing in to the same project again replaces its key. See [Use a second computer](/docs/cli#use-a-second-computer).
+- **Another computer stopped recording.** Signing in on a second computer does not stop the first. Check on the API keys page that nobody replaced or revoked the key it uses. See [Use a second computer](/docs/cli#use-a-second-computer).
 - **Python project.** Python projects use `uncoil login` and `uncoil doctor` from the installed package, so Node is not needed. If you cannot sign in from the terminal, create a key on the API keys page and set `UNCOIL_API_KEY`, then run `uncoil doctor`.
 - **Windows PowerShell.** The same `npx @uncoil.dev/sdk login` and `doctor` commands work. `login` opens the browser with `start`; add `--no-browser` if it does not.
 - **Nothing shows up after a minute.** Follow [Troubleshoot your first trace](/docs/troubleshooting).

@@ -14,7 +14,7 @@ This is different from two other pages. [Claude Code observability](/docs/claude
 
 ## Connect it
 
-Use the API key of the project whose runs you want the agent to read. Use the key the project already has, for example the one in `.env.local`. A project has one key, so making a new one replaces it and stops any app that still uses the old key. See [Use a second computer](/docs/cli#use-a-second-computer).
+Use the API key of the project whose runs you want the agent to read. The one `login` saved in `.env.local` works. To give the agent a key you can revoke on its own, run `login` again in another folder and pick the same project. "New key" on the API keys page replaces the project key instead, which stops any app that uses it.
 
 The quickest way is the SDK command, which writes the right file for your editor and refers to your key as `UNCOIL_API_KEY` by name, so the key is never written to disk:
 
@@ -50,13 +50,13 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first. `failed` lists runs that ended failed, `succeeded` lists runs where no step failed, and `any` also shows runs that recovered or are still running |
+| `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10), `days` to look back (1 to 30, default 1) | One line per run, newest first. `failed` lists runs that ended failed, `succeeded` lists runs where no step failed, and `any` also shows runs that recovered or are still running |
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that ended failed in the last 24 hours |
 | `get_run` | `runId` (required), and optionally `fromStep` (a step number) | The run line, the step and error counts, up to five failing steps with their error type and message (also when the run recovered), and the run's steps in start order |
 | `get_span` | `runId` and `spanId` (both required) | One step: its status, time, tool or model, cost, error and the names of its parent steps, and its input and output, cut at 8 KB each. Take the `spanId` from `get_run` |
 | `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, a status (`fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline`, `recovered`, `error_gone` or `not_comparable`), `runsNeeded` (about how many more clean runs would show the fix worked), and `latestRunFailed`, which says whether the newest run since the fix failed this way. See [the fix ledger](/docs/fix-ledger) for the thresholds. With only `runId`, the check starts at the newest fix note saved for that failure |
-| `list_ai_checks` | none | The project's AI checks, each with its `checkId`, rubric and pass mark |
-| `save_ai_check_grade` | `checkId`, `runId`, `score` (0 to 1) and `explanation` (all required), and optionally `spanId` | Saves your agent's grade. Leave `spanId` out to grade the whole run. A step already graded at that check version keeps its first grade |
+| `list_ai_checks` | `projectId` (required) | The project's AI checks, each with its `checkId`, rubric and pass mark |
+| `save_ai_check_grade` | `projectId`, `checkId`, `runId`, `score` (0 to 1) and `explanation` (all required), and optionally `spanId` | Saves your agent's grade. Leave `spanId` out to grade the whole run. A step already graded at that check version keeps its first grade |
 
 Each run line reads `runId | name | outcome | startedAt | duration | cost`, followed by the first error when a step failed. The outcome is `running`, `failed`, `recovered` or `succeeded`, with the same meaning as in the [public API](/docs/public-api#list-runs). A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
 
@@ -81,7 +81,7 @@ steps in start order. get_span reads the input and output of one by its id:
 ## Keys and safety
 
 - **Reads, plus one write.** The only tool that saves anything is `save_ai_check_grade`, and it needs a full-access key. Nothing can be changed or deleted.
-- **One project.** The key decides which project the agent sees. It cannot read other projects.
+- **One project.** The key decides which project the agent sees. It cannot read other projects. The two AI check tools also need the `projectId` you mean, and refuse when the key belongs to another project. The id is in the grading prompt under **Project settings**, then **LLM Connections**.
 - **Redacted.** Error text passes through your [redaction](/docs/redaction) rules before it is returned, and obvious secrets are removed.
 - **Small answers.** An answer is at most 20 KB. `get_span` returns the start of a long input or output, not all of it. Open the run in the dashboard when you need the whole trace.
 - **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
