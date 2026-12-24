@@ -14,23 +14,18 @@ Both plugins have no dependencies, read the same `UNCOIL_API_KEY` as the SDKs, a
 
 ## Codex
 
-Add the marketplace:
+Add the marketplace, then install the plugin from it:
 
 ```bash
 codex plugin marketplace add Uncoil-dev/skill
+codex plugin add uncoil@uncoil
 ```
 
-Turn on hooks and the plugin in `~/.codex/config.toml`, or in `<project>/.codex/config.toml` for one project:
-
-```toml
-[features]
-hooks = true
-
-[plugins."uncoil@uncoil"]
-enabled = true
-```
+The second command also turns the plugin on in `~/.codex/config.toml`. If you switched hooks off there, set `hooks = true` under `[features]`.
 
 Set your key, restart Codex and trust the Uncoil `Stop` hook in `/hooks`. Nothing is sent before you trust it.
+
+A turn is sent when the next turn in the same session ends. The last turn of a session, and a single `codex exec` run, do not show up yet.
 
 ```bash
 export UNCOIL_API_KEY="uncoil_sk_live_..."
