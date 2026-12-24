@@ -344,7 +344,7 @@ client = uncoil.UncoilClient(
 
 Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. This needs SDK 0.9.0 or newer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are not sent unless you turn it on, and the trace shows a short note where the image was. Set `UNCOIL_CAPTURE_IMAGES=true` or `capture_images=True` to see them in the trace viewer. This needs SDK 0.9.0 or newer. Inline images in OpenAI, Anthropic and Gemini `inlineData` message parts are then sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Text redaction cannot clean pixels. With content capture off no images are sent.
 
 ## Runtime policy, helpers and errors
 
