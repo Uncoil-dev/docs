@@ -166,7 +166,7 @@ The project's runtime policy can set a daily cap for each end user (Max cost per
 await client.orchestrate({
   policy: { enforcementMode: "enforce", maxCostPerUserPerDay: 5 },
   endUserId: user.id, // or set endUserId on the client
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   call: (model, signal) => callModel(model, signal),
   calculateCost: (result, model) => costOf(result, model),
 });
@@ -176,7 +176,7 @@ await client.orchestrate({
 client.orchestrate(
     policy=uncoil.RuntimePolicy(enforcement_mode="enforce", max_cost_per_user_per_day=5),
     end_user_id=user.id,  # or set it on trace_agent or the client
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     call=lambda model, token: call_model(model, token),
     calculate_cost=lambda result, model: cost_of(result, model),
 )

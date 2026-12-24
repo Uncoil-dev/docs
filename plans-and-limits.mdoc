@@ -8,7 +8,7 @@ order: 14
 
 # Plans and limits
 
-Every plan includes tracing, the trace viewer, cost analytics, evaluations and datasets, prompt versions, release gates, and comments and reviews. Higher plans add more volume, longer history, more members, alerts, any-question Ask AI, and the remote kill switch.
+Every plan includes tracing, the trace viewer, cost analytics, evaluations and datasets, prompt versions, release gates, comments and reviews, and [data export](/docs/export). Higher plans add more volume, longer history, more projects and members, more AI checks, alert rules, and the remote kill switch. Team also adds company sign-in (SAML) and priority support.
 
 | | Free | Pro | Team |
 | --- | --- | --- | --- |
@@ -19,13 +19,17 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | History | 30 days | 90 days | 90 days |
 | Kept runs (90 days each) | 200 | 2,000 | 10,000 |
 | Requests per minute (per project) | 300 | 6,000 | 6,000 |
-| Alerts (email and Slack) | Not included | Included | Included |
-| Ask AI | Ready-made questions | Any question | Any question |
+| Alert rules (email and Slack) | Not included | Included | Included |
+| Ask AI | Any question | Any question | Any question |
 | Remote kill switch | Not included | Included | Included |
+| Company sign-in (SAML) | Not included | Not included | Included |
+| Support | Community | Standard | Priority |
 
 Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count, and **Spans this month by project** shows each project's share of the pool, so you can see which project fills it. Only the person who created a project can pay for the plan that covers it.
 
 To upgrade, pick a plan on the pricing page. If you are not signed in, you sign up first; then Stripe opens, and after paying you land on your All projects page with the plan already on.
+
+Prices are without tax. Stripe adds any VAT or sales tax that applies where you are and shows the full amount before you confirm. After each payment, Link (Stripe's checkout service) emails you the invoice and receipt as PDFs. The charge on your card statement starts with `LINK.COM`.
 
 From the dashboard, open **Billing** and press **Change plan** (or **Choose Pro** / **Choose Team**). A popup lists the plans; pick one to see each limit that changes next to the one it moves to, such as 50k to 200k spans a month or 300 to 6,000 trace API calls a minute, the features it adds, and what is due today and after. If you already pay for a plan, the button opens the billing portal, which shows the exact amount for the rest of the month.
 
@@ -33,7 +37,7 @@ From the dashboard, open **Billing** and press **Change plan** (or **Choose Pro*
 
 When a Free account reaches its monthly or daily span limit, Uncoil stops saving new data until the limit resets. Data that is already saved stays. Monthly counts reset at the start of each UTC month, and daily counts reset at midnight UTC.
 
-The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans.
+The refused request gets a `429` response. The body names the limit (`plan_limit_reached` or `daily_limit_reached`), says when to retry, and includes an `upgradeUrl` that points to the plans. After you upgrade, a running agent sends new steps again within about a minute, without a restart. Steps from before the upgrade may be missing.
 
 Pro and Team accounts get a 10% buffer above the included spans before new data is refused. You are never billed extra for going over.
 
@@ -41,7 +45,7 @@ Very large spans on the Free plan are shortened instead of refused, so a long pr
 
 Inviting someone from **Settings → Members** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
 
-Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects sets the limit. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
+Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects and its owners sets the limit. Seven days after a failed payment the Free limit applies until the payment works. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
 
 ### Switch or create a workspace
 
@@ -86,8 +90,8 @@ The **Usage** tab charts the spans saved each day this month (UTC days). **Downl
 
 ## Alerts, Ask AI, and history
 
-- **Alerts.** Creating alert rules is part of Pro and Team. Rules that already exist on a Free project keep running.
-- **Ask AI.** On Free, the four ready-made questions in the trace viewer work as usual. Typing your own question needs Pro or Team.
+- **Alerts.** Creating alert rules is part of Pro and Team. Rules that already exist on a Free project keep running. [Cost budgets](/docs/alerts#cost-budgets), which email you or post to Slack as spend nears a limit, work on every plan.
+- **Ask AI.** Every plan can type any question. A question about a run uses one [AI check](#ai-checks), or your own model connection when the project has one.
 - **History.** Date ranges longer than the plan's history are not available. Free shows up to 30 days.
 
 ## Keeping a run longer
@@ -109,13 +113,15 @@ Data older than a window is deleted once a day and cannot be brought back. Kept 
 
 ## AI checks
 
-AI checks are AI judge grades and AI test grades that run on Uncoil's model. [Searches by meaning](/docs/observability#search-by-meaning) have their own daily limit (20 a day per project on Free, 200 on paid plans) and are not counted. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+AI checks are AI judge grades, AI test grades and AI explanations that run on Uncoil's model, such as asking the Assistant about a run. [Searches by meaning](/docs/observability#search-by-meaning) have their own daily limit (20 a day per project on Free, 200 on paid plans) and are not counted. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
 
-| Plan | Included AI checks |
+| Plan | Included AI checks, per project |
 | --- | --- |
 | Free | 50 a day per project |
 | Pro | 2,000 a month |
 | Team | 5,000 a month |
+
+Each project has its own allowance, monthly level and top-ups. On Free, checks can also pause until next month if the budget that all Free projects share runs out.
 
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
