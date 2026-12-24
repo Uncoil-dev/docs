@@ -264,7 +264,7 @@ These `UncoilClient` options, and the environment variables behind them, change 
 - `debug=True` prints what the client does with each span (sent, dropped by sampling or a full queue) and each ingest error status to stderr, starting with `Uncoil debug:`. `UNCOIL_DEBUG=1` (also `true`, `yes` or `on`) does the same. It is off by default.
 - `failure_links` prints `Uncoil: run failed at step "..."` to stderr when a run fails, with a link to the run when the project id is known. It is on unless the environment is `production`; pass `failure_links=True` or `False` to choose.
 - `flush_on_exit=False` stops the client from sending queued spans when the program exits. It is on by default.
-- The SDK keeps unsent spans in memory only, never on disk. A normal exit or an uncaught exception sends what is left first. Spans that Uncoil (AI agent tracing for developers) has not received are lost when the process is killed (by a stop signal or for using too much memory) or while Uncoil cannot be reached.
+- The SDK keeps unsent spans in memory only, never on disk. A normal exit or an uncaught exception sends what is left first, for up to 2 seconds. Call `uncoil.flush()` before that to wait longer. Spans that Uncoil (AI agent tracing for developers) has not received are lost when the process is killed (by a stop signal or for using too much memory) or while Uncoil cannot be reached.
 - `environment` falls back to `UNCOIL_ENVIRONMENT`. `release` falls back to `UNCOIL_RELEASE`, then to the commit your deploy platform sets (Vercel, Railway, Render, Netlify, Cloudflare Pages, GitHub Actions or GitLab CI), then to the short commit of the local git checkout.
 
 ## List topics from the terminal
