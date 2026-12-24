@@ -11,7 +11,7 @@ contentType: guide
 
 Cost and latency tell you how an agent ran. Feedback and scores tell you whether it was any good. Attach them to the run that produced the answer and they appear on the trace, where you can filter by them and use them in [evaluations](/docs/evaluation).
 
-You need the run id of the trace and a client created with your `projectId`. The calls use the same API key as ingestion and never throw into your agent if delivery fails. Without a project id nothing is sent: the TypeScript client skips the call silently, and the Python client prints a warning.
+You need the run id of the trace and a client created with your `projectId`. The calls use the same API key as ingestion and never throw into your agent if delivery fails. Without a project id nothing is sent, and the client prints a warning.
 
 ## Record end-user feedback
 
