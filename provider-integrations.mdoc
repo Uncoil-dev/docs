@@ -63,7 +63,7 @@ import { GoogleGenAI } from "@google/genai";
 import { wrapGoogleGenAI } from "@uncoil.dev/sdk";
 
 const ai = wrapGoogleGenAI(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
-const reply = await ai.models.generateContent({ model: "gemini-2.5-flash", contents: "Hello" });
+const reply = await ai.models.generateContent({ model: "gemini-3.8-flash", contents: "Hello" });
 ```
 
 ## Python
@@ -114,12 +114,12 @@ import uncoil
 from google import genai
 
 client = uncoil.wrap_google_genai(genai.Client())
-reply = client.models.generate_content(model="gemini-2.5-flash", contents="Hello")
+reply = client.models.generate_content(model="gemini-3.8-flash", contents="Hello")
 ```
 
 ## What is recorded
 
-Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata.
+Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata. For the OpenAI Agents SDK, most prompts and tool inputs are not recorded, so the input of those steps can be empty.
 
 Supported calls:
 
