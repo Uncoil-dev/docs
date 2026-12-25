@@ -1,7 +1,7 @@
 ---
 slug: redaction
 title: Redact sensitive data in traces
-description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs before traces are stored.
+description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs in inputs and outputs before traces are stored.
 section: Operate
 order: 18.5
 ---
@@ -50,6 +50,7 @@ When the switch is on, ingestion applies the active rules to a span's input, out
 - Input, output, and attachments are converted to text first. A non-string value is serialized as JSON, then the rules run over the whole string.
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
+- Error text (the type, message and stack trace of a failed step) is only checked for API keys, passwords and tokens, and only while the `api_key` rule is on. Emails, phone numbers and card numbers in it can be stored and shown as they were sent, so keep them out of the errors your code raises.
 
 Placeholder example, shown before and after:
 
@@ -64,7 +65,7 @@ Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the rem
 
 ## SDK redaction
 
-The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs and outputs.
+The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs, outputs and error messages. A stack trace is only checked for secrets, so an email in an error message can still be readable there.
 
 Always on, whatever you configure:
 
