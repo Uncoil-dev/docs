@@ -231,6 +231,8 @@ reply = OpenAI().chat.completions.create(
 )
 ```
 
+In version 0.8.1, `uncoil.init()` can count a LangChain model call twice, with double tokens and cost: for LangChain and LangGraph, leave out `uncoil.init()` and pass [`uncoil.langgraph_callback()`](/docs/provider-integrations) to your calls instead.
+
 A client you also wrapped with `wrap_openai` is still recorded once. The Vercel AI SDK is JavaScript-only. To trace your own tool functions, wrap them in one call; plain and async functions both work:
 
 ```python
