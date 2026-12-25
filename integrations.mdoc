@@ -67,6 +67,10 @@ The rest comes from the span itself:
 - **Span type:** without `ai.span.type`, a `CLIENT` span is recorded as `llm_call`, and other kinds keep their kind name, such as `internal`. Set `ai.span.type` to `llm_call` or `tool_call` to be explicit.
 - **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model.
 
+## Voice platforms
+
+Finished calls from Vapi and Retell have an address of their own, without an exporter. Vapi sends them directly, see [Vapi](/docs/vapi). Retell calls have to pass through your own server or automation tool, see [Retell](/docs/retell).
+
 ## LiteLLM proxy
 
 LiteLLM's built-in `otel` callback traces every request the proxy handles, whichever provider answers, with no change to the apps that call it. Add it to the proxy config and set three environment variables on the proxy:
