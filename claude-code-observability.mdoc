@@ -91,7 +91,7 @@ Settings can also live in `~/.claude/uncoil.json` or `<project>/.claude/uncoil.j
 
 By default the plugin sends the shape of each turn only: model, tokens, timing, tool names, which tools failed, the session id and tags. Prompts, answers, tool input, tool output and error text show as `[hidden: N characters]`, so source code, `.env` files and command output never leave your machine. Cost, the Session and Repo views and failed-tool counts all work in this mode.
 
-To replay sessions word for word, set `UNCOIL_CLAUDE_CODE_CONTENT=full` (or `"content": "full"` in `.claude/uncoil.json` for one repository). Before text is sent, the plugin replaces API keys, tokens, `PASSWORD=`/`SECRET=`-style values, passwords in connection strings and private keys with `[secret]`, and Uncoil masks emails, phone numbers and card numbers on arrival (see [Redaction](/docs/redaction)). These catch common patterns, not every secret, so keep full content off for work you do not want stored.
+To replay sessions word for word, set `UNCOIL_CLAUDE_CODE_CONTENT=full` (or `"content": "full"` in `.claude/uncoil.json` for one repository). Before text is sent, the plugin replaces API keys, tokens, `PASSWORD=`/`SECRET=`-style values, passwords in connection strings and private keys with `[secret]`, and Uncoil masks emails, phone numbers and card numbers in inputs and outputs on arrival (see [Redaction](/docs/redaction)). These catch common patterns, not every secret, so keep full content off for work you do not want stored.
 
 To stop tracing in one repository, put `{ "enabled": false }` in its `.claude/uncoil.json`.
 
