@@ -50,7 +50,7 @@ Every option is optional. These are the ones you will use most:
 - `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
 - `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
-- `spool`: in Node.js 20.16 and later each span is kept in a small file under `~/.uncoil/spool` until Uncoil (AI agent tracing for developers) has it. If the app crashes or the network is down, the next start sends what was left. Files older than 7 days are dropped and each file stops growing at 10 MB. Pass a folder path (or set `UNCOIL_SPOOL_DIR`) to choose where, or `false` (or `UNCOIL_SPOOL=off`) to turn it off. On a read-only disk, such as most serverless hosts, it is skipped.
+- The SDK keeps unsent spans in memory only, never on disk. Spans that Uncoil (AI agent tracing for developers) has not received are lost when the process is killed, stops on an uncaught error, or cannot reach Uncoil.
 - `enabled`: set `false` to make the client a no-op. Your code still runs, but nothing is sent and no warnings are printed.
 
 To turn tracing off without a code change, set `UNCOIL_DISABLED=1` (also `true`, `yes` or `on`, any case) in staging, tests or CI. An explicit `enabled` option wins over the variable, and the variable is read when the client is created.
@@ -144,30 +144,35 @@ try {
 
 ## Record finished calls directly
 
-When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it:
+When you already have the numbers, for example from a custom provider client, record a finished call without wrapping it. Do it inside a `traceAgent` function, so the calls belong to that run:
 
 ```ts
-import { llmCall, toolCall } from "@uncoil.dev/sdk";
+import { llmCall, toolCall, traceAgent } from "@uncoil.dev/sdk";
 
-await llmCall({
-  input: question,
-  output: reply.text,
-  modelId: "your-model-id",
-  inputTokens: reply.usage.input,
-  outputTokens: reply.usage.output,
-  costUsd: 0.002,
-  latencyMs: 800,
-});
+export const answer = traceAgent(async (question: string) => {
+  const results = await search(question);
+  await toolCall({
+    toolName: "web_search",
+    input: { q: question },
+    output: results,
+    latencyMs: 1200,
+  });
 
-await toolCall({
-  toolName: "web_search",
-  input: { q: question },
-  output: results,
-  latencyMs: 1200,
-});
+  const reply = await callModel(question, results);
+  await llmCall({
+    input: question,
+    output: reply.text,
+    modelId: "your-model-id",
+    inputTokens: reply.usage.input,
+    outputTokens: reply.usage.output,
+    costUsd: 0.002,
+    latencyMs: 800,
+  });
+  return reply.text;
+}, { name: "support-agent" });
 ```
 
-Both calls attach to the step they were made in. Cost is whatever you pass: Uncoil does not guess prices. See [Track model cost and latency](/docs/costs).
+Both calls attach to the step they were made in. Outside a run they have nothing to attach to, and every such call in the project ends up in one run called `unknown`. Pass `costUsd: 0` to let Uncoil price well-known models from public list prices. See [Track model cost and latency](/docs/costs).
 
 ## Wrap provider clients
 
@@ -198,14 +203,39 @@ await openai.responses.create({ model: process.env.OPENAI_MODEL!, input: "Hello"
 
 `init()` returns a function that switches tracing off again. Use `init()` or the wrappers in [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the same calls, not both, or each call is recorded twice.
 
+In a Next.js app, `init()` needs two files. Without the line in `next.config.ts`, it does not see your OpenAI and Anthropic calls:
+
+```ts
+// next.config.ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  serverExternalPackages: ["@uncoil.dev/sdk", "openai", "@anthropic-ai/sdk"],
+};
+
+export default nextConfig;
+```
+
+```ts
+// instrumentation.ts, next to your app folder
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { init } = await import("@uncoil.dev/sdk");
+    await init().ready;
+  }
+}
+```
+
 Two helpers cover the rest of an agent. Both take the same options as `init` (`client`, `name`, `captureInput`, `captureOutput`, `calculateCost`):
 
 ```ts
+import { openai } from "@ai-sdk/openai";
 import { wrapLanguageModel } from "ai";
 import { traceTools, uncoilMiddleware } from "@uncoil.dev/sdk";
 
 // Vercel AI SDK: record every model call made through this model.
-const model = wrapLanguageModel({ model: openai("gpt-4o"), middleware: uncoilMiddleware() });
+// In TypeScript, SDK 0.8.1 and older need "as never". Leave it out in plain JavaScript.
+const model = wrapLanguageModel({ model: openai("gpt-6-luna"), middleware: uncoilMiddleware() as never });
 
 // Any plain functions or `{ execute }` tool objects: each call becomes a tool step.
 const tools = traceTools({ searchDocs, sendEmail });
@@ -227,7 +257,7 @@ Spans that report an error are kept even when their run was not sampled; pass `k
 
 Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
-When a run wrapped in `traceAgent` ends in an interactive terminal, the SDK prints a link to it: `Uncoil: run done -> https://…`, or `Uncoil: run failed at step "..." -> https://…` on failure. Both are off in production; set `failureLinks: true` or `false` to choose, or `UNCOIL_RUN_LINKS=0` to silence only the passing-run line.
+When a run wrapped in `traceAgent` fails, the SDK prints a link to it: `Uncoil: run failed at step "..." -> https://…`. This is off in production; set `failureLinks: true` or `false` to choose.
 
 ## Send spans before the process ends
 

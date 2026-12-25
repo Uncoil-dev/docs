@@ -92,7 +92,7 @@ Each call becomes one run, tagged `gateway`, with one model call inside it:
 
 - the request body as input, and the reply text (or the full reply when it is not streamed) as output, each cut at 200,000 characters;
 - the model, input and output tokens, and time to first byte for streamed replies;
-- cost, from your project's model prices, or from Uncoil's common price list when the project has none. Anthropic cache reads count at 0.1x and cache writes at 1.25x the input price.
+- cost, from your project's model prices, or from Uncoil's common price list when the project has none. Cached tokens use the [cache prices](/docs/costs) in that list. If you saved a Claude price without cache prices, cache reads count at 0.1x and cache writes at 1.25x its input price.
 
 A call the provider refuses, such as a wrong provider key, is recorded as a failed run with the provider's status and message, and the provider's answer is passed back to you unchanged. Your project's redaction rules, rate limits and plan limits apply as they do for SDK traces. If recording fails, the call itself still goes through.
 

@@ -53,7 +53,7 @@ On the Tracing page, **Prompt versions** lists each agent's versions in the curr
 
 ## Find the errors that hit the most people
 
-Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
+Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. A group shows the message of its newest error, taken out of a JSON error body when there is one, with secrets masked. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
 
 When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
 
@@ -81,7 +81,7 @@ For a full incident walk-through, from the first report to a verified fix, read 
 
 ## See the paths your agent takes most
 
-Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that start in the same second are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
+Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that ran side by side have no fixed order, so they are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
 
 Click a path to filter the trace list, chart, stats and error groups to the runs that took it; click it again or remove the chip to go back. It follows every other filter and the time range, so `status:error` shows the paths failing runs take. Paths longer than 30 steps are grouped by their first 30. The panel can be folded away and remembers that per browser.
 
@@ -106,6 +106,10 @@ Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [
 ## Saved views
 
 Open **Saved views** on the Tracing page to jump straight to a common filter. **Errors** shows failed runs and **LLM errors** shows failed runs that include a model call, both over the time range you already have selected. They are ready-made filters, so nothing is stored; change them like any other filter and use **Save as new** to keep your own version. Your saved views, private or shared with the project, are listed below the ready-made ones.
+
+## Keep the same time range
+
+A time range you pick on Tracing, Costs or Failures stays picked when you open one of the other two from the sidebar. It is kept per project for as long as the browser tab is open. A link that already names a time range or a filter opens as it was shared.
 
 ## See what each user went through
 

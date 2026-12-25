@@ -14,21 +14,14 @@ Both plugins have no dependencies, read the same `UNCOIL_API_KEY` as the SDKs, a
 
 ## Codex
 
-Add the marketplace:
+Add the marketplace, then install the plugin from it:
 
 ```bash
 codex plugin marketplace add Uncoil-dev/skill
+codex plugin add uncoil@uncoil
 ```
 
-Turn on hooks and the plugin in `~/.codex/config.toml`, or in `<project>/.codex/config.toml` for one project:
-
-```toml
-[features]
-hooks = true
-
-[plugins."uncoil@uncoil"]
-enabled = true
-```
+The second command also turns the plugin on in `~/.codex/config.toml`. If you switched hooks off there, set `hooks = true` under `[features]`.
 
 Set your key, restart Codex and trust the Uncoil `Stop` hook in `/hooks`. Nothing is sent before you trust it.
 
@@ -41,6 +34,8 @@ On Windows PowerShell, set the key with:
 ```powershell
 $env:UNCOIL_API_KEY="uncoil_sk_live_..."
 ```
+
+A turn is sent when the next turn in the same session ends. The last turn of a session, and a single `codex exec` run, do not show up yet.
 
 You can also save settings in `~/.codex/uncoil.json` or `<project>/.codex/uncoil.json`.
 
@@ -90,7 +85,7 @@ The OpenCode plugin sends prompts, answers and tool inputs and outputs. Uncoil r
 No. The plugins post to the [ingest API](/docs/api) directly.
 
 **Why are some runs missing?**
-Only finished turns are sent. A turn that is still running is sent after it completes.
+Only finished turns are sent. In Codex, a turn is sent when the next turn in the same session ends, so the newest one is always missing.
 
 **Where do I report a problem?**
 Open an issue at [Uncoil-dev/skill](https://github.com/Uncoil-dev/skill/issues).
