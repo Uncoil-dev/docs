@@ -64,7 +64,7 @@ With `--write` and `--json`, the object also has `written`, `skipped` and `next`
 `login` opens a page in your browser, waits for you to confirm, and then writes the key to an env file. The key is never printed to the terminal.
 
 ```bash
-npx @uncoil.dev/sdk login --region us
+npx @uncoil.dev/sdk login
 ```
 
 The command prints an address and a short code. It also tries to open the address for you. Confirm the code in the browser and the command finishes:
@@ -73,14 +73,14 @@ The command prints an address and a short code. It also tries to open the addres
 Open this page to sign in: <sign-in address>
 Code: <short code>
 Waiting for you to confirm in the browser…
-Connected to project "Support agent" (US). Key saved to .env.local.
+Connected to project "Support agent" (EU). Key saved to .env.local.
 ```
 
-The file gets the API key and the project id. It also gets the region when you choose `us`. Other lines in the file stay as they were. The file is created with owner-only permissions. If the folder is a git repository and the file is not already ignored, the command adds its name to `.gitignore`.
+The file gets the API key and the project id. Other lines in the file stay as they were. The file is created with owner-only permissions. If the folder is a git repository and the file is not already ignored, the command adds its name to `.gitignore`.
 
 | Option | What it does |
 | --- | --- |
-| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then `eu`. |
+| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then `eu`. Only `eu` is open today. |
 | `--new <name>` | Create a new project with this name instead of picking one in the browser. |
 | `--no-browser` | Print the address and code, but do not open a browser. |
 | `--env-file <path>` | Where to save the key. Defaults to `.env.local`. |

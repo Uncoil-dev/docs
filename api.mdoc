@@ -17,7 +17,7 @@ curl -X POST https://eu.cloud.uncoil.dev/api/ingest \
   -d '{"spanId":"span_123","runId":"run_123","spanType":"llm_call","createdAt":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","latencyMs":420,"input":"What is our refund policy?","output":"Refunds are accepted within 30 days.","modelId":"your-model-id","inputTokens":12,"outputTokens":9}'
 ```
 
-Send to the host of the key's region: `https://eu.cloud.uncoil.dev` or `https://us.cloud.uncoil.dev`. API keys belong on the server and should be rotated through the project settings surface.
+Send to `https://eu.cloud.uncoil.dev`. API keys belong on the server and should be rotated through the project settings surface.
 
 ## Required fields
 

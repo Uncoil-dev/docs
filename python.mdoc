@@ -51,7 +51,7 @@ def answer(question: str):
 
 The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer.
 
-Each call of the decorated function is one trace. A key belongs to one region, EU or US, and the client refuses a mismatched configuration instead of sending data to the wrong place.
+Each call of the decorated function is one trace. A key belongs to one region (only the EU is open today), and the client refuses a mismatched configuration instead of sending data to the wrong place.
 
 ## Check your setup
 
