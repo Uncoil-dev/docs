@@ -12,7 +12,7 @@ Use OpenTelemetry when your framework already emits standard spans or when you w
 
 ## The endpoint
 
-Send traces to `/api/otel` on the host of your key's region, for example `https://eu.cloud.uncoil.dev/api/otel` or `https://us.cloud.uncoil.dev/api/otel`. Use this full address as the exporter URL; do not add `/v1/traces`.
+Send traces to `/api/otel` on the host of your key's region: `https://eu.cloud.uncoil.dev/api/otel`. Use this full address as the exporter URL; do not add `/v1/traces`.
 
 - **Headers:** `Authorization: Bearer <project API key>` and `Content-Type: application/json`.
 - **Format:** OTLP over HTTP, as JSON (a body with a `resourceSpans` array) or protobuf (`Content-Type: application/x-protobuf`). gRPC is not accepted. Exporters that add `/v1/traces` to the address are served at `/api/otel/v1/traces`.

@@ -36,7 +36,7 @@ tracer = HoneyHiveTracer.init(api_key=os.environ["HH_API_KEY"], source="producti
 
 # The new part: a second destination for the same spans.
 tracer.provider.add_span_processor(BatchSpanProcessor(UncoilJsonExporter(
-    "https://eu.cloud.uncoil.dev/api/otel",  # us.cloud.uncoil.dev for a US key
+    "https://eu.cloud.uncoil.dev/api/otel",
     os.environ["UNCOIL_API_KEY"],
 )))
 
