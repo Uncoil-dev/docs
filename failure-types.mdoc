@@ -32,6 +32,8 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 
 Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
 
+A wrong result without an error only gets a type when one of the answer rules above matches. To catch the others, [let your agent check its own result](/docs/coding-agent-trace-tool#when-a-run-finishes-but-the-result-is-wrong).
+
 ## Read the impact of a type
 
 The top of the page shows how many runs had a failure and their share of all runs, how many recovered, what those runs cost and how much of that came after the failing step, and the change against the period before.
