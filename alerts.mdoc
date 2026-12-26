@@ -47,6 +47,7 @@ A rule has these settings:
 - **Minimum runs.** Optional. When set, the rule only fires if at least that many runs started inside the window, so a quiet hour with one failed run does not trip a failure alert. Not available for minutes without runs.
 - **Environment.** Optional. When set, only runs from that environment are counted.
 - **Destinations.** At least one of email, Slack or a webhook.
+- **Error text.** For the failure metrics only: whether messages include the error of each failed run. See [Choose where alerts go](#choose-where-alerts-go).
 
 The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. It replays the check every five minutes and tells you how many times the rule would have gone off, or that the limit was never crossed. It uses the same numbers as the real check. Before a project's first alert rule or budget, the preview reads up to 2,000 recent runs. If there is more than one preview can read, for example with many environments, it says since when it checked. A project can have up to 25 rules.
 
@@ -59,6 +60,14 @@ The new-rule form previews what the rule would have done over the last seven day
 | Webhook | Any public https address. Local, private, and credential-bearing addresses are refused. Add an optional signing secret to verify messages. |
 
 Slack and webhook destinations also receive a message when the rule recovers. Email is sent when a rule fires.
+
+An alert email names the project and the value that went over the limit, and has a button that opens the run behind it. Alerts with no single run behind them, such as slow runs, open the matching list in Tracing instead.
+
+A rule about failures can also send the error text of the failed runs. **Include the error text** is ticked on the new-rule form. It applies to every destination of the rule and to automations that run when an alert fires. The email then shows the error of the newest failed run that sent one, with a likely cause and fix when the error is a common one. Rules made before this choice existed, and rules the assistant makes, leave the text out until you tick **Include error text in messages** on the rule.
+
+Passwords and API keys in common formats are hidden before the text is sent. Email addresses, phone numbers, names and other words in the error are not, so leave the box empty if your errors can hold them and the rule tells people who should not see them.
+
+While a rule or a cost budget is over its limit, the project home shows it first. A rule goes away when it recovers or when you snooze it, a budget when its week or month ends. Muting the alert hides either one.
 
 Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack and webhook destination.
 
@@ -99,12 +108,12 @@ A webhook receives a JSON `POST` with these fields:
   "dashboardUrl": "https://www.uncoil.dev/dashboard/.../alerts",
   "firedAt": "2026-01-01T00:00:00.000Z",
   "runs": [
-    { "runId": "...", "costUsd": 0.42, "status": "failed", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
+    { "runId": "...", "costUsd": 0.42, "status": "failed", "error": "TimeoutError: lookup took longer than 5 s", "url": "https://www.uncoil.dev/dashboard/.../runs/..." }
   ]
 }
 ```
 
-`projectName` is `null` when the name is not known. `runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A run with steps whose cost is not known also has `unknownCostSteps`, and its `costUsd` is then only the known part. Slack messages name the project and show the same runs as links under the alert text. There a partly known cost reads "$0.42 + unknown", or "cost unknown" when no part is known.
+`projectName` is `null` when the name is not known. `runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A run with steps whose cost is not known also has `unknownCostSteps`, and its `costUsd` is then only the known part. A failed run in a failed-run or failed-steps alert has an `error` of up to 300 characters when the rule includes error text and the run sent one. Slack messages name the project and show the same runs as links under the alert text, with their errors when the rule includes them. There a partly known cost reads "$0.42 + unknown", or "cost unknown" when no part is known.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
