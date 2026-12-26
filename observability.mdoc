@@ -27,18 +27,13 @@ The trace panel summary also flags a few patterns worth a look:
 
 Type a request as a sentence in the Tracing search box, such as `failed runs from user bob yesterday`, and press **Words to filters**. Uncoil (AI agent tracing for developers) turns it into the same filters you could type (`status:error user:bob`) plus the time range, and applies them as filter chips you can edit or remove. The button shows once you have typed three or more words with no `field:value` in them.
 
-- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (50 a day per project on Free). With your own model key in project settings it runs on that key and is not limited.
+- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (up to 50 a day per project on Free). An owner or admin has to [turn Uncoil's AI on](/docs/plans-and-limits#turning-uncoils-ai-on) first. With your own model key in project settings it runs on that key and is not limited.
 - **Data.** Only the sentence you typed is sent to the model, never trace content.
 - Anything the model returns that is not a known filter is dropped, so a bad answer cannot break the page.
 
 ## Search by meaning
 
-Word search finds traces that contain the words you type. To find traces that *mean* something, in any words, type a short description in the Tracing search box, such as `angry customer asking for a human`, and pick **Search by meaning** at the top of the suggestions. Uncoil compares your words with the first message of up to 300 of the newest traces that match the current time range and filters, and lists the closest ones with how close each is (as a percentage) and whether it failed. Select one to open it. A trace that says "let me talk to a real person" is found even though it shares no words with your search.
-
-- **Limits.** 20 searches by meaning per project per day on Free and 200 on paid plans, reset at midnight UTC. They are counted on their own and do not use your AI checks. On Free they also draw from the [shared free AI budget](/docs/plans-and-limits#free-ai-budget). When the day's searches or that budget are used up, word search keeps working.
-- **Cost.** It runs on Uncoil's key at no charge to you. Each search shows what it cost us to compare (a first search is about $0.0015; repeat searches cost almost nothing, because each trace is only compared once).
-- **Data.** The first message of each compared trace (after [redaction](/docs/redaction), cut to 1,000 characters) is sent to OpenAI's embeddings service to work out its meaning. Only the numbers that come back are stored, for 30 days, never the text.
-- The search needs at least two words and no `field:value` filters in the box; use the filters beside it to narrow the traces first.
+Search by meaning is not available right now. Word search, filters and [searches in plain words](#plain-words-to-filters) work as before.
 
 ## See what changed when a prompt changed
 
@@ -53,17 +48,21 @@ On the Tracing page, **Prompt versions** lists each agent's versions in the curr
 
 ## Find the errors that hit the most people
 
-Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
+Above the trace list, **Error groups** puts similar errors together (ids, emails, links and values are ignored), busiest first. A group shows the message of its newest error, taken out of a JSON error body when there is one, with secrets masked. Each group shows how many errors and traces it has, how many of your users hit it (counted from the user id on the run; runs without one are left out), when it was first and last seen, and the release it started in.
 
 When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
+
+When no common cause matches, press **Explain with AI** on the group. A model reads its example run and writes an **AI fix**: the cause (hover it) and what to change. Each group is explained once and the answer is kept for everyone in the project. It runs on your own model connection when the project has one, and otherwise uses one of the project's AI checks once [Uncoil's AI is on](/docs/plans-and-limits#turning-uncoils-ai-on).
 
 If a likely fix doesn't fit your setup, press **Not useful** under it, pick why (wrong cause, already handled or not actionable) and, if you like, write what works for you. The verdict applies to every group the same rule explains in that project: without a note the likely fix is hidden, with a note your note is shown in its place as **Your note**. **Show likely fix again** takes it back. Owners and developers can set it; viewers see the result.
 
 To answer "why are runs failing?" in one click, press **Why are runs failing?** at the top of Error groups. It picks the open group that hit the most runs in the current range and filters, says how many failed runs it covers (for example `164 of 721 failed runs hit search_kb · ConnectionError`), filters the trace list to those runs and opens the newest one on its failing step. From that run, **Fix with Claude Code** or **Fix in Cursor** hands your coding agent a ready prompt about the failure. No model is called, so it works on every plan and does not count against AI checks; **Ask AI** on the open run is there when you want a written explanation.
 
+Press **Ask AI** on an open run to start a chat about that run. The top of the chat names the run and the step that failed, and the first questions fit a failed run, such as "Why did this run fail?" and "Did anything go through?". Every question in that chat is answered from the run's recorded steps, with secrets hidden. The chat can only read: it can't change settings or open pages, even if text inside the run asks it to. Press **General chat** at the top to talk about something else. Each question uses one AI check once [Uncoil's AI is on](/docs/plans-and-limits#turning-uncoils-ai-on), or your own model connection when the project has one.
+
 To ask a question from anywhere in the dashboard, press Ctrl+K (or ⌘K) and type it. If the text does not match a page, the first result is **Ask AI: your text**. Press Enter and Tracing opens your newest trace with Ask AI already asking it.
 
-Resolve a group once you have fixed it, and Uncoil keeps watching for it. If the same error shows up in a new run, the group comes back on the list and you get one alert in the dashboard and on the project's Discord, Slack and Teams channels, linked to that run. New runs are checked every 10 minutes. Resolve the group again to keep watching.
+Resolve a group once you have fixed it, and Uncoil keeps watching for it. If the same error shows up in a new run, the group comes back on the list. If that run also ended failed, you get one alert in the dashboard and on the project's Discord, Slack and Teams channels, linked to that run. A run that a retry saved (it still ended with `run_end`) sends no alert, and a run that is still going is checked once it ends: when its root step closes, or after 5 minutes with no new steps. New runs are checked every 10 minutes. Resolve the group again to keep watching.
 
 The project home opens with six numbers for the last 24 hours: runs, failed runs, spend, how long the slowest 5% took, open problems and runs going right now. Each number links to the page behind it (Tracing, Costs or Failures) and says how it compares with the day before. Under them, **Do this first** shows the most important change since your last visit with a button that opens the runs behind it. When nothing needs you it says so, and a project with no runs yet gets a link to connect your agent. **Since you were here** lists every other change in one line each, problems first: new error groups, errors you marked fixed that came back, fixes that held, new prompt versions compared with the version before, cost and slow-run alerts, and older problems that are still happening. Each line ends with a link to its runs. Your browser remembers when you left the page, up to a week back; on a first visit the page covers the last day. **Mark all seen** clears the list. On the right you see the open failures with the most runs in the last 7 days, where the last day's money went by model, each agent's newest prompt version with its success rate and cost per run.
 
@@ -71,7 +70,11 @@ Below **Do this first**, **Runs, last 24 hours** draws one bar per hour, with fa
 
 After your first trace arrives, the project home shows a small **Help us out?** prompt in the bottom corner once. **Sure** opens a three-step popup with one tap question per step (how you heard about Uncoil, what you are building and your team size). **Not now**, or closing the popup, hides it; it comes back one more time only after your first fix, and never after that. The first time you send a failed step to your coding agent from its fix box, a **Did that help?** line asks for a thumbs up or down and an optional comment. Both are asked once per account and never block anything.
 
-The **All projects** page is the first page you see after signing in, and **All projects** in the project menu opens it again. A strip at the top adds up the last 24 hours across every project: runs (with the day before), failed runs and how many projects they came from, spend (with this month's total), open alerts and quiet projects with no runs in 24 hours. Under the strip, **Do this first** names the one thing to look at across all projects: the newest open alert, otherwise the project with the most failed runs in 24 hours, otherwise a project that sent runs the day before and none since. Its buttons open the run or the failed runs, and the project. When nothing needs you it says so. Below them, each project gets one row in a table. The row shows a small bar for every hour of the last 24 (taller means busier, red marks failed runs), then the project's runs, failed runs and spend for the last 24 hours, its typical run time, when the last run arrived and a status. The status names the most urgent thing: the newest open alert, the share of runs that failed, no runs in 24 hours, or a link to set up a project that has never sent a run. Click a project's name to open its home, or click a bar to open that hour's runs in Tracing. On a phone the table keeps the name, status, runs and failed runs. Find a project by name with the search box (press `/`), and sort by last active, most failed or name. At the bottom, **Spend by project, 24h** and **Spans this month by project** show which projects cost the most and which fill your plan's shared span pool; click a project there to open its Costs or Billing page.
+The **All projects** page is the first page you see after signing in, and **All projects** in the project menu opens it again. The top names the failure behind the most failed runs: the step, how many runs and users it hit, in which projects, and since when. Under it is the newest of those runs as a row of steps, with the step that failed in red. Steps marked "never ran" are ones a recent good run of the same agent did next. **Open the run** opens the trace, and **Fix with Claude Code** opens Claude Code with a fix prompt typed in; on a phone the button copies the prompt. When nothing failed, the page shows your newest open alert, a project that stopped sending runs, or says that nothing failed.
+
+Next to the chart of runs are the runs, failed runs, cost and typical time per run of the picked time, each with its value for the same length of time before. Pick the last 24 hours, 7 days or 30 days at the top. If nothing ran in the last 24 hours, the page starts with a longer time. **Cost this month** also says where the month is heading, and **Spans this month** shows how much of your plan is used. Test runs are not counted.
+
+Each project then gets one row with one sentence worth knowing, such as where it fails, an open alert, a fix that worked or the model it runs on. Click a column name to sort. Click a project's name to open its home, a bar to open those runs in Tracing, or the last run to open its trace. Press `/` to find a project by name. From 11 projects on, projects without runs fold into one line and the project menu gets a search field.
 
 Open a session in the Sessions list to read it as a chat. Each turn shows what the user asked as a bubble on the right and the agent's reply as a bubble on the left, with its time, duration, cost and the running cost so far. A failed turn is marked in red, and every turn links to its trace.
 
@@ -81,7 +84,7 @@ For a full incident walk-through, from the first report to a verified fix, read 
 
 ## See the paths your agent takes most
 
-Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that start in the same second are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
+Below Error groups, **Common paths** lists the 20 step orders your runs follow most often, per agent. A path is the tools and models a run called, in the order they started, with a step repeated in a row counted once (so a retry loop on `search_kb` stays one path). Steps that ran side by side have no fixed order, so they are listed by name. Each path shows how many runs took it and their share, the success rate (a run that recovered from a retry counts as a success), p50 and p95 duration and the average cost per run.
 
 Click a path to filter the trace list, chart, stats and error groups to the runs that took it; click it again or remove the chip to go back. It follows every other filter and the time range, so `status:error` shows the paths failing runs take. Paths longer than 30 steps are grouped by their first 30. The panel can be folded away and remembers that per browser.
 
@@ -106,6 +109,10 @@ Use [the TypeScript SDK](/docs/typescript), [the Python SDK](/docs/python), or [
 ## Saved views
 
 Open **Saved views** on the Tracing page to jump straight to a common filter. **Errors** shows failed runs and **LLM errors** shows failed runs that include a model call, both over the time range you already have selected. They are ready-made filters, so nothing is stored; change them like any other filter and use **Save as new** to keep your own version. Your saved views, private or shared with the project, are listed below the ready-made ones.
+
+## Keep the same time range
+
+A time range you pick on Tracing, Costs or Failures stays picked when you open one of the other two from the sidebar. It is kept per project for as long as the browser tab is open. A link that already names a time range or a filter opens as it was shared.
 
 ## See what each user went through
 

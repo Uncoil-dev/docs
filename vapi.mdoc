@@ -1,0 +1,89 @@
+---
+slug: vapi
+title: Vapi
+description: Send every finished Vapi call to Uncoil through the assistant's server URL, keep clients apart, and see bookings that failed.
+section: Connect
+order: 8.3
+contentType: guide
+---
+
+# Vapi
+
+Vapi sends a report when a call ends. Point it at Uncoil and each call shows up as a run: the caller's words, the assistant's replies, every tool with its input, result and time, the cost and the reason the call ended. There is no code to write.
+
+## Set it up
+
+1. In Uncoil, open **API keys** in the project for your phone agents, press **New key**, choose **Send data only** and make the key. It replaces the project's key, so use a new project if an app already sends to this one.
+2. In Vapi, open Integrations, then **Server Configuration**, and press **Add Custom Credential**. Choose **Bearer Token**, name it "Uncoil", paste the key as the token and save.
+3. Open the assistant, go to **Advanced**, then **Webhook Server**. Set the URL and pick the Uncoil credential:
+
+   ```text
+   https://eu.cloud.uncoil.dev/api/webhooks/vapi?client=Fjord%20Dental
+   ```
+
+   The credential makes Vapi send your key in the `Authorization` header. Don't put the key in the address: Uncoil does not read it there.
+
+4. Publish the assistant and make a test call. The run appears in **Tracing** a few seconds after the call ends.
+
+> **Does the assistant already have a server URL?** Don't replace it. Vapi may use that address to ask your server for tool results, and Uncoil can't answer those, so your tools would stop working. Pass a copy on instead, as shown below.
+
+Vapi does not send a report again by default when a request fails. To have it retry, set `server.backoffPlan.maxRetries` to 1 or more on the assistant through Vapi's API. A report that arrives twice is stored once.
+
+### When the server URL is already in use
+
+Keep your address in Vapi and pass a copy on. In n8n or Make, add an HTTP request step after the webhook: method `POST`, the Uncoil address, the header `Authorization: Bearer YOUR_KEY`, and the webhook's body unchanged as JSON. On your own server:
+
+```ts
+// body is the JSON Vapi sent you, unchanged.
+if (body.message?.type === "end-of-call-report") {
+  await fetch("https://eu.cloud.uncoil.dev/api/webhooks/vapi?client=Fjord%20Dental", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.UNCOIL_API_KEY}` },
+    body: JSON.stringify(body),
+  }).catch(() => undefined); // A problem at Uncoil must not break your webhook.
+}
+```
+
+Uncoil stores the end-of-call report and answers every other message with `200`.
+
+## Keep clients apart
+
+Use the same key for all clients and give each assistant's address its own `client=` name, or make a project per client and use each project's key. The [Retell guide](/docs/retell#keep-clients-apart) compares the two: the short version is that everyone in a project sees all its clients. The run is named after the assistant.
+
+If you set the server URL on the phone number or the organization instead of the assistant, one address covers every assistant under it, and so does its `client=` name. Vapi uses the assistant's address first, then the phone number's, then the organization's.
+
+## Show a client one call
+
+Press **Share** on the call and tick **Hide cost and tokens**. The [Retell guide](/docs/retell#show-a-client-one-call) has the details.
+
+## A booking that failed
+
+Vapi asks tools to answer with status 200 also when they fail, and to put the problem in an `error` field. Uncoil reads what came back and marks the tool step as failed when:
+
+- the result says "No result returned", which is what Vapi writes when your tool's answer didn't arrive or had the wrong shape, or
+- the result is JSON with `success`, `ok` or `booked` set to `false`, or without a "yes" there and with an `error`, a `status` of `error` or `failed`, a code from 400 to 599, or a message that says it failed, or
+- the result is text that says so, such as "Error: calendar offline" or "That slot is already taken".
+
+The call is marked as failed when the last try of a tool that changes something for the caller failed, also when the assistant said "you're booked". A later try that worked clears it, and a failed lookup does not fail the call. The [Retell guide](/docs/retell#a-booking-that-failed) has the full rules and their limits.
+
+An async tool always gets "Success." from Vapi right away, so a failure in one can't be seen in the report. Make booking tools wait for the answer.
+
+## What Uncoil adds to Vapi's own logs
+
+Vapi already keeps the transcript, the recording, tool logs and the cost of each call. Uncoil adds the failed outcome of the call as described above, the same error across many calls in one group, calls from Vapi, Retell and your own code in one place, and an email to the project owner when a call fails, at most one an hour per project (see [Alerts](/docs/alerts)). For one assistant whose calls you read yourself, Vapi's own logs may be enough.
+
+## What is stored
+
+Each reply of the assistant is a step together with what the caller said before it, and so is each tool. What the caller said right before a tool is a step of its own. A 20-reply call with 3 tools uses about 27 spans of your plan. Uncoil does not take over the caller's number field, the recording links, the system prompt or the variables. What callers say goes through the project's [redaction rules](/docs/redaction).
+
+## Delete a caller's data
+
+Every step of a call carries Vapi's call id as its session id, and that is how you find a call to delete. You need to be an admin of the project.
+
+1. In Vapi's call logs, find the calls with the caller's number under **Customer Phone Number** and copy each **Call ID**. Do this before you delete anything there, because Uncoil doesn't store the number field and can't look a caller up by it.
+2. In Uncoil, open the project's **Settings**, choose the **Data** tab and go to **Delete one person's data**. Look up the call by its session id, check what will go and confirm. Do this for every call of the caller. [Delete one person's data](/docs/export#delete-one-persons-data) has the steps, what is removed and what stays.
+3. Delete the call in Vapi as well, with its [delete call API](https://docs.vapi.ai/api-reference/calls/delete), and in every other place your webhook sends it. Uncoil only deletes its own copy.
+
+## If a call does not show up
+
+Look at the answer in Vapi's webhook logs. The [Retell guide](/docs/retell#if-a-call-does-not-show-up) lists what each one means.

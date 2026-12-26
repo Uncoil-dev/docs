@@ -33,10 +33,10 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/ingest` | Send one span in Uncoil's native JSON format. |
-| `POST` | `/api/otel` | Send spans as OTLP HTTP JSON (`resourceSpans`). |
+| `POST` | `/api/otel` | Send spans as OTLP over HTTP, JSON (`resourceSpans`) or protobuf. |
 | `POST` | `/api/feedback` | Attach feedback or a named score to a trace. |
 | `GET` | `/api/prompts/{name}` | Fetch the prompt version deployed to an environment. |
-| `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
+| `POST` | `/api/orchestration/check-cost` | Check spend against cost caps, or record what a call cost. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
@@ -47,24 +47,24 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 
 ## Send a span
 
-The fields are described in the [Ingestion API](/docs/api).
+The fields are described in the [Ingestion API](/docs/api). Use the real time in `createdAt`: a run older than your plan's history is accepted but not shown.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/ingest \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"spanId":"span_123","runId":"run_123","spanType":"llm","createdAt":"2026-01-01T12:00:00Z","latencyMs":420}'
+  -d '{"spanId":"span_123","runId":"run_123","spanType":"llm_call","createdAt":"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'","latencyMs":420,"input":"What is our refund policy?","output":"Refunds are accepted within 30 days."}'
 ```
 
 ## Send OTLP spans
 
-Use this from an OpenTelemetry exporter that sends HTTP JSON. See [Integrations](/docs/integrations).
+Use this from an OpenTelemetry exporter that sends JSON or protobuf over HTTP. See [Integrations](/docs/integrations).
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/otel \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"resourceSpans":[...]}'
+  -d '{"resourceSpans":[{"scopeSpans":[{"spans":[{"traceId":"5b8efff798038103d269b633813fc60c","spanId":"eee19b7ec3c1b174","name":"chat","startTimeUnixNano":"'"$(date +%s)"'000000000","endTimeUnixNano":"'"$(date +%s)"'420000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"chat"}},{"key":"gen_ai.request.model","value":{"stringValue":"your-model-id"}}]}]}]}]}'
 ```
 
 The body may be gzip-compressed with `Content-Encoding: gzip`. The 4 MB limit applies after decompression and returns `413` when exceeded. Any other encoding returns `415`, and a body that is not valid gzip returns `422`.
@@ -95,7 +95,7 @@ The object holds no input or output bodies. To read those, fetch the run's spans
     "stepIndex": 6,
     "errorType": "TimeoutError",
     "errorMessage": "Request timed out after 30s",
-    "parentChain": ["support_agent", "gpt-4o"]
+    "parentChain": ["support_agent", "claude-sonnet-5-6"]
   }
 }
 ```
@@ -138,14 +138,29 @@ curl "https://eu.cloud.uncoil.dev/api/prompts/support-reply?environment=staging"
 
 ## Check a cost limit
 
-Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`. Coming with the next release: add `endUserId` (up to 200 characters) to also count the call against that user's daily limit; over it the reason is `maxCostPerUserPerDay`.
+The SDKs call this for you inside `orchestrate()`. Ask before a model call, then record what it cost.
+
+Before the call, send `phase: "check"` with the caps to apply: `maxCostPerRun`, `maxCostPerDay` or, with an `endUserId`, `maxCostPerUserPerDay`, in US dollars. `incrementUsd` is required here too: send 0. A check adds nothing. The answer is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` once spend has reached a cap.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"runId":"run_123","incrementUsd":0.02}'
+  -d '{"phase":"check","runId":"run_123","endUserId":"user_42","incrementUsd":0,"maxCostPerRun":2,"maxCostPerUserPerDay":5}'
 ```
+
+After the call, send `phase: "record"` with the real cost. It is always counted, for the run, the UTC day and the end user, even when it goes past a cap.
+
+```bash
+curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
+  -H "Authorization: Bearer uncoil_sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"phase":"record","runId":"run_123","endUserId":"user_42","incrementUsd":0.02}'
+```
+
+Calls that check at the same moment can all be allowed, so spend can pass a cap by what those calls cost. An error on `record` means the cost may not have been counted. Calls made through the SDKs' OpenAI and Anthropic wrappers never use this endpoint.
+
+`runId` and `endUserId` can be up to 200 characters. A request without a `phase` works as before, for SDK 0.8.2 and older: it adds the cost only if no cap set on the project would be passed, and a refused cost is not counted.
 
 ## Check a key
 
@@ -206,7 +221,7 @@ The response holds `runs` and `next_cursor`. When more runs match, `next_cursor`
 An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
-curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
+curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=claude-sonnet-5-6" \
   -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
@@ -224,7 +239,7 @@ An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily 
 
 ## Errors
 
-A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. An expired key returns `401` with code `key_expired`. A key whose scope does not cover the endpoint returns `403` with code `key_scope`. A malformed JSON body or missing required field returns `422`. Keys belong on the server; make a new one from the project's API keys page.
+A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. An expired key returns `401` with code `key_expired`. A key whose scope does not cover the endpoint returns `403` with code `key_scope`. A [paused Free key](/docs/plans-and-limits#when-a-free-key-is-paused) returns `403` with code `key_paused`. A malformed JSON body or missing required field returns `422`. Keys belong on the server; make a new one from the project's API keys page.
 
 ## Rate limits
 

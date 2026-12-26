@@ -33,8 +33,8 @@ The app also needs these settings:
 | Setting | Where | Purpose |
 | --- | --- | --- |
 | `UNCOIL_API_KEY_HASH_SECRET` | App and Convex, same value in both | Hashes API keys. Creating or checking a key fails without it. |
+| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets Convex accept the app's own server calls. Without it, API feedback, saved spend limits, plan notices, SAML sign-in and AI features on a model key you set on the server don't work. |
 | `NEXT_PUBLIC_SITE_URL` | App | Public address of your deployment. |
-| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets the app reserve and settle the cost of AI calls on a model key you set on the server. Without it those AI features stay off for projects that have no key of their own. |
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |
 

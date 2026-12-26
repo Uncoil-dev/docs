@@ -45,7 +45,7 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 ## AI judges
 
-Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-6 Luna or GPT-5.6 Luna. Checks saved with GPT-4o mini or GPT-4.1 mini move to GPT-6 Luna on January 13, 2027, the day before OpenAI switches those models off. Grades can differ a little after that, and the check says so.
 
 ### Check an AI judge against your own labels
 
@@ -53,17 +53,19 @@ Before you switch an AI judge on, see how often it agrees with you. Open the eva
 
 - It looks at up to 10 runs and needs at least 3 labelled runs. Labels such as Needs work and Unsure are left out, because they do not say pass or fail.
 - Below the result you see which runs it passed that you marked Bad, which it failed that you marked Good, and a link to each run that you disagreed on.
-- Each run uses one AI check, counted against the same limits as live grading. If today's checks run out it stops and reports what it compared. On your own model account it is not counted.
+- Each run uses one AI check, counted against the same limits as live grading. If your checks run out it stops and reports what it compared. On your own model account it is not counted.
 - If the number is low, change the rubric and compare again before switching the judge on.
 
 ### Use your own AI account
 
-AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+AI judges, the assistant and Ask AI on a run can use your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
 
 - **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
 - **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
 
 Keys are encrypted before they are stored and only their last four characters are shown again. Only project administrators can add or remove them.
+
+If your connection can't be used, AI features stop and tell you what to fix in Project settings. A custom address has to be public and start with `https://`.
 
 ### Use your Claude, ChatGPT, Grok or OpenCode plan
 
@@ -72,7 +74,7 @@ Your own coding agent (Claude Code, Codex, OpenCode or any agent that supports M
 1. Connect the agent once by telling it: `Connect this agent to Uncoil using uncoil.dev/connect.md`.
 2. Ask it to grade. **Project settings**, then **Providers**, has the prompt ready: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
 
-The agent reads each check's rubric with `list_ai_checks`, reads runs with `get_run` and `get_span`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
+The agent reads each check's rubric with `list_ai_checks`, reads each run in one call with `read_run_to_grade`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
 
 There is no "Sign in with Claude, ChatGPT or Grok" button. Anthropic does not allow other services to use Claude plan logins, and ChatGPT and SuperGrok plan sign-in is open only to partners those companies pick. Grading inside your own agent, a pasted API key, or OpenRouter are the ways they allow.
 
@@ -89,7 +91,13 @@ Turn on **Grade new steps automatically** to have an evaluator grade incoming st
 
 Each AI judge grade is one model call. The form shows an estimate per grade, and per day when a cap is set. Code rules are free and instant, so no cap is needed.
 
-On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free AI use can also [pause for the rest of the month](/docs/plans-and-limits#free-ai-budget). AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil (AI agent tracing for developers); your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
+AI judges on Uncoil's model key only run once an owner or admin has [turned Uncoil's AI on for the project](/docs/plans-and-limits#turning-uncoils-ai-on). Until then they skip new steps. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count as AI checks:
+
+- Free includes up to 50 AI checks a day per project. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Test-set runs also have a [daily cost limit](/docs/plans-and-limits#monthly-ai-budget), which dearer models or very long rows can reach before the 50 checks.
+- Pro includes up to 2,000 AI checks a month per project and Team up to 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first. With none left, AI checks pause until the next UTC month.
+- On every plan, AI on Uncoil's key can also [pause for the rest of the month](/docs/plans-and-limits#monthly-ai-budget) when your account has used $1 of it, or when all accounts together have used $5. Projects with checks they bought carry on.
+
+Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no limit from Uncoil (AI agent tracing for developers). Your provider's own limits and prices apply. Uncoil never bills for AI checks after they run.
 
 ### Try a rule on real runs before saving it
 
@@ -101,9 +109,21 @@ In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. 
 
 ### Catch green runs that look wrong
 
-A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
+A run can finish without an error and still give a wrong answer. The **Green run looks wrong** template is an AI judge that reads the whole run: the conversation the model was given, every tool step with what it returned, and the final answer. It fails a run when the answer says something the run shows to be wrong:
 
-Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
+- It says it did something, such as a refund or a booking, but the step for it was refused or failed, or no step did it.
+- A date, amount, status or name contradicts what a tool returned.
+- The answer is empty or cut off, holds an error message or placeholder text, or answers a different question.
+
+An honest "that is not possible" passes when the steps support it. So does a detail that no step mentions, because the agent may know it from elsewhere.
+
+Turn it on under **Evaluators**: choose **New evaluator**, then **AI judge**, then the template. It starts with every finished run, at most 50 a day, and you can change both. Whatever rule it is saved with, it only grades runs that finished without an error. It needs a model: your own key under **Settings**, **LLM Connections**, your own coding agent, or Uncoil's AI. Each grade on Uncoil's model key is one AI check and counts toward the same limits as every other AI judge.
+
+A failed run is listed on the **Failures** page as a possible wrong answer, with the judge's reason, unless that page already lists the run for another reason. It also shows under **Failing examples** on the evaluator page. "Possible" is meant literally: a judge can be wrong, so read the answer before you act on it. To see how often it agrees with you, use **Compare with my labels**.
+
+This check sends more text than the others, because it sends the whole run. On Uncoil's AI that text goes to OpenAI in the United States, and nothing is sent until an owner or admin [turns Uncoil's AI on](/docs/plans-and-limits#turning-uncoils-ai-on). With your own key it goes to the company you picked. A check you saved before the template read the steps also sends the whole run now.
+
+For long runs the judge reads the newest 25 tool steps and shortens long texts. Emails, phone and card numbers, birth dates and keys are hidden before anything is sent to a model. If your agent does not record its tool calls as steps, the judge reads the last model call instead and has less to go on.
 
 ### A passed run with a failed check
 
@@ -112,6 +132,21 @@ When a run finished without an error but a check scored it as failed, the trace 
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
+
+## Get a message when scores drop
+
+A monitor watches one score and tells you when it crosses a line, for example when more than 5% of answers fail `policy_compliance`. The page is `/evaluation/monitors` after your project's dashboard address. Name the monitor, type the score name and set the line and the recovery line.
+
+- When the scores cross the line, the alert is saved in the project and one message goes to each of the project's Slack, Teams and Discord channels that you have set up. The link opens the traces from the last hour.
+- While the scores stay bad, no more messages follow. When they reach the recovery line again, one more message says so and the alert is closed.
+- If they cross the line again within 30 minutes of the last crossing message, the new message waits. It goes out with the first bad score after those 30 minutes.
+- A monitor looks at the last 15 minutes and needs at least 20 scores.
+- Scores on runs from before those 15 minutes don't count, for example when you run an evaluator on past runs.
+- Answers from a test-set run don't count. A monitor only looks at live scores.
+- An average of a pass or fail check is the share that passed: 0.9 means 9 of 10 passed. Checks that could not run are left out of it.
+- With **Group by** set to environment, model, prompt version or tag, each group is measured apart, needs its own 20 scores and sends its own messages.
+- Monitors do not send email.
+- A message that Slack, Teams or Discord refuses is not sent again. The alert stays in the project.
 
 ## Run on past runs
 
