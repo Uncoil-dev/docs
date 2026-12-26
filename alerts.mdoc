@@ -100,7 +100,7 @@ A webhook receives a JSON `POST` with these fields:
 }
 ```
 
-`projectName` is `null` when the name is not known. `runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages name the project and show the same runs as links under the alert text.
+`projectName` is `null` when the name is not known. `runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. A run with steps whose cost is not known also has `unknownCostSteps`, and its `costUsd` is then only the known part. Slack messages name the project and show the same runs as links under the alert text. There a partly known cost reads "$0.42 + unknown", or "cost unknown" when no part is known.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
@@ -115,6 +115,10 @@ The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time o
 ## Cost budgets
 
 A budget is a spending limit for a calendar week (starting Monday, UTC) or month, for the whole project or one environment. Add one from the Alerts page. It warns once when spend reaches the percentage you pick and once more when it passes the limit, by email, Slack, or webhook, then stays quiet until the next week or month.
+
+Every run in the week or month counts, however many a project has. Spend counts on the UTC day a step finishes. Steps that arrived before the project's first budget count on the day their run started. Budgets are checked about every 15 minutes, and the first check adds up the runs you already have. Until then the page can show too little on a busy project, and says so.
+
+A step whose cost Uncoil does not know adds nothing to the total. The budget then says how many steps have no known cost, on the page, in its messages and in the weekly summary. Steps recorded before this was tracked are not in that number. To fix the total for new runs, [set a price for the model](/docs/costs). A webhook receives the number as `unknownCostSteps`.
 
 Each budget message names the end user who spent the most in the period and that user's costliest run, with links to both. Retries share their run, so the run link shows every attempt behind one action. Runs need an `endUserId` for the user to be named; see [tags and metadata](/docs/tags-and-metadata). Without one, the message links the costliest run in the period. A webhook receives the same as `topUser` and `topRun`, each with `id`, `costUsd`, and `url`, or `null`.
 
