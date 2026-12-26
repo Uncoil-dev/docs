@@ -382,6 +382,7 @@ From SDK 0.9.0, a failed try in `orchestrate()` does not fail the run while anot
 - Outside a run, one call is one run. It ends as completed when any model answers and as failed when none does.
 - Inside an agent, the agent decides. If the agent catches the error and carries on, the run is completed.
 - With your own run id, the call can fail the run when no model answers, but it never completes it, because more steps may follow.
+- If the process is stopped between two tries, the run is marked failed once an hour has passed without another step.
 
 ## Turn off, debug and defaults
 
