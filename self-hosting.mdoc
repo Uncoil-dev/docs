@@ -36,7 +36,7 @@ The app also needs these settings:
 | `NEXT_PUBLIC_SITE_URL` | App | Public address of your deployment. |
 | `NEXT_PUBLIC_UNCOIL_DEPLOYMENT_KIND` | App | Set it to `cloud`, so the dashboard and sign-in run on your address. The default, `marketing`, sends those pages to our cloud. |
 | `NEXT_PUBLIC_UNCOIL_REGION`, `UNCOIL_REGION` | App (`UNCOIL_REGION` in Convex too) | Set all of them to `eu`. API keys carry this label. It does not decide where your data is stored. |
-| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets Convex accept the app's own server calls. Without it, API feedback, saved spend limits, plan notices and SAML sign-in don't work. |
+| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets Convex accept the app's own server calls. Without it, API feedback, saved spend limits, plan notices, SAML sign-in and AI features on a model key you set on the server don't work. |
 | `UNCOIL_SELF_HOSTED` | App and Convex | Set it to `true`. The app needs it to start on your own address, and it lifts the plan limits. See [Limits on your own install](#limits-on-your-own-install). |
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |
@@ -66,7 +66,7 @@ Set `UNCOIL_SELF_HOSTED=true` in the app and in Convex to run without plan limit
 | Spans, projects and members | No limit |
 | Alerts and the remote kill switch | Included |
 | Ask AI | Any question, with your own model key |
-| AI checks and search by meaning | No plan limit, with your own model key |
+| AI checks | No plan limit, no monthly budget and no switch to turn on, with your own model key |
 | History | No plan limit. The ClickHouse tables keep spans for 365 days, and each project can choose less |
 | Company sign-in (SAML) | Not included |
 

@@ -27,18 +27,13 @@ The trace panel summary also flags a few patterns worth a look:
 
 Type a request as a sentence in the Tracing search box, such as `failed runs from user bob yesterday`, and press **Words to filters**. Uncoil (AI agent tracing for developers) turns it into the same filters you could type (`status:error user:bob`) plus the time range, and applies them as filter chips you can edit or remove. The button shows once you have typed three or more words with no `field:value` in them.
 
-- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (50 a day per project on Free). With your own model key in project settings it runs on that key and is not limited.
+- **Limits.** It runs on Uncoil's model and takes one AI check from your plan, the same allowance as AI judges (up to 50 a day per project on Free). An owner or admin has to [turn Uncoil's AI on](/docs/plans-and-limits#turning-uncoils-ai-on) first. With your own model key in project settings it runs on that key and is not limited.
 - **Data.** Only the sentence you typed is sent to the model, never trace content.
 - Anything the model returns that is not a known filter is dropped, so a bad answer cannot break the page.
 
 ## Search by meaning
 
-Word search finds traces that contain the words you type. To find traces that *mean* something, in any words, type a short description in the Tracing search box, such as `angry customer asking for a human`, and pick **Search by meaning** at the top of the suggestions. Uncoil compares your words with the first message of up to 300 of the newest traces that match the current time range and filters, and lists the closest ones with how close each is (as a percentage) and whether it failed. Select one to open it. A trace that says "let me talk to a real person" is found even though it shares no words with your search.
-
-- **Limits.** 20 searches by meaning per project per day on Free and 200 on paid plans, reset at midnight UTC. They are counted on their own and do not use your AI checks. When the day's searches are used, word search keeps working.
-- **Cost.** It runs on Uncoil's key at no charge to you. Each search shows what it cost us to compare (a first search is about $0.0015; repeat searches cost almost nothing, because each trace is only compared once).
-- **Data.** The first message of each compared trace (after [redaction](/docs/redaction), cut to 1,000 characters) is sent to OpenAI's embeddings service to work out its meaning. Only the numbers that come back are stored, for 30 days, never the text.
-- The search needs at least two words and no `field:value` filters in the box; use the filters beside it to narrow the traces first.
+Search by meaning is not available right now. Word search, filters and [searches in plain words](#plain-words-to-filters) work as before.
 
 ## See what changed when a prompt changed
 
@@ -57,13 +52,13 @@ Above the trace list, **Error groups** puts similar errors together (ids, emails
 
 When the error matches a common cause, such as a rate limit, a timeout, a context window that is too long, a missing key or output the code could not parse, the group also shows a **Likely fix**: one line on what to change. Hover it for the cause. The line is worked out from the error type and message without a model call, so it costs nothing and needs no key. For a fix that reads the full trace, use **Suggest a fix**.
 
-When no common cause matches, press **Explain with AI** on the group. A model reads its example run and writes an **AI fix**: the cause (hover it) and what to change. Each group is explained once and the answer is kept for everyone in the project. It runs on your own model connection when the project has one, and otherwise uses one of the project's AI checks.
+When no common cause matches, press **Explain with AI** on the group. A model reads its example run and writes an **AI fix**: the cause (hover it) and what to change. Each group is explained once and the answer is kept for everyone in the project. It runs on your own model connection when the project has one, and otherwise uses one of the project's AI checks once [Uncoil's AI is on](/docs/plans-and-limits#turning-uncoils-ai-on).
 
 If a likely fix doesn't fit your setup, press **Not useful** under it, pick why (wrong cause, already handled or not actionable) and, if you like, write what works for you. The verdict applies to every group the same rule explains in that project: without a note the likely fix is hidden, with a note your note is shown in its place as **Your note**. **Show likely fix again** takes it back. Owners and developers can set it; viewers see the result.
 
 To answer "why are runs failing?" in one click, press **Why are runs failing?** at the top of Error groups. It picks the open group that hit the most runs in the current range and filters, says how many failed runs it covers (for example `164 of 721 failed runs hit search_kb · ConnectionError`), filters the trace list to those runs and opens the newest one on its failing step. From that run, **Fix with Claude Code** or **Fix in Cursor** hands your coding agent a ready prompt about the failure. No model is called, so it works on every plan and does not count against AI checks; **Ask AI** on the open run is there when you want a written explanation.
 
-Press **Ask AI** on an open run to start a chat about that run. The top of the chat names the run and the step that failed, and the first questions fit a failed run, such as "Why did this run fail?" and "Did anything go through?". Every question in that chat is answered from the run's recorded steps, with secrets hidden. The chat can only read: it can't change settings or open pages, even if text inside the run asks it to. Press **General chat** at the top to talk about something else. Each question uses one AI check, or your own model connection when the project has one.
+Press **Ask AI** on an open run to start a chat about that run. The top of the chat names the run and the step that failed, and the first questions fit a failed run, such as "Why did this run fail?" and "Did anything go through?". Every question in that chat is answered from the run's recorded steps, with secrets hidden. The chat can only read: it can't change settings or open pages, even if text inside the run asks it to. Press **General chat** at the top to talk about something else. Each question uses one AI check once [Uncoil's AI is on](/docs/plans-and-limits#turning-uncoils-ai-on), or your own model connection when the project has one.
 
 To ask a question from anywhere in the dashboard, press Ctrl+K (or ⌘K) and type it. If the text does not match a page, the first result is **Ask AI: your text**. Press Enter and Tracing opens your newest trace with Ask AI already asking it.
 
