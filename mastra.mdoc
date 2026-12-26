@@ -11,6 +11,8 @@ contentType: guide
 
 The TypeScript SDK includes `UncoilMastraExporter`, which implements Mastra's `ObservabilityExporter` interface. Add it to your observability config and every agent run, workflow, model call and tool call is recorded as one trace.
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## Set it up
 
 Install the SDK and Mastra's observability package, and set your key:
@@ -58,5 +60,9 @@ Mastra's internal chunk, inference and processor spans are not sent; their child
 ## Options
 
 The exporter takes the same options as the other integrations: `captureInput`, `captureOutput`, `calculateCost` and `name`. For example, `new UncoilMastraExporter({ captureInput: false })` keeps prompts out of Uncoil.
+
+## Stop a run at a limit
+
+The exporter alone cannot stop an agent. From SDK 0.9.0, set `defaultOptions: mastraGuard` on the agent, so a [Spend Guard](/docs/spend-guard#mastra) limit ends the run.
 
 If a trace does not appear, run `npx @uncoil.dev/sdk doctor`. See [Troubleshooting](/docs/troubleshooting).
