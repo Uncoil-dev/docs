@@ -53,7 +53,7 @@ The Python harness mirrors the TypeScript one: same failure modes, same weighted
 
 ## When to run this
 
-- Before raising `maxCostPerRun`/`maxCostPerDay` in production, to confirm the ceiling still blocks under load.
+- Before raising `maxCostPerRun`/`maxCostPerDay` in production, to confirm the ceiling still blocks. Calls started at the same moment can go past it together, and calls through the OpenAI and Anthropic wrappers skip it: see [which cost limit to use](/docs/spend-guard#which-cost-limit-should-i-use).
 - After changing a fallback chain, to confirm the new chain is actually reachable under 429/500 conditions.
 - As part of a pre-release check alongside `test:regions` and `test:sdk:ts`/`test:sdk:python`, when the deployment touches orchestration or retry logic.
 

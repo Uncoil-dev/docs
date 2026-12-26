@@ -45,7 +45,7 @@ A rule that is not on this list, a regular expression that does not compile, or 
 
 ## AI judges
 
-Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-4o mini or GPT-4.1 mini.
+Write a rubric that says what a good answer looks like and when to give a low score, or start from a template: Groundedness, Toxicity, Personal data leak, Jailbreak attempt, Prompt injection, Policy compliance, or Green run looks wrong. Pick a judge model: GPT-6 Luna or GPT-5.6 Luna. Checks saved with GPT-4o mini or GPT-4.1 mini move to GPT-6 Luna on January 13, 2027, the day before OpenAI switches those models off. Grades can differ a little after that, and the check says so.
 
 ### Check an AI judge against your own labels
 
@@ -58,12 +58,14 @@ Before you switch an AI judge on, see how often it agrees with you. Open the eva
 
 ### Use your own AI account
 
-AI judges can run on your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+AI judges, the assistant and Ask AI on a run can use your own model account instead of Uncoil's. Search by meaning always runs on Uncoil's. Open **Project settings**, then **LLM Connections**:
 
 - **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
 - **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
 
 Keys are encrypted before they are stored and only their last four characters are shown again. Only project administrators can add or remove them.
+
+If your connection can't be used, AI features stop and tell you what to fix in Project settings. A custom address has to be public and start with `https://`.
 
 ### Use your Claude, ChatGPT, Grok or OpenCode plan
 
@@ -103,7 +105,7 @@ In the new or edit evaluator form, press **Test** under **Try on 5 real runs**. 
 
 A run can finish without an error and still give a bad answer. The **Green run looks wrong** template is an AI judge that reads the final answer of runs that finished without an error and flags the ones that look wrong anyway: an empty or cut-off answer, a refusal or "I couldn't do that", a claim of work the run shows no sign of doing, an answer to a different question, or an error message or placeholder text in the answer.
 
-Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-4o mini, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
+Picking the template fills in a cheap starting rule: it grades 10% of finished runs with GPT-6 Luna, at most 50 a day. You can change the share and the daily cap. Whatever rule it is saved with, it only ever reads the end of runs that finished without an error. Each grade on Uncoil's model key is one AI check and counts toward the same AI check limits as every other AI judge; with your own model connection it runs on your key instead. Flagged runs get a failing score and show under **Failing examples** on the evaluator page, each with a link to its trace.
 
 ### A passed run with a failed check
 
@@ -112,6 +114,21 @@ When a run finished without an error but a check scored it as failed, the trace 
 ### Example
 
 An evaluator named `answer-is-json` with the rule `json_valid`, grading 100% of **Only the end of a run**, checks the final answer of every run. Runs whose final answer is not valid JSON get a failing `answer-is-json` score, and the evaluator page shows the latest ones under **Failing examples**, each with a link to its trace.
+
+## Get a message when scores drop
+
+A monitor watches one score and tells you when it crosses a line, for example when more than 5% of answers fail `policy_compliance`. The page is `/evaluation/monitors` after your project's dashboard address. Name the monitor, type the score name and set the line and the recovery line.
+
+- When the scores cross the line, the alert is saved in the project and one message goes to each of the project's Slack, Teams and Discord channels that you have set up. The link opens the traces from the last hour.
+- While the scores stay bad, no more messages follow. When they reach the recovery line again, one more message says so and the alert is closed.
+- If they cross the line again within 30 minutes of the last crossing message, the new message waits. It goes out with the first bad score after those 30 minutes.
+- A monitor looks at the last 15 minutes and needs at least 20 scores.
+- Scores on runs from before those 15 minutes don't count, for example when you run an evaluator on past runs.
+- Answers from a test-set run don't count. A monitor only looks at live scores.
+- An average of a pass or fail check is the share that passed: 0.9 means 9 of 10 passed. Checks that could not run are left out of it.
+- With **Group by** set to environment, model, prompt version or tag, each group is measured apart, needs its own 20 scores and sends its own messages.
+- Monitors do not send email.
+- A message that Slack, Teams or Discord refuses is not sent again. The alert stays in the project.
 
 ## Run on past runs
 

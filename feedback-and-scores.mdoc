@@ -11,7 +11,7 @@ contentType: guide
 
 Cost and latency tell you how an agent ran. Feedback and scores tell you whether it was any good. Attach them to the run that produced the answer and they appear on the trace, where you can filter by them and use them in [evaluations](/docs/evaluation).
 
-You need the run id of the trace and a client created with your `projectId`. The calls use the same API key as ingestion and never throw into your agent if delivery fails. Without a project id nothing is sent: the TypeScript client skips the call silently, and the Python client prints a warning.
+You need the run id of the trace and a client created with your `projectId`. The calls use the same API key as ingestion and never throw into your agent if delivery fails. Without a project id nothing is sent, and the client prints a warning.
 
 ## Record end-user feedback
 
@@ -75,6 +75,8 @@ async def run_my_agent(question: str):
     client.score(current_run_id(), "answer_quality", grade(answer), data_type="numeric")
     return answer
 ```
+
+A score sent from inside the run reaches Uncoil before the run does. Uncoil keeps it and adds it once the run is stored, usually within a minute of the run ending. If no run with that id arrives within a day, the score is dropped and a notice on the project page names the run id. Feedback works the same way. Up to 1,000 scores and pieces of feedback can wait per project. After that, new ones for runs that are not stored are refused until some have found their run.
 
 ## Where do I get the run id?
 
