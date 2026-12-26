@@ -123,7 +123,9 @@ A failed run is listed on the **Failures** page as a possible wrong answer, with
 
 This check sends more text than the others, because it sends the whole run. On Uncoil's AI that text goes to OpenAI in the United States, and nothing is sent until an owner or admin [turns Uncoil's AI on](/docs/plans-and-limits#turning-uncoils-ai-on). With your own key it goes to the company you picked. A check you saved before the template read the steps also sends the whole run now.
 
-For long runs the judge reads the newest 25 tool steps and shortens long texts. Emails, phone and card numbers, birth dates and keys are hidden before anything is sent to a model. If your agent does not record its tool calls as steps, the judge reads the last model call instead and has less to go on.
+For long runs the judge reads the newest 25 tool steps and shortens long texts. Emails, phone and card numbers, birth dates such as 1990-02-03 and keys are hidden before anything is sent to a model. If your agent does not record its tool calls as steps, the judge reads the last model call instead and has less to go on.
+
+Test sets leave this check out, because their rows have no tool steps to read.
 
 ### A passed run with a failed check
 
