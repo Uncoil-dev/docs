@@ -71,7 +71,11 @@ The rest comes from the span itself:
 - **Timing:** the start time is the span time, and end minus start is the latency.
 - **Errors:** a span with status `ERROR` is recorded with the error type `otel_error`, and its status message becomes the error message and, when no output attribute is set, the output.
 - **Span type:** without `ai.span.type`, a `CLIENT` span is recorded as `llm_call`, and other kinds keep their kind name, such as `internal`. Set `ai.span.type` to `llm_call` or `tool_call` to be explicit.
-- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model.
+- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model. In a [LiveKit](/docs/livekit) or [Pipecat](/docs/pipecat) voice call only model requests get one.
+
+## Voice platforms
+
+Finished calls from Vapi and Retell have an address of their own, without an exporter. Vapi sends them directly, see [Vapi](/docs/vapi). Retell calls have to pass through your own server or automation tool, see [Retell](/docs/retell). LiveKit and Pipecat send their calls over OpenTelemetry, see [LiveKit](/docs/livekit) and [Pipecat](/docs/pipecat).
 
 ## LiteLLM proxy
 
