@@ -134,7 +134,7 @@ A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped
 | Option | What it does |
 | --- | --- |
 | `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
-| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. |
+| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. Only `eu` is open today. |
 | `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
 | `--no-send` | Skip the test trace. |
 | `--json` | Print the report as JSON with `ok`, `host`, `checks` and, after a sent trace, `runId`. |
@@ -159,7 +159,7 @@ If you have sent no traces yet, it prints `No topics yet. Send some traces first
 | Option | What it does |
 | --- | --- |
 | `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
-| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. |
+| `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. Only `eu` is open today. |
 | `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
 | `--json` | Print the result as JSON with `total`, `sampled` and `topics`. |
 
@@ -266,7 +266,7 @@ Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-j
 - **No API key was found.** Set `UNCOIL_API_KEY`, pass `--key`, or run `login`.
 - **The key does not look like an Uncoil key.** Keys start with `uncoil_sk_`. Copy the key again from the API keys page.
 - **The host is not a valid web address.** Use a full address with `https://`, or drop `--host` and use `--region`.
-- **The key belongs to one region, but the host points at another.** Pass the matching `--region`, or create a key in the other region.
+- **The key belongs to one region, but the host points at another.** Only the EU region is open today, so pass `--region eu`, and unset `UNCOIL_HOST` if it points somewhere else.
 - **Could not reach the host.** Check your connection, firewall and `--host`. Node's `fetch` does not use `HTTPS_PROXY` on its own, so a proxy may block the request.
 - **The project id points at a different project than the key.** Run `login` again in this folder so the key and project are saved together.
 - **Rejected with 401 or 403.** The key is wrong, revoked, or from another region. Create a new key.
