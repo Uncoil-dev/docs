@@ -207,7 +207,8 @@ curl https://eu.cloud.uncoil.dev/api/v1
 
 | Parameter | Values | Default |
 | --- | --- | --- |
-| `status` | `any`, `failed`, `succeeded` | `any` |
+| `status` | `any`, `failed` (any step failed) or `succeeded` (no step failed) | `any` |
+| `outcome` | `any` or `failed`. `failed` returns only runs that ended failed | `any` |
 | `limit` | 1 to 20 | 10 |
 | `sinceMinutes` | 1 to 10080 | 1440 |
 | `agentName` | Only runs from this agent name (up to 200 characters). | none |
@@ -216,12 +217,23 @@ curl https://eu.cloud.uncoil.dev/api/v1
 | `minDurationMs` | Number of 0 or more. Only runs lasting at least this long. | none |
 | `cursor` | The `next_cursor` value from the previous page. | none |
 
+Each run has a `status` and an `outcome`. `status` is `failed` when any step failed, even if the run got past the error or is still going. `outcome` says how the run stands:
+
+| `outcome` | Meaning |
+| --- | --- |
+| `running` | The run has not ended, and a step started in the last five minutes. A step may already have failed. |
+| `failed` | The run ended on an error, or it hit an error and then went quiet without a closing step. |
+| `recovered` | A step failed and the run got past it, for example through a retry. |
+| `succeeded` | No step failed. |
+
+To act on real failures, use `outcome=failed`. A run with an error that is still going is not in that list. See [Retries and recovered runs](/docs/trace-anatomy#retries-and-recovered-runs).
+
 The response holds `runs` and `next_cursor`. When more runs match, `next_cursor` is a string: send it back as `cursor`, with the same filters, to read the next page. It is `null` on the last page. A cursor keeps the time window of the first request, so later runs do not shift the pages.
 
 An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
-curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=claude-sonnet-5-6" \
+curl "https://eu.cloud.uncoil.dev/api/v1/runs?outcome=failed&minCostUsd=0.5&model=claude-sonnet-5-6" \
   -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
