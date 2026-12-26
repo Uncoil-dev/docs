@@ -16,7 +16,7 @@ Parts marked SDK 0.9.0 are about the next version, which is not released yet. Th
 
 ## Connect it
 
-Use the API key of the project whose runs you want the agent to read. Create one on the API keys page if you need a separate key for this.
+Use the API key of the project whose runs you want the agent to read. The one `login` saved in `.env.local` works. To give the agent a key you can revoke on its own, run `login` again in another folder and pick the same project. "New key" on the API keys page replaces the project key instead, which stops any app that uses it.
 
 The quickest way is the SDK command, which writes the right file for your editor and refers to your key as `UNCOIL_API_KEY` by name, so the key is never written to disk:
 
