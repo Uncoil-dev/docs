@@ -8,17 +8,32 @@ order: 13.5
 
 # Stop runaway agents with the Spend Guard
 
-The Spend Guard runs inside your process, in the TypeScript and Python SDKs. Before each step, model call or tool call of a guarded run, it checks the run's limits in code. If a limit is reached, the step never starts and the run stops with a `GuardStopError`. The model is never asked whether to stop.
+The Spend Guard runs inside your process, in the TypeScript and Python SDKs. Before each step, model call or tool call of a guarded run, it checks the run's limits in code. If a limit is reached, the step does not start and the run stops with a `GuardStopError`. The model is never asked whether to stop.
+
+Some agent frameworks run their own loop, so how a run is stopped depends on what you use. This table is about SDK 0.9.0. In 0.8.2 and older, steps from LangGraph, smolagents, LlamaIndex, Mastra, the Claude Agent SDK and the OpenAI Agents SDK count toward the limits, but the guard cannot refuse them before they start.
+
+| What you use | What stops the run |
+| --- | --- |
+| Wrapped OpenAI, Anthropic and Google clients, the Vercel AI middleware, `traceTools`, your own steps | The guard, with no extra code |
+| LangChain, LangGraph, smolagents | The guard, with no extra code |
+| Claude Agent SDK | The guard, through the `hooks()` you already pass for tracing |
+| Mastra | The guard, once you set `mastraGuard` on the agent. See [Mastra](#mastra) |
+| OpenAI Agents SDK | The guard, once you pass its signal or a run hook. See [OpenAI Agents SDK](#openai-agents-sdk) |
+| LlamaIndex | Nothing on its own: it drops errors from its tracing. Check `uncoil.current_guard().stopped` between your own calls |
+
+Where nothing stops the agent, a limit is recorded and a warning is printed, but the agent carries on and returns its answer. If one agent in a run was stopped, the whole run ends with `GuardStopError`, even if another agent in it finished.
 
 It has three parts:
 
-- **Cost cap.** A hard ceiling on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight, so one more turn cannot carry the run past the cap.
-- **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops.
+- **Cost cap.** A limit on dollars (`maxCostUsd`), tokens (`maxTokens`), steps (`maxSteps`) and run time (`maxDurationMs`). Before each model call the guard reserves the cost of the most expensive call so far, or your own `estimateCostUsd`, and counts calls still in flight. A call that costs more than any before it can still take the run past the cap, and so can the first calls of a run when they start together, because there is nothing to reserve from yet. Set `estimateCostUsd` to close that gap.
+- **Loop stop.** The guard fingerprints each step (type, name, input) and its result. It stops the run when the same action keeps giving the same result (three times by default), when the run cycles through the same two to four steps, or when it keeps hitting the same error. Ids, timestamps and long numbers are ignored, so near-identical calls count as repeats. Calls whose results change are not loops, and neither are calls whose input or result was not recorded. From SDK 0.9.0, a tool call that repeats with model calls in between gets one printed warning after 10 repeats and the run goes on, because an agent can be waiting for a job. To stop such runs, set `loop: { maxToolRepeats: 20 }` (Python: `loop={"max_tool_repeats": 20}`). This count compares the complete input and result, so calls for different records never match.
 - **Kill switch.** Stop one run, one agent or every agent in the project, from your code or from outside it. A killed agent or project stays stopped until someone clears the switch, so it does not restart on its own.
 
 Cost caps and loop stops run inside the SDK on every plan. Turning the kill switch on from outside your code, and setting a project-wide cost cap, are part of Pro and Team; on Free that request gets a `402` with an `upgradeUrl`. Checking and clearing a halt work on every plan.
 
 If a check itself fails (it throws, or the kill switch cannot be reached), the run stops. Failing to send traces never stops a run.
+
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
 
 ## Turn it on
 
@@ -44,11 +59,89 @@ def run_planner(task):
     ...
 ```
 
-For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats, and leaves the remote kill switch off. Pass a policy object to set your own values.
+For sensible limits without choosing numbers, pass `guard: "safe"` (TypeScript) or `guard="safe"` (Python). It stops a run at $5 of spend, 100 steps, or 3 identical repeats in a row, and leaves the remote kill switch off. The $5 limit only counts calls that report a cost (see below). Pass a policy object to set your own values.
 
 Dollar limits need a cost for each call: pass `calculateCost` to the provider wrappers, or record it with `step.set({ costUsd })`. The SDK checks the limit before the step is sent, so the list prices Uncoil (AI agent tracing for developers) adds on arrival do not count toward it. Token, step, time and loop limits work without it.
 
-Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Callback integrations (LangGraph, Mastra, OpenAI Agents) report after the fact, so they count toward the limits but cannot be refused before they start.
+Model calls through `wrapOpenAI`, `wrapAnthropic`, `wrapGoogleGenAI`, the Vercel AI middleware, `init()`, and tools wrapped with `traceTools` are checked before they run. Steps reported by the LangGraph, smolagents, LlamaIndex, Claude Agent, Mastra and OpenAI Agents integrations count toward the same limits.
+
+### Claude Agent SDK
+
+This needs SDK 0.9.0 or newer.
+
+Pass `hooks()` in the agent options, as in [the setup guide](/docs/claude-agent-sdk). When a limit is reached, the hooks deny the next tool call or end the run before the next model turn. A subagent's turns count too. After a failed tool, Claude always starts one more model turn, so the run then ends at the tool call after it.
+
+The guard counts a turn when your code reads its messages from `watch()`. Read them without long pauses: if your code falls behind, a cost or token cap is noticed late or not at all.
+
+Many failed tools read the same whatever the cause, such as `Exit code 1` or `File does not exist`. For Claude, the loop stop therefore only counts a failure as a repeat when the tool and its input are the same too.
+
+A dollar cap needs `calculateCost` (Python: `calculate_cost`) on the tracer, because Claude reports its own cost only when the run is over. Claude can also report too few output tokens during a run. Set `includePartialMessages: true` (Python: `include_partial_messages=True`) for the full count. Token caps count cached input tokens too, so a long run reaches them sooner than its uncached tokens suggest. The Agent SDK's own `maxBudgetUsd` (Python: `max_budget_usd`) is a good second cap.
+
+### Mastra
+
+This needs SDK 0.9.0 or newer.
+
+Mastra ignores errors from its tracing exporters, so set `mastraGuard` on each agent. It needs the [Mastra exporter](/docs/mastra) too, which counts the model calls:
+
+```ts
+import { Agent } from "@mastra/core/agent";
+import { mastraGuard, traceAgent } from "@uncoil.dev/sdk";
+
+const support = new Agent({
+  id: "support",
+  name: "support",
+  instructions: "Answer the question.",
+  model: "openai/gpt-6-luna",
+  defaultOptions: mastraGuard,
+});
+
+const answer = traceAgent(
+  async (question: string) => (await support.generate(question)).text,
+  { guard: "safe" },
+);
+```
+
+It aborts the next model call and skips the next tool call. If a call passes its own `abortSignal` or `hooks`, those replace the ones from `mastraGuard`, so spread it in: `support.generate(question, { ...mastraGuard(), maxSteps: 20 })`. Tools the model calls together in one turn can all run before the limit is seen. A dollar cap needs `calculateCost` on `UncoilMastraExporter`.
+
+### OpenAI Agents SDK
+
+This needs SDK 0.9.0 or newer.
+
+This SDK ignores errors from tracing processors, so connect the guard to the run yourself. In TypeScript, pass the guard's signal:
+
+```ts
+import { run } from "@openai/agents";
+import { currentGuard, traceAgent } from "@uncoil.dev/sdk";
+
+const support = traceAgent(
+  async (question: string) => (await run(agent, question, { signal: currentGuard()?.signal })).finalOutput,
+  { guard: "safe" },
+);
+```
+
+In Python, raise the stop from a run hook:
+
+```python
+import uncoil
+from agents import RunHooks, Runner
+
+class StopWithGuard(RunHooks):
+    async def on_llm_start(self, *args):
+        guard = uncoil.current_guard()
+        if guard and guard.stopped:
+            raise uncoil.GuardStopError(guard.stopped)
+
+@uncoil.trace_agent(guard="safe")
+async def support(question):
+    result = await Runner.run(agent, question, hooks=StopWithGuard())
+    return result.final_output
+```
+
+Without this, a limit adds a `guard_stop` step and prints a warning, but the run goes on. A run that finishes this way returns its answer and counts as completed. The kill switch is the exception: a killed run always ends with `GuardStopError`.
+
+The SDK reports a tool's input after the call has started, so a loop is stopped one or two steps later than usual. With `traceIncludeSensitiveData` (Python: `trace_include_sensitive_data`) turned off it sends no inputs at all, and the loop stop cannot see repeated calls. In TypeScript, cost and token caps do not work either with that setting off, because most SDK versions then leave out token usage too. Step and time limits still work. In Python all of these limits still work.
+
+An OpenAI Agents run ends at 10 turns by default. To stop a loop before that, set `maxToolRepeats` (Python: `max_tool_repeats`) to a lower number, for example 3.
 
 ## Kill switch
 
@@ -63,7 +156,7 @@ npx @uncoil.dev/sdk kill --agent planner --reason "runaway planner"   # or --run
 npx @uncoil.dev/sdk resume --agent planner
 ```
 
-`kill` and `resume` exit `0` when the change was saved, `1` when the key, plan or host refused it, and `2` when the options are wrong (pass exactly one of `--run`, `--agent` or `--project`). The CLI commands ship with the next SDK release. Over HTTP, use your project API key as the bearer token:
+`kill` and `resume` exit `0` when the change was saved, `1` when the key, plan or host refused it, and `2` when the options are wrong (pass exactly one of `--run`, `--agent` or `--project`). Both commands need SDK 0.9.0 or newer. Over HTTP, use your project API key as the bearer token:
 
 ```bash
 # Stop every run of the "planner" agent
@@ -110,11 +203,11 @@ How runs use it:
 - Guarded runs with `remoteKillSwitch: true` read the cap from the same check as the kill switch (`GET /api/guard/halts` returns `maxCostUsd`). A run applies the lower of the project cap and its own `maxCostUsd`.
 - A new cap reaches running agents on their next check, within a few seconds. The check response is never cached.
 - If a check fails, the run keeps the last cap it saw. A run that never reached Uncoil has no project cap, and the kill switch itself still fails closed as described above.
-- Both SDKs apply the cap.
+- Both SDKs apply the cap from version 0.8.1.
 
 ## Try limits first, per-user caps, simulate
 
-These are in SDK version 0.8.1 and later.
+These need SDK 0.8.1 or newer.
 
 - **Dry run.** Set `dryRun: true` (`dry_run=True` in Python) to try limits on production traffic. The guard never throws or aborts: the first time a limit would have stopped a run, it adds one `guard_stop` step marked `dry_run: true`, calls `onStop` and logs one line, and the run carries on.
 - **Per-user and per-session caps.** `maxCostPerUserUsd` (over a rolling `userWindowMs`, 24 hours by default) and `maxCostPerSessionUsd` (`max_cost_per_user_usd`, `user_window_ms` and `max_cost_per_session_usd` in Python) stop new steps once the client's `endUserId` or `sessionId` has spent that much across runs in the same process. The reason is `user_cap` or `session_cap`. Runs without that id are not limited, and tracking is in memory, so it resets on restart.
@@ -139,26 +232,34 @@ The message, error text and checkpoint are stored as step content, so they follo
 
 ## Which cost limit should I use?
 
-Uncoil has two ways to stop spend. The Spend Guard cost cap runs in your process for each guarded run. The cost ceilings in a project's runtime policy (Settings, under Cost ceilings) are checked on the Uncoil server through `orchestrate()`, so every server that uses the same project key shares one count.
+Uncoil has two ways to stop spend. The Spend Guard cost cap runs in your process for each guarded run. The cost ceilings in the policy you pass to `orchestrate()` are checked on the Uncoil server, so every server that uses the same project key shares one count.
 
-In SDK 0.8.1 and older the `orchestrate()` ceilings do not follow real spend: a ceiling set only in code never stops a call, and an expensive call that passes the ceiling is not counted. Use the Spend Guard cost cap when a limit has to hold.
+The `orchestrate()` ceilings need SDK 0.9.0 or newer. In 0.8.2 and older they do not follow real spend: a ceiling set only in code never stops a call, and an expensive call that passes the ceiling is not counted. On those versions, use the Spend Guard cost cap.
 
 | | Spend Guard cost cap | Runtime policy cost ceilings |
 | --- | --- | --- |
-| One run | Yes: `maxCostUsd` | Yes: Max cost per run |
-| One user | Yes: `maxCostPerUserUsd`, counted in each process | Yes: Max cost per user per day (UTC day) |
-| Whole project | A project-wide cap per run, set from Settings, the CLI or the API | Yes: Max cost per day, across all runs (UTC day) |
+| One run | Yes: `maxCostUsd` | Yes: `maxCostPerRun` |
+| One user | Yes: `maxCostPerUserUsd`, counted in one process | Yes: `maxCostPerUserPerDay` (UTC day) |
+| Whole project | A project-wide cap per run, set from Settings, the CLI or the API | Yes: `maxCostPerDay`, across all runs (UTC day) |
 | Where it runs | In your process, before each step, model call or tool call | On the Uncoil server, before and after each `orchestrate()` call |
 | Works across servers | No: each process counts its own runs | Yes: counts are stored per project |
-| If the check fails | The run stops | The call goes ahead |
-| Also stops | Tokens, steps, run time, loops, kill switch | Nothing else; it can switch to a fallback model instead of failing |
-| Setup | `traceAgent(fn, { guard: { maxCostUsd: 2 } })` | Set the ceilings in Settings, then call `orchestrate()` with `enforcementMode: "enforce"` and `maxCostPerRun` or `maxCostPerDay` in the policy |
+| If the check fails | The run stops | The call goes ahead, until this client alone has spent the ceiling |
+| Calls through `wrapOpenAI`, `wrapAnthropic` and `init()` | Checked, inside a guarded run | Not checked: only `orchestrate()` calls are |
+| Calls started at the same moment | Checked together once one call has reported its cost, or with `estimateCostUsd` | Can all pass the check, then the next one is refused. Eight $0.40 calls started together on a $1 ceiling all run and spend $3.20 |
+| Also stops | Tokens, steps, run time, loops, kill switch | Nothing else |
+| Setup | `traceAgent(fn, { guard: { maxCostUsd: 2 } })` | Call `orchestrate()` with `enforcementMode: "enforce"`, a ceiling in the policy and `calculateCost` |
 
-Use the Spend Guard for agents: it is the one that stops loops and long runs, and it fails closed. Add the runtime policy ceilings when the same project runs on several servers and you want one daily budget for all of them. You can use both in the same project.
+Use the Spend Guard for agents: it is the one that stops loops and long runs, and it fails closed. Add the `orchestrate()` ceilings when the same project runs on several servers and you want one daily budget for all of them. You can use both in the same project.
+
+The shared count can fall behind. When a check or a count gets no answer within 5 seconds, or an error, the call still goes ahead and the SDK warns once: `cost_check_failed` for a check, `cost_record_failed` for a finished call whose cost may not have been counted. A server that hangs therefore adds up to 10 seconds to each call. In our load test every cost was counted with 100 calls finishing at the same moment in one project. With 200, about 4 in 10 were lost, so do not rely on these ceilings alone at that volume.
+
+Put the ceilings in the policy in your code. A ceiling set only on the project is checked only when that policy also lists a ceiling that applies to the call.
 
 ## Cap what one user can spend per day
 
-The project's runtime policy can set a daily cap for each end user (Max cost per user per day). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user. In SDK 0.8.1 and older this cap has the same gap as the other `orchestrate()` ceilings (see [which cost limit to use](#which-cost-limit-should-i-use)).
+This needs SDK 0.9.0 or newer (see the note above).
+
+The policy you pass to `orchestrate()` can set a daily cap for each end user (`maxCostPerUserPerDay`). Uncoil keeps one count per end user per UTC day on the server, so the cap holds across every server and serverless instance that uses the project key. Calls go through `orchestrate()` with `enforcementMode: "enforce"`, and each call needs an end user id. Calls without one are not limited per user.
 
 ```ts
 await client.orchestrate({
@@ -169,7 +270,7 @@ await client.orchestrate({
     retryPolicy: { maxAttempts: 0, backoffMs: 0, backoffMultiplier: 1, retryableErrors: [] },
   },
   endUserId: user.id, // or set endUserId on the client
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   call: (model, signal) => callModel(model, signal),
   calculateCost: (result, model) => costOf(result, model),
 });
@@ -179,12 +280,12 @@ await client.orchestrate({
 client.orchestrate(
     policy=uncoil.RuntimePolicy(enforcement_mode="enforce", max_cost_per_user_per_day=5),
     end_user_id=user.id,  # or set it on trace_agent or the client
-    model="gpt-4o-mini",
+    model="gpt-6-luna",
     call=lambda model, token: call_model(model, token),
     calculate_cost=lambda result, model: cost_of(result, model),
 )
 ```
 
-Each call needs a cost, so pass `calculateCost` (`calculate_cost` in Python). The limit itself comes from the project's runtime policy; the SDK sends the end user with each cost check. When a user has reached the cap, the call does not run: TypeScript throws `CostCeilingError` with `reason: "user_cap"`, Python raises `CostCeilingExceeded`, and the trace gets a blocked step with reason `user_cap`. The cost check answers `{"allowed":false,"reason":"maxCostPerUserPerDay","currentCost":...,"ceiling":...}`. If Uncoil cannot be reached, the call goes ahead (fail open).
+Each call needs a cost, so pass `calculateCost` (`calculate_cost` in Python). A call without one, and a call that fails or times out, counts as $0. A call is counted when it finishes, so the one that reaches the cap can go past it. When a user has reached the cap, the call does not run: TypeScript throws `CostCeilingError` with `reason: "user_cap"`, Python raises `CostCeilingExceeded`, and the trace gets a blocked step with reason `user_cap`. The cost check answers `{"allowed":false,"reason":"maxCostPerUserPerDay","currentCost":...,"ceiling":...}`. If Uncoil cannot be reached, calls go ahead until this client alone has spent the cap for that user.
 
-**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The runtime policy cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.
+**Which user cap should I use?** The Spend Guard's in-process user cap (`maxCostPerUserUsd`) checks in your own process, with no round trip to Uncoil, but each process keeps its own count and it resets on restart. The `orchestrate()` cap above adds one server check per call and holds across every instance. Use the in-process cap on a single server, and the server cap when the same users reach several servers.

@@ -17,6 +17,11 @@ pip install uncoil-sdk pydantic-ai
 export UNCOIL_API_KEY=uncoil_sk_live_...
 ```
 
+```powershell
+# Windows PowerShell
+$env:UNCOIL_API_KEY="uncoil_sk_live_..."
+```
+
 ## Wrap the agent run
 
 ```python
@@ -25,7 +30,7 @@ from pydantic_ai import Agent
 
 uncoil.init()
 
-agent = Agent("openai:gpt-4o", name="support")
+agent = Agent("openai:gpt-6-luna", name="support")
 
 @uncoil.trace_agent(name="support")
 def answer(question: str):

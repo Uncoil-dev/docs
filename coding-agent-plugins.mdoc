@@ -10,27 +10,20 @@ order: 19
 
 These plugins trace the coding agent itself. Each finished turn becomes one run in your Uncoil project, with the model call, every tool call (and its errors), token use and the answer. Sessions group into one conversation, and runs carry a `codex` or `opencode` tag so you can filter them.
 
-Both plugins have no dependencies, read the same `UNCOIL_API_KEY` as the SDKs, and never block the agent: if Uncoil cannot be reached, the turn is sent later.
+Both plugins have no dependencies and read the same `UNCOIL_API_KEY` as the SDKs. If Uncoil cannot be reached, the turn is sent later. The Codex plugin sends from the background, so Codex does not wait for it. It tries again every minute, until ten minutes after the newest turn, and after that with the next turn.
 
 ## Codex
 
-Add the marketplace:
+Add the marketplace, then install the plugin from it:
 
 ```bash
 codex plugin marketplace add Uncoil-dev/skill
+codex plugin add uncoil@uncoil
 ```
 
-Turn on hooks and the plugin in `~/.codex/config.toml`, or in `<project>/.codex/config.toml` for one project:
+The second command also turns the plugin on in `~/.codex/config.toml`. If you switched hooks off there, set `hooks = true` under `[features]`.
 
-```toml
-[features]
-hooks = true
-
-[plugins."uncoil@uncoil"]
-enabled = true
-```
-
-Set your key, restart Codex and trust the Uncoil `Stop` hook in `/hooks`. Nothing is sent before you trust it.
+Set your key, restart Codex and trust the two Uncoil hooks in `/hooks`. Nothing is sent before you trust them.
 
 ```bash
 export UNCOIL_API_KEY="uncoil_sk_live_..."
@@ -72,18 +65,32 @@ Replies are sent when a session goes idle. The plugin works with OpenCode 1.x pl
 | User | `UNCOIL_USER_ID` | none |
 | Repo (Codex) | `UNCOIL_REPO` | name of the folder that holds `.git`, sent as a `repo:<name>` tag; empty turns it off |
 | Content (Codex) | `UNCOIL_CODEX_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
-| Content (OpenCode) | `UNCOIL_OPENCODE_CONTENT` | `redacted`; set `full` to also send prompts, answers and tool text |
+| Content (OpenCode) | `UNCOIL_OPENCODE_CONTENT` | `redacted`; set `full` to also send prompts, answers, tool input and tool output |
 | Switch off | `UNCOIL_CODEX_ENABLED=false` or `UNCOIL_OPENCODE_ENABLED=false` | on |
 
 The Codex plugin also accepts `UNCOIL_CODEX_TAGS` (comma separated), `UNCOIL_CODEX_MAX_CHARS` and `UNCOIL_CODEX_DEBUG`. With full content, each prompt, answer and tool output is cut at 20,000 characters.
 
 On the **Costs** page, group spend by **Session**, **User** or **Repo** to see which coding sessions, people and repositories cost the most.
 
+Codex counts cached tokens inside its input tokens. From version 0.2.2 the Codex plugin also sends how many were read from the prompt cache and how many were written to it, so each part gets its own price (see [Costs](/docs/costs)). Older versions left those counts out, so Codex turns looked more expensive than they were. Turns that were already sent keep their old cost. To price new turns right, update the plugin and restart Codex:
+
+```bash
+codex plugin marketplace upgrade
+```
+
+After an update, Codex asks you to trust both hooks again (`UserPromptSubmit` and `Stop`). Until you do, nothing is sent, also not from `codex exec`.
+
+Codex plugins before 0.2.4 never sent the last turn of a session, so a one-off `codex exec` run did not show up at all. A turn that fails or that you interrupt is sent after the next turn in the same session. If you run `codex exec` as the main process of a container, keep the container open for a few seconds after the run, or the last turn is lost.
+
+Codex 0.150 changed how it writes its session files. Codex plugins before 0.2.3 sent those turns without the prompt and did not mark failed commands, so update the plugin with the command above. With newer models Codex runs its commands from a script: the trace shows one `exec` step per script, marked as failed when the script or any command, file change or MCP call in it failed.
+
 ## Keys and data
 
-The Codex plugin sends only the model, tokens, timing, tool names and exit codes by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
+The Codex plugin sends only the model, tokens, timing, tool names and whether a tool failed (such as `exit code 1`) by default; prompts, answers and tool text show as `[hidden: N characters]`. With `UNCOIL_CODEX_CONTENT=full` the text is sent after API keys, tokens, passwords and private keys are replaced with `[secret]`.
 
-The OpenCode plugin also hides prompts, answers and tool text by default. For a failed tool it sends the first line of the error, cut to 200 characters. Set `UNCOIL_OPENCODE_CONTENT=full` to send the text, after the same secrets are replaced. Uncoil then removes obvious secrets and masks emails, phone numbers and card numbers (see [Redaction](/docs/redaction)). Plain digits with nothing nearby that says phone or card are stored as sent. Do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
+From version 0.2.3 the OpenCode plugin hides text by default too: prompts, answers and tool text show as `[hidden: N characters]`, and a failed tool sends the first line of its error with known secrets masked. With `UNCOIL_OPENCODE_CONTENT=full` the text is sent after the same secrets are replaced. To update, copy the file again with the command above and restart OpenCode.
+
+With full content on, Uncoil also masks emails, phone numbers and card numbers in inputs and outputs (see [Redaction](/docs/redaction)), but do not trace sessions you do not want stored there. Use a project key for a project made for coding sessions.
 
 ## Common questions
 
@@ -91,7 +98,7 @@ The OpenCode plugin also hides prompts, answers and tool text by default. For a 
 No. The plugins post to the [ingest API](/docs/api) directly.
 
 **Why are some runs missing?**
-Only finished turns are sent. A turn that is still running is sent after it completes.
+Only finished turns are sent, and only those made while tracing was on and a key was set. In Codex, a turn that fails or that you interrupt is sent after the next turn in the same session, and nothing is sent until you trust the hooks again after an update.
 
 **Where do I report a problem?**
 Open an issue at [Uncoil-dev/skill](https://github.com/Uncoil-dev/skill/issues).

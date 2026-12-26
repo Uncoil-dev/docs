@@ -48,7 +48,7 @@ async def entrypoint(ctx: JobContext):
     # create your AgentSession and start it as before
 ```
 
-Use `https://us.cloud.uncoil.dev/api/otel` for a US key. The shutdown callback matters: LiveKit stops the job's process when the call ends, and the last steps would be lost without it.
+The shutdown callback matters: LiveKit stops the job's process when the call ends, and the last steps would be lost without it.
 
 This setup was tested with LiveKit Agents 1.9.6 for Python.
 

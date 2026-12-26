@@ -12,6 +12,8 @@ Cost analysis is most useful beside quality and latency. Send the model identifi
 
 Use the trace waterfall to find slow retrieval or tool calls, and the cost view to find expensive models or prompts. Optimize only after checking that the change preserves the quality signals tracked by [evaluation](/docs/evaluation).
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## Group cost by a metadata key
 
 The costs endpoint behind the Costs page, `GET /api/projects/{projectId}/costs`, accepts an optional `metaKey` query parameter. Set it to a [metadata](/docs/tags-and-metadata) key and the response adds a `metadata` object with the key and the spend for each value: calls, traces, cost, token counts and average latency. Rows are sorted by cost, up to 25 values.
@@ -63,11 +65,17 @@ When a step arrives with token counts but no cost (or a cost of zero), Uncoil wo
 3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. Claude versions can also be written with a dot, as gateways such as OpenRouter do (`claude-haiku-4.5`). These costs are marked as list prices.
 4. Otherwise the step has no known cost and shows "cost unknown". Uncoil (AI agent tracing for developers) does not guess.
 
+From SDK 0.9.0: if your cost function returns NaN or Infinity, which often means a missing price or token count, the step is still saved. Uncoil then uses steps 2 and 3. If neither has a price, the trace shows **cost unknown** and the step adds nothing to the totals. The SDK warns once with the code `bad_number`.
+
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price. Cache writes cost 1.25 times the input price on Anthropic models and on OpenAI models from GPT-5.6 on, and the normal input price elsewhere. Writes kept longer cost more when the provider's usage says how many there were: 2 times the input price for 1 hour at Anthropic, 2.5 times for 12 hours at OpenAI. The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the cache prices you saved, or at your input price where you left them blank. If a step does not report cache writes, they are priced as normal input: Uncoil does not estimate them.
+
+Claude calls in fast mode cost twice the list price, cached tokens included, as Anthropic charges. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
 
 ### Amazon Bedrock prices
 
 Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Models that are not on the list, such as Claude 3.5 Sonnet, get no price. GovCloud has its own rates, so add your own price under **Model Definitions** for calls you make there.
+
+On Claude models with a published fast mode price, such as Claude Opus 5.6, a fast call costs twice the list price, cached tokens included. On other Claude models a fast call shows **cost unknown** unless you send its cost or save your own price. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
 
 ### See the token split and cache hits
 
@@ -83,6 +91,6 @@ A step whose cost Uncoil does not know, because there is no price for its model 
 
 An agent or wrapper step that names no model and only repeats the token totals of its child calls is not counted as unknown.
 
-Projects, Reports, Compare, Comparisons and shared run links use the same wording. When part of a total is unknown, Uncoil does not say whether it went up or down, and Compare never names a model with unknown costs as the cheapest.
+Compare and shared run links use the same wording. When part of a total is unknown, Uncoil does not say whether it went up or down, and Compare never names a model with unknown costs as the cheapest.
 
 In CSV and JSON exports the cost stays a number, and is empty when nothing is known. The last column says how many steps have an unknown cost.

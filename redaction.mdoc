@@ -1,7 +1,7 @@
 ---
 slug: redaction
 title: Redact sensitive data in traces
-description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs before traces are stored.
+description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs in inputs and outputs before traces are stored.
 section: Operate
 order: 18.5
 ---
@@ -28,8 +28,8 @@ Each project has a redaction switch, which is on unless it is explicitly turned 
 | Rule | Matches | Replaced with |
 | --- | --- | --- |
 | `email` | Email addresses | `[REDACTED_EMAIL]` |
-| `phone` | Numbers written like a phone number, and bare digits when a field name or nearby word points at one (see [Phone numbers and look-alikes](#phone-numbers-and-look-alikes)) | `[REDACTED_PHONE]` |
-| `credit_card` | 13 to 19 digits that pass the card checksum, digits grouped like a card (`4-4-4-4`), and numbers in a field or sentence about a card | `[REDACTED_CARD]` |
+| `phone` | Phone-number-like digit runs, with optional `+`, spaces, dots, dashes, or parentheses | `[REDACTED_PHONE]` |
+| `credit_card` | Runs of 13 to 19 digits, optionally separated by spaces or dashes | `[REDACTED_CARD]` |
 | `api_key` | Text starting with `sk`, `pk`, `uncoil_sk_live`, or `api_key` / `api-key` / `apikey`, followed by at least eight letters, digits, or `_ - .` | `[REDACTED_API_KEY]` |
 | `ssn` | Nine digits written as `123-45-6789` | `[REDACTED_SSN]` |
 
@@ -41,40 +41,17 @@ Matching ignores letter case for `email` and `api_key`.
 - Unknown rule names are ignored. If none of the names in a list are known, all five rules apply.
 - You cannot end up with redaction enabled and zero active rules. To send values unmasked, turn the project redaction switch off.
 
-Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. About one in ten 16-digit identifiers passes the card checksum by chance and is masked as a card, so review a few traces after changing the rule list.
-
-The `api_key` rule also covers fields named like a secret, such as `password`, `apiKeys`, `access_token`, or `credentials`. The whole value is replaced with `[REDACTED_SECRET]`, including any object or list inside it. This holds for JSON. In log lines and other plain text it is best effort, so keep secrets out of text your agent prints. A plain `tokens` field often holds usage counts, so only credential-like strings in it are hidden.
-
-### Phone numbers and look-alikes
-
-Always masked: nine or more digits that start with `+`, start with a single `0` or with `00`, or are split by spaces, dots, dashes, or parentheses, such as `+47 912 34 567`, `(415) 555-0132`, or `07911123456`.
-
-Bare digits such as `4155550132` can be a phone number or an order number. They are masked when something close by points at a person's number:
-
-- The field name, for example `phone`, `mobile`, `customerPhone`, `caller_id`, `to`, `ssn`, or `account_number`. Common words for phone in other languages and scripts count too.
-- The words before or after it, for example "my number is" or "text me at", or an email address right beside it.
-- The previous chat message in the same payload, when it asks for a phone number.
-
-A payload cut off by a size limit is read the same way, up to the cut.
-
-Without such a sign, bare digits are stored as they are. If your agent handles phone numbers without a `+` in unnamed fields or plain text, rename the field, or mask them with `patterns` or `fn` in the SDK.
-
-Not treated as phone numbers: dates with times, Unix timestamps, decimals, durations, IPv4 addresses, and ids in fields such as `order_id`. Names ending in `_id`, such as `contact_id`, count as ids, apart from a few that name a person, such as `caller_id`, `whatsapp_id`, `national_id` and `passport_id`. IP addresses have no rule of their own, so mask them in the SDK if you must not store them.
-
-Public share pages are stricter: they hide every run of nine or more digits, including order numbers, and IPv4 addresses.
+Rules run one after another in the order shown in the table, whatever order the project's list uses, so a value can be changed by an earlier rule before a later one is checked. The `phone` rule also matches SSNs and card numbers: a match made up only of those gets `[REDACTED_SSN]` or `[REDACTED_CARD]` when those rules are on, and any other match is replaced whole with `[REDACTED_PHONE]`. Broad rules such as `phone` and `credit_card` can also match long numeric values such as identifiers, so review a few traces after changing the rule list.
 
 ### What is redacted
 
-When the switch is on, ingestion applies the active rules to a span's input, output, and attachments, to its error type, error message, and stack trace, and to its metadata.
+When the switch is on, ingestion applies the active rules to a span's input, output, and attachments, and to its metadata.
 
-- Input, output, and attachments are converted to text first. A non-string value is serialized as JSON. When the text is JSON, the rules run on each value, including JSON inside a string, so the result is always valid JSON. Other text is checked as one string.
+- Input, output, and attachments are converted to text first. A non-string value is serialized as JSON, then the rules run over the whole string.
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
-- Error codes, field names, order numbers, and the reason stay readable. `password: must be at least 8 characters` is kept, and `password=...` with a value is not.
-
-Failed-run and returned-error alerts, including the email, go through all five rules even when the project's redaction switch is off. The run page then still shows the text as it was sent.
-
-While the switch is on, the run page also applies the rules to the errors and outputs of failed steps that were stored earlier, for example before you turned it on. The shortened inputs, outputs and errors in the trace list are covered too. This changes what the pages show, not what is stored. Everything else on the run page, such as the input and metadata of a failed step, appears as it was stored. A change to the switch can take a minute to reach a run you have open.
+- Error text (the type, message and stack trace of a failed step) is only checked for API keys, passwords and tokens, and only while the `api_key` rule is on. Emails, phone numbers and card numbers in it can be stored and shown as they were sent, so keep them out of the errors your code raises.
+- Feedback, scores, agent grades and stop reasons sent with an API key: the comment, the reason and a text value follow the same switch and rules. The `phone` rule is not used there, because it also matches amounts and dates. A categorical value, names and ids are stored as sent.
 
 Placeholder example, shown before and after:
 
@@ -85,11 +62,11 @@ After:  Contact [REDACTED_EMAIL] or [REDACTED_PHONE] about the order
 
 ### Nested depth limit
 
-Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is copied as it is, without redaction. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
+Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is replaced with `[REDACTED_DEEP]`. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
 
 ## SDK redaction
 
-The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs and outputs.
+The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs, outputs and error messages. A stack trace is only checked for secrets, so an email in an error message can still be readable there.
 
 Always on, whatever you configure:
 
@@ -100,8 +77,6 @@ Always on, whatever you configure:
 On by default, and switched off with `pii: false`:
 
 - Email addresses, common phone number formats, and card numbers. The card check also requires the digits to pass a Luhn check, so long identifiers and timestamps are not masked as cards.
-
-The SDK step does not look for SSNs, and it misses some phone formats, such as `+00 000 00 000`. The ingestion rules catch both before the span is stored. To mask them before they leave your application, add your own `patterns`.
 
 Optional extras:
 

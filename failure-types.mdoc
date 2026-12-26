@@ -25,14 +25,16 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error about an invalid, missing or required argument or field, or an unknown tool. Other validation errors, such as a declined payment, stay a Tool error. |
 | Bad output format | The output couldn't be parsed or didn't match the expected shape. | A parse or validation error such as `JSONDecodeError` |
 | Tool error | A tool ran and returned an error. | The first failing step is a tool call |
-| Named a tool that didn't run | The answer says it used a named tool ("I called track_package"), but no step for that tool ran. | A first-person "called, checked, used, ran or queried" followed by a tool name, with no step of that name in the run |
-| Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but the recorded steps do not confirm it. | The final answer's claim has no matching successful tool call |
-| Possible wrong answer | The answer states a time limit or a price that differs from the one a tool returned for the same thing, such as 14 days in the policy and 90 days in the answer. | Exactly one duration or amount on each side, about the same subject, in units that compare. Months compare with years, days never with months, and $49 equals $49.00. Sentences with exceptions, plans, regions, fees, discounts or quantities are skipped. |
-| Answered after an empty search | Every lookup before the answer found nothing, but the answer still gives specific figures. | Each tool or retrieval step returned an empty list, an empty results field or "0 results", and the answer has two or more figures that appear nowhere in the run. An empty recorded output doesn't count, and answers that say nothing was found are left alone. |
-| Made-up link, ID or source | The answer gives a link, an ID such as a tracking number, or a cited source such as "(Smith 2024)" that appears in nothing the model was given and no step returned. | The answer step's input must be recorded. A link also needs that input to hold the tool results, so a link from a system prompt you don't record is never flagged. |
+| Named a tool that didn't run | The answer says it used a named tool, but no step for that tool ran. | The tool's name in the final answer, compared with the recorded steps |
+| Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but no successful step did it, or it says it handed the chat to a person and no step had to do with that. | The final answer's claim has no matching successful tool call. A tool that returns a refusal, such as `{"ok": false}`, counts as not successful for refunds, cancellations and hand-overs, even when it raised no error. |
+| Possible wrong answer | The answer gives a time limit, a price or a delivery date that differs from the one a tool returned for the same thing. | The final answer compared with the tool results. Delivery dates one day apart are not flagged, because of time zones, and neither is a run where another tool may have changed the delivery. |
+| Answered after an empty search | Every lookup found nothing, but the answer still gives at least two specific figures. | Figures in the answer that appear nowhere in the run |
+| Made-up link, ID or source | The answer gives a link, an ID or a cited source that no step returned. | The final answer compared with everything the model was given |
 | Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
 | Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer: an SSN next to the words SSN or social security, or a live secret key |
 | Other error | An error that doesn't fit any type above. | Fallback |
+
+Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
 
 ## Flags that are not confirmed
 
@@ -43,7 +45,7 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 
 When the text needed for a check wasn't recorded or was masked, the run gets no flag. That means there wasn't enough evidence, not that the answer was right.
 
-Runs that hit an error and still finished, for example after a retry, keep the type of that error and count as **recovered**.
+A wrong result without an error only gets a type when one of the answer rules above matches. To catch the others, [let your agent check its own result](/docs/coding-agent-trace-tool#when-a-run-finishes-but-the-result-is-wrong).
 
 ## When a run gets its type
 
@@ -52,7 +54,7 @@ Runs that hit an error and still finished, for example after a retry, keep the t
 - A run that gets more steps later is sorted again, so a slow run that fails at the end moves from healthy to failed.
 - Imported runs are sorted too, however old they are. A large import takes a while: newest runs go first, at least 1,000 every five minutes for each project.
 
-Until then the page says how many runs are **still being sorted**. They are not counted as failed yet.
+Until then the page says how many failed runs are **still being sorted**. They are not counted as failed on that page yet.
 
 ## Read the impact of a type
 
@@ -68,11 +70,13 @@ Pick a type to see its impact card:
 - **Cost**: what the runs cost, and how much of it was spent after the failing step.
 - **Time to fail**: the average time from the start of the run to the end of the failing step.
 - **Trend**: the change against the period before, with its run count.
+- **Run list**: the 25 newest runs of the type, each with its customer, the reason and its cost. Open a run to see the step that shows the failure, or open the customer to see their other runs.
 
 ## Get better labels
 
 - Mark tool steps as tool calls and model steps as model calls. The SDKs do this for you. Generic OpenTelemetry spans without a tool or model name tend to land in **Other error**.
-- Send an end-user id, so **Users affected** is filled in.
-- Keep payload capture on for the final answer if you want **Unconfirmed action**, **Gave up**, **Unsafe answer** and the four flags above. These read the answer text. **Made-up link, ID or source** also needs the input of the final model call.
+- Send an end-user id with each run, so **Users affected** and the customer in the run list are filled in.
+- Let a tool that turns something down say so in its result, for example `{"ok": false}`. Then an answer that says the refund, cancellation or hand-over happened can be flagged.
+- Keep payload capture on for the final answer if you want the types that read the answer: **Named a tool that didn't run**, **Unconfirmed action**, **Possible wrong answer**, **Answered after an empty search**, **Made-up link, ID or source**, **Gave up** and **Unsafe answer**.
 
 Labels are kept for as long as your plan keeps run data, and they're deleted with the run.

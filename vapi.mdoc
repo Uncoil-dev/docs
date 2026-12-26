@@ -13,8 +13,6 @@ Vapi sends a report when a call ends. Point it at Uncoil and each call shows up 
 
 ## Set it up
 
-The shortest way is the setup page of a new project: choose **Connect Retell or Vapi**, then **Vapi**, and follow the steps there. By hand it goes like this:
-
 1. In Uncoil, open **API keys** in the project for your phone agents, press **New key**, choose **Send data only** and make the key. It replaces the project's key, so use a new project if an app already sends to this one.
 2. In Vapi, open Integrations, then **Server Configuration**, and press **Add Custom Credential**. Choose **Bearer Token**, name it "Uncoil", paste the key as the token and save.
 3. Open the assistant, go to **Advanced**, then **Webhook Server**. Set the URL and pick the Uncoil credential:
@@ -23,11 +21,13 @@ The shortest way is the setup page of a new project: choose **Connect Retell or 
    https://eu.cloud.uncoil.dev/api/webhooks/vapi?client=Fjord%20Dental
    ```
 
+   The credential makes Vapi send your key in the `Authorization` header. Don't put the key in the address: Uncoil does not read it there.
+
 4. Publish the assistant and make a test call. The run appears in **Tracing** a few seconds after the call ends.
 
 > **Does the assistant already have a server URL?** Don't replace it. Vapi may use that address to ask your server for tool results, and Uncoil can't answer those, so your tools would stop working. Pass a copy on instead, as shown below.
 
-Vapi sends each report once and does not try again by default. To have it retry when a request fails, set `server.backoffPlan.maxRetries` to 1 or more on the assistant through Vapi's API. A report that arrives twice is stored once.
+Vapi does not send a report again by default when a request fails. To have it retry, set `server.backoffPlan.maxRetries` to 1 or more on the assistant through Vapi's API. A report that arrives twice is stored once.
 
 ### When the server URL is already in use
 
@@ -62,7 +62,7 @@ Vapi asks tools to answer with status 200 also when they fail, and to put the pr
 
 - the result says "No result returned", which is what Vapi writes when your tool's answer didn't arrive or had the wrong shape, or
 - the result is JSON with `success`, `ok` or `booked` set to `false`, or without a "yes" there and with an `error`, a `status` of `error` or `failed`, a code from 400 to 599, or a message that says it failed, or
-- the result is error text, such as "Error: calendar offline". For a tool whose name shows that it changes something, such as `book_slot`, a refusal such as "That slot is already taken" counts too.
+- the result is text that says so, such as "Error: calendar offline" or "That slot is already taken".
 
 The call is marked as failed when the last try of a tool that changes something for the caller failed, also when the assistant said "you're booked". A later try that worked clears it, and a failed lookup does not fail the call. The [Retell guide](/docs/retell#a-booking-that-failed) has the full rules and their limits.
 
@@ -70,7 +70,7 @@ An async tool always gets "Success." from Vapi right away, so a failure in one c
 
 ## What Uncoil adds to Vapi's own logs
 
-Vapi already keeps the transcript, the recording, tool logs and the cost of each call. Uncoil adds the failed outcome of the call as described above, the same error across many calls in one group, calls from Vapi, Retell and your own code in one place, and an email to the project owner when a call fails, at most one an hour per project and ten a day in all (Slack messages need Pro or Team, see [Alerts](/docs/alerts)). For one assistant whose calls you read yourself, Vapi's own logs may be enough.
+Vapi already keeps the transcript, the recording, tool logs and the cost of each call. Uncoil adds the failed outcome of the call as described above, the same error across many calls in one group, calls from Vapi, Retell and your own code in one place, and an email to the project owner when a call fails, at most one an hour per project (see [Alerts](/docs/alerts)). For one assistant whose calls you read yourself, Vapi's own logs may be enough.
 
 ## What is stored
 

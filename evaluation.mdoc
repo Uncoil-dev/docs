@@ -58,7 +58,7 @@ Before you switch an AI judge on, see how often it agrees with you. Open the eva
 
 ### Use your own AI account
 
-AI judges, the assistant and Ask AI on a run can use your own model account instead of Uncoil's. Open **Project settings**, then **LLM Connections**:
+AI judges, the assistant and Ask AI on a run can use your own model account instead of Uncoil's. Search by meaning always runs on Uncoil's. Open **Project settings**, then **LLM Connections**:
 
 - **Sign in with OpenRouter** sends you to OpenRouter to approve. You come back with a key on your own OpenRouter account, using your credit and spend limit, and it becomes the project's default connection. OpenRouter gives access to Claude, GPT, Gemini, Grok and many other models. You can delete the key on OpenRouter at any time.
 - **Or paste a key** from OpenAI, Anthropic, Google Gemini, xAI Grok, OpenCode, OpenRouter or any OpenAI-compatible service.
@@ -97,7 +97,7 @@ Turn on **Grade new steps automatically** to have an evaluator grade incoming st
 
 Each AI judge grade is one model call. The form shows an estimate per grade, and per day when a cap is set. Code rules are free and instant, so no cap is needed.
 
-AI on Uncoil's model key is off until an owner or admin [turns it on for the project](/docs/plans-and-limits#turning-uncoils-ai-on). Until then, AI judges skip new steps. On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and AI on that key can also [pause for the rest of the month](/docs/plans-and-limits#monthly-ai-budget). AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Test-set runs also have a [daily cost limit](/docs/plans-and-limits#monthly-ai-budget), which dearer models or very long rows can reach before the 50 checks. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil (AI agent tracing for developers); your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level the project already has. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
+On the Free plan a project gets 50 AI checks per day on Uncoil's model key, and free checks can also pause for the rest of the month when the shared monthly budget for them runs out. AI judge grades on new steps, each candidate answer and AI grade in a test-set run, and AI test grades all count toward it. After that, AI judges skip new steps, test-set runs stop with a message, and test grades are refused until midnight UTC. Code rules keep grading. If the project has its own model connection in **Project settings**, every AI check, test-set answer and test grade runs on that key instead, with no daily limit from Uncoil (AI agent tracing for developers); your provider's own limits and prices apply. Pro includes 2,000 AI checks a month on Uncoil's key and Team 5,000, plus any monthly AI check level you add for the project. When those run out, prepaid AI check top-ups are used, the one that expires soonest first; with none left, AI checks pause until the next UTC month. Uncoil never bills for AI checks after they run.
 
 ### Try a rule on real runs before saving it
 
@@ -132,6 +132,7 @@ A monitor watches one score and tells you when it crosses a line, for example wh
 - Scores on runs from before those 15 minutes don't count, for example when you run an evaluator on past runs.
 - Answers from a test-set run don't count. A monitor only looks at live scores.
 - An average of a pass or fail check is the share that passed: 0.9 means 9 of 10 passed. Checks that could not run are left out of it.
+- With **Group by** set to environment, model, prompt version or tag, each group is measured apart, needs its own 20 scores and sends its own messages.
 - Monitors do not send email.
 - A message that Slack, Teams or Discord refuses is not sent again. The alert stays in the project.
 
