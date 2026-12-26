@@ -92,7 +92,7 @@ Every run the id appears in is deleted as a whole, because a run's other steps h
 
 A session that also holds someone else's runs stays, with its person, name, tags and totals taken from those runs.
 
-If the deletion fails part way, you see an error: run it again with the same ids to delete the rest. The audit log gets a **data.erase** entry for each id when the deletion starts and another when it is done, with the run and step counts and a short reference. The reference is a keyed hash of the id, so you can show the request was handled without storing the id itself.
+If the deletion fails part way, you see an error: run it again with the same ids to delete the rest. The audit log gets a **data.erase** entry for each id when the deletion starts and another when it is done, with the run and step counts and a short reference. The reference is a keyed hash of the id, so you can show the request was handled without storing the id itself. An entry that starts with "Not confirmed by the server" does not prove that anything was deleted, so check it before you rely on it. Deletions made before the app signed these entries can carry it too.
 
 What stays:
 
