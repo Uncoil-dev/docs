@@ -127,7 +127,11 @@ Project admins can shorten what a project keeps in **Project settings → Privac
 - **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it.
 - **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
 
-Data older than a window is deleted once a day and cannot be brought back. Kept runs stay for their own 90 days whatever the traces window says.
+Once a day, Uncoil deletes the runs, steps, scores and sessions older than the traces window, and the experiments older than the experiments window. They cannot be brought back.
+
+The daily clean-up leaves the other records of those runs in place: alerts, comments, scores and feedback from people, review items, datasets, AI check results and AI summaries. To remove what belongs to one person, see [Delete one person's data](/docs/export#delete-one-persons-data).
+
+Kept runs stay for their own 90 days whatever the traces window says.
 
 **Locking retention.** An organization admin can tick **Lock retention**. While it is locked, only organization admins can change either window; other project admins see them read-only, and their other privacy settings still save. On a personal project the owner can lock it. Locking and unlocking are recorded in the audit log.
 
