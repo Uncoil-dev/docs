@@ -51,6 +51,7 @@ When the switch is on, ingestion applies the active rules to a span's input, out
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
 - Error text (the type, message and stack trace of a failed step) is only checked for API keys, passwords and tokens, and only while the `api_key` rule is on. Emails, phone numbers and card numbers in it can be stored and shown as they were sent, so keep them out of the errors your code raises.
+- Feedback, scores, agent grades and stop reasons sent with an API key: the comment, the reason and a text value follow the same switch and rules. The `phone` rule is not used there, because it also matches amounts and dates. A categorical value, names and ids are stored as sent.
 
 Placeholder example, shown before and after:
 
@@ -61,7 +62,7 @@ After:  Contact [REDACTED_EMAIL] or [REDACTED_PHONE] about the order
 
 ### Nested depth limit
 
-Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is copied as it is, without redaction. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
+Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is replaced with `[REDACTED_DEEP]`. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
 
 ## SDK redaction
 
