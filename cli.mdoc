@@ -93,6 +93,18 @@ With `--json`, each line has an `event` field: `waiting`, `connected` or `error`
 
 The command waits until the code expires, plus two minutes, before it gives up.
 
+### Use a second computer
+
+Run `login` on the second computer and pick the same project. It gets a key of its own, and the keys the project already has keep working, so both computers record.
+
+On the sign-in page you can name the key, for example "Work laptop". Without a name it is called "Terminal" plus the date. Project admins see these keys under "Extra keys" on the API keys page, with who made each one and when it was last used, and can rename or revoke them there. A revoked key stops working within about 30 seconds; the other keys are not affected. When an owner or admin removes someone on the Members page, the extra keys that person made are listed and ticked to be revoked. Untick a key your apps still use. The main key of a project they created or connected is not listed: if they may still have it, make a new one on that project's API keys page. When someone leaves the workspace on their own, their keys keep working until you revoke them on the API keys page. The project owner gets an email when a sign-in adds a key.
+
+A project can have 10 extra keys. At the limit, `login` asks you to revoke one first. If the project's keys are paused, turn them back on from the API keys page before you sign in.
+
+A key from `login` has full access and never expires, so anyone who gets it can also read the project's runs. For a production server, it is safer to make a separate project and give it a [Send data only](/docs/public-api#key-scopes-and-expiry) key from its API keys page.
+
+To keep the two computers' runs apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). Each plan has a [project limit](/docs/plans-and-limits).
+
 ## Check your setup with doctor
 
 `doctor` runs its checks in order and stops at the first one that fails. It reads `.env.local` and `.env` in the current folder, but values already in your environment win.
@@ -269,7 +281,7 @@ Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-j
 - **The key belongs to one region, but the host points at another.** Only the EU region is open today, so pass `--region eu`, and unset `UNCOIL_HOST` if it points somewhere else.
 - **Could not reach the host.** Check your connection, firewall and `--host`. Node's `fetch` does not use `HTTPS_PROXY` on its own, so a proxy may block the request.
 - **The project id points at a different project than the key.** Run `login` again in this folder so the key and project are saved together.
-- **Rejected with 401 or 403.** The key is wrong, revoked, or from another region. Create a new key.
+- **Rejected with 401 or 403.** The key is wrong, revoked, or from another region. Run `login` again in this folder to get a working key. It does not stop the keys other computers use.
 - **Not accepted with 402 or 429.** You may be over your plan limit or sending too fast. Check [plans and limits](/docs/plans-and-limits).
 - **Uncoil had a problem on its side (5xx).** Your app is not affected. Check the status page and try again in a minute.
 - **The sign-in code expired, or sign-in was cancelled.** Run `login` again.
