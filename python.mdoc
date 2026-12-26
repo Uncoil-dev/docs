@@ -17,6 +17,8 @@ Use the Python SDK for agents built with plain functions, async code, or framewo
 pip install uncoil-sdk
 ```
 
+Install `uncoil-sdk`, not `uncoil`. The PyPI package called `uncoil` is an unrelated directory listing tool from another author. In code the import is still `import uncoil`.
+
 Set `UNCOIL_API_KEY` in the environment where your agent runs:
 
 ```bash
@@ -49,7 +51,7 @@ def answer(question: str):
     return llm.complete(question, context=search_docs(question))
 ```
 
-The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer.
+The decorator accepts `client`, `name`, `environment`, `release`, `deployment_id`, `session_id`, `end_user_id` and `tags`. Use session and user fields when those dimensions matter to debugging, for example to find every run for one customer. The decorator sets them once for every call, so when one server answers many customers, [set the customer and chat for each request](/docs/tags-and-metadata#set-the-customer-and-chat-for-each-request) instead.
 
 Each call of the decorated function is one trace. A key belongs to one region (only the EU is open today), and the client refuses a mismatched configuration instead of sending data to the wrong place.
 
@@ -231,6 +233,8 @@ reply = OpenAI().chat.completions.create(
 )
 ```
 
+In version 0.8.2 and older, `uncoil.init()` can count a LangChain model call twice, with double tokens and cost: for LangChain and LangGraph, leave out `uncoil.init()` and pass [`uncoil.langgraph_callback()`](/docs/provider-integrations) to your calls instead.
+
 A client you also wrapped with `wrap_openai` is still recorded once. The Vercel AI SDK is JavaScript-only. To trace your own tool functions, wrap them in one call; plain and async functions both work:
 
 ```python
@@ -249,9 +253,9 @@ client = uncoil.UncoilClient(
 )
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keep_errors=False` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `capture_content=False` without a code change. The argument wins over the variable. The line also works in a `.env` or `.env.local` file from version 0.8.2. With 0.8.1 and older, set it in the shell or on your hosting platform, or pass the argument. With capture off, a failed step still shows why it failed through `metadata.errorCode`: the HTTP status (such as `429`) or a short code (such as `ECONNRESET`), never the message text. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are shown in the trace viewer. Sending them needs an SDK version newer than 0.8.2. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `capture_images=False` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
 ## Runtime policy, helpers and errors
 

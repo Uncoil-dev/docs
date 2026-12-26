@@ -52,19 +52,38 @@ Any client that supports remote Streamable HTTP servers with a bearer header wor
 | --- | --- | --- |
 | `list_runs` | `status` (`any`, `failed` or `succeeded`), `limit` (1 to 20, default 10) | One line per run from the last 24 hours, newest first |
 | `find_failed_runs` | `limit` (1 to 20, default 10) | The same lines, only for runs that failed in the last 24 hours |
-| `get_run` | `runId` (required) | The run line, the step and error counts, and up to five failing steps with their error type and message |
-| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, a status (`fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline` or `not_comparable`), and `latestRunFailed`, which says whether the newest run since the fix failed this way. See [the fix ledger](/docs/fix-ledger) for the thresholds. With only `runId`, the check starts at the newest fix note saved for that failure |
+| `get_run` | `runId` (required), and optionally `fromStep` (a step number) | The run line, the step and error counts, up to five failing steps with their error type and message, and the run's steps in start order. A long run shows its failures and the steps around them, and `fromStep` reads on from a step number |
+| `get_span` | `runId` and `spanId` (both required) | One step: its tool or model, how long it took, its error, the steps it ran inside, and its input and output, cut at 8 KB each. Take the `spanId` from `get_run` |
+| `check_fix` | `runId` (a failed run) or `group` (an error group id), and optionally `since` (`2h`, `7d`, a date or a release name) | Run counts before and after the fix, a status (`fixed`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline`, `recovered`, `error_gone` or `not_comparable`), `runsNeeded` (about how many more clean runs would show the fix worked), and `latestRunFailed`, which says whether the newest run since the fix failed this way. See [the fix ledger](/docs/fix-ledger) for the thresholds. With only `runId`, the check starts at the newest fix note saved for that failure |
 | `list_ai_checks` | none | The project's AI checks, each with its `checkId`, rubric and pass mark |
 | `save_ai_check_grade` | `checkId`, `runId`, `score` (0 to 1) and `explanation` (all required), and optionally `spanId` | Saves your agent's grade. Leave `spanId` out to grade the whole run. A step already graded at that check version keeps its first grade |
 
 Each run line reads `runId | name | status | startedAt | duration | cost`, followed by the first error when the run failed. A failing step shows the tool or model name, the error type and the error message. Long text is cut at 300 characters.
+
+### The steps of a run
+
+`get_run` lists the steps like this:
+
+```text
+steps in start order. get_span reads the input and output of one by its id:
+1. support-bot (agent) | failed with a step inside it | 1840ms | id 5419f9e4
+2. gpt-6-luna (llm_call) | inside 1 | ok | 910ms | $0.0004 | id 05a1ee38
+3. find_customer (tool) | inside 1 | ok | 42ms | id 3c825c7e
+4. send_reply (tool) | inside 1 | FAILED | 120ms | id 008e8401 | ValueError: no address
+```
+
+- `FAILED` marks the step where an error happened. A step around it says `failed with a step inside it`.
+- `inside 1` means the step ran inside step 1.
+- The list never holds input or output. The agent reads those one step at a time with `get_span`, after your redaction rules.
+- A list holds at most 60 steps. In a longer run it keeps up to 12 failures and the steps just before them, and says which step numbers it left out. `fromStep` reads on from any step number.
+- Start times are stored to the millisecond, so the order of very quick steps can be uncertain. The list says so when that is the case.
 
 ## Keys and safety
 
 - **Reads, plus one write.** The only tool that saves anything is `save_ai_check_grade`, and it needs a full-access key. Nothing can be changed or deleted.
 - **One project.** The key decides which project the agent sees. It cannot read other projects.
 - **Redacted.** Error text passes through your [redaction](/docs/redaction) rules before it is returned, and obvious secrets are removed.
-- **Small answers.** The agent gets summaries, not full prompts or outputs. Open the run in the dashboard when you need the whole trace.
+- **Small answers.** `get_span` cuts the input and the output of a step at 8 KB each, and no answer is longer than about 20 KB. Open the run in the dashboard when you need the whole trace.
 - **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
 
 ## Start from a failed run
@@ -74,6 +93,59 @@ When you open a failed run in Tracing, the red bar at the top has **Fix with Cla
 Every value in the prompt goes through the redaction rules, error texts included, so keys, emails and phone numbers in common formats are hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step. Claude Code opens in your home folder, so tell it which project to work in.
 
 Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run.
+
+## When a run finishes but the result is wrong
+
+Uncoil marks a run as failed when a step raises an error. An agent that imports 0 orders and answers "Done" raises nothing, so its run shows as completed, without the fix buttons. Let your agent check its own result and raise an error when it can't be right:
+
+```ts
+import { observe } from "@uncoil.dev/sdk";
+
+class NoOrdersImported extends Error {
+  name = "NoOrdersImported";
+}
+
+const checkImport = observe(
+  async function checkImport(orders: unknown[]) {
+    if (orders.length === 0) {
+      throw new NoOrdersImported("Imported 0 orders, normally about 1,200");
+    }
+  },
+  { type: "tool" },
+);
+```
+
+```python
+import uncoil
+
+class NoOrdersImported(Exception):
+    pass
+
+@uncoil.observe(type="tool")
+def check_import(orders):
+    if not orders:
+        raise NoOrdersImported("Imported 0 orders, normally about 1,200")
+```
+
+Call it before the agent returns. When it raises, the run fails at that step, and the fix prompt holds your message and the steps before it.
+
+- Check the result itself, such as the rows in your database. An agent can answer "Done" when nothing happened.
+- Say in the message what a right result looks like. Your coding agent can't read that from the trace.
+- Name the error after what went wrong. With content capture off, only the name is sent.
+- To let the agent carry on, catch the error around the check. The step still shows as failed, and the run counts as recovered.
+
+For an agent that keeps making the same call, use the [Spend Guard](/docs/spend-guard). It can stop the run for you.
+
+### When only a person noticed
+
+Some wrong results only a person can spot. Copy the run's id at the top of the run, and tell your coding agent what should have happened:
+
+```text
+Use the uncoil-traces tools. The run run_123 finished without an error, but
+the result is wrong: the customer should have got 89 euro back. Read its
+steps with get_run and get_span, and tell me which step went wrong first.
+Then write a test that fails because of it, and fix the code.
+```
 
 ## Example prompt
 

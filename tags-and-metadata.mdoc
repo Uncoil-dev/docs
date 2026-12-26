@@ -52,6 +52,43 @@ def run_agent(question: str):
 
 The Python client also accepts `session_id`, `end_user_id` and `deployment_id`, and a `metadata` object whose keys are added to every span the client sends, such as `metadata={"service": "checkout"}`. Metadata set on a span wins for the same key. The TypeScript client accepts `sessionId`, `endUserId` and `deploymentId`. The deployment ID is shown on each span as the `deploymentId` metadata key, unless that span's metadata already sets `deploymentId`; it can be at most 128 characters.
 
+## Set the customer and chat for each request
+
+The options above are fixed when the function is wrapped, so a server that answers many customers needs a wrap for each request. Leave your agent function unwrapped and wrap it where you call it, with ids your app already has:
+
+```ts
+import { traceAgent } from "@uncoil.dev/sdk";
+
+async function runAgent(question: string) {
+  // your agent, with its model and tool calls
+}
+
+export async function handleMessage(question: string, customerId: string, chatId: string) {
+  return traceAgent(runAgent, {
+    name: "support-agent",
+    endUserId: customerId,
+    sessionId: chatId,
+  })(question);
+}
+```
+
+```python
+import uncoil
+
+client = uncoil.UncoilClient()  # once, shared by all requests
+
+def run_agent(question):
+    ...  # your agent, with its model and tool calls
+
+def handle_message(question, customer_id, chat_id):
+    traced = uncoil.trace_agent(client=client, name="support-agent", end_user_id=customer_id, session_id=chat_id)(run_agent)
+    return traced(question)
+```
+
+The model and tool calls inside belong to that run, so you don't set the ids on them. The run shows under that customer on the **Users** page, with their cost and failed runs, and the runs of one chat line up on the **Sessions** page. Keep the same `sessionId` for every message of a chat.
+
+If `runAgent` is already wrapped once with `traceAgent` or `@trace_agent`, remove that wrap. With both, each request gives two runs, and the one with the model and tool calls has no ids.
+
 ## Override per span
 
 A value set on an individual span wins over the client default. If a span does not set a field, the client value is used. In Python, the `llm_call` and `tool_call` helpers take `session_id`, `end_user_id`, `environment`, `release`, `tags` and `metadata` directly, so you can set them for a single call.
