@@ -84,7 +84,7 @@ An error often shows up a few steps after the mistake that caused it. Open a fai
 
 The cause is written by AI and can be wrong, so check the step before you change code. Uncoil only shows it when the quote really is in that step and the step had finished before the failing one started.
 
-Each press uses one [AI check](/docs/plans-and-limits#ai-checks), or your own model connection if the project has one. A press that fails after the model was called uses a check too. The answer is kept with that run for 30 days, so opening it again is free. The button is not shown when the error itself says the service was down, limited the request or rejected the key. Runs whose steps were sent without input and output, and errors that give no reason such as `Something went wrong`, show that there is not enough evidence and use no check.
+Each press uses one [AI check](/docs/plans-and-limits#ai-checks), or your own model connection if the project has one. If no usable answer comes back, the check is returned. The answer is kept with that run for a day, so opening it again that day is free. The button is not shown when the error itself says the service was down, limited the request or rejected the key. Runs whose steps were sent without input and output, and errors that give no reason such as `Something went wrong`, show that there is not enough evidence and use no check.
 
 ## See the paths your agent takes most
 
