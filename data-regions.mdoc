@@ -1,18 +1,18 @@
 ---
 slug: data-regions
 title: EU data region for LLM and agent observability
-description: Keep LLM and agent traces in the EU. Where Uncoil stores each kind of data in the EU region, how to pick a region, and what passes outside it.
+description: Keep LLM and agent traces in the EU. Where Uncoil stores each kind of data in the EU region, how regions work, and what passes outside it.
 section: Deploy
 order: 8
 ---
 
 # EU data region for LLM and agent observability
 
-Uncoil Cloud runs in the EU region today, so you can keep LLM traces, prompts and tool output in the EU. Select a region before creating an account so the application, account, projects, API keys, and telemetry use the same regional backend.
+Uncoil Cloud runs in the EU region today, so you can keep LLM traces, prompts and tool output in the EU. Your account, projects, API keys and traces all belong to that region.
 
 | Region | Application URL | Location | SDK value |
 | --- | --- | --- | --- |
-| Europe | `https://eu.cloud.uncoil.dev` | Lauterbourg, France and Dublin, Ireland | `eu` |
+| Europe | `https://eu.cloud.uncoil.dev` | Traces in Lauterbourg, France; accounts in Ireland | `eu` |
 | United States | Not offered yet | Virginia (planned) | `us` |
 
 ## Connect the SDK
@@ -35,7 +35,7 @@ const uncoil = new UncoilClient({
 });
 ```
 
-Use `region="eu"` or `region="us"` with the Python client. A custom `host` remains available for self-hosted installations.
+Use `region="eu"` with the Python client. A custom `host` remains available for self-hosted installations.
 
 ## Understand the boundary
 
@@ -56,11 +56,12 @@ Where each kind of data is stored for the EU cloud:
 | Event queue | Our own Inngest server | Lauterbourg, France | Yes, on a server we run |
 | Cache and rate limits | Our own Redis | Lauterbourg, France | Yes, on a server we run |
 | Encrypted backups | Cloudflare R2 | EU bucket | Yes, each copy deleted after 14 days |
-| Emails we send | Resend | Ireland (AWS eu-west-1) | Yes |
+| Emails we send | Resend | United States | No, sent from Ireland but stored in the US |
 | Emails when Resend is full or down | Brevo | France, Germany and Belgium | Yes |
 | Payments | Stripe | Stripe's own regions | No, billing only |
-| Site analytics, if you accept it | PostHog and Google Analytics | United States | No, page visits only |
-| AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, only when you run one |
+| Site analytics, if you accept it | PostHog, Google Analytics and Microsoft Clarity | Germany (PostHog) and United States (Google) | Partly. PostHog keeps its data in Germany. Clarity records clicks, scrolling and mouse movement on public pages |
+| AI checks and AI answers | OpenAI, or the AI key you add | United States (OpenAI) | No, only when you run one or switch on automatic checks |
+| Sign-in protection | Better Auth | Can be in the United States | No, sign-in data only |
 
 The server we run is a Contabo machine in Lauterbourg, France, on the German border. It hosts the web app, the API, the trace database, the event queue and the cache.
 
@@ -69,15 +70,16 @@ The server we run is a Contabo machine in Lauterbourg, France, on the German bor
 What this means in practice for an EU project:
 
 - Traces, steps, prompts, model output and tool output are stored in Lauterbourg, France, on a ClickHouse server we run. Account and project data stay in Ireland.
-- Uncoil masks emails, phone numbers, card numbers and API keys before a span is stored or queued (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
+- Uncoil masks emails, phone numbers, card numbers and API keys in inputs and outputs before a span is stored or queued. In error texts, only API keys and passwords are masked (see [Redaction](/docs/redaction)). Turn on SDK redaction too if values must be masked before they leave your app.
+- Alert and failure emails can include the error text of a run. Budget emails can name one of your end users. Resend stores them in the United States.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
-- An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it.
-- Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
+- An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it or switch on automatic checks. The [security page](https://www.uncoil.dev/security#data) names every AI service we use.
+- Your model calls go straight to your provider, in whatever region you chose with them. The exception is the optional [AI gateway](/docs/ai-gateway): calls you send through it pass through Uncoil.
 
 If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/self-hosting).
 
 ## Next steps
 
-- [Sign in from a terminal](/docs/cli) with `login --region eu` or `--region us`, so the saved key matches your region.
-- [Send your first trace](/docs/quickstart) to the region you picked.
+- [Sign in from a terminal](/docs/cli) with `login`, which saves a key for your project.
+- [Send your first trace](/docs/quickstart) to your project.
 - [Run Uncoil yourself](/docs/self-hosting) if your data must stay on your own servers.

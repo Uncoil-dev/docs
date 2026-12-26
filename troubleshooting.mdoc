@@ -11,23 +11,32 @@ contentType: faq
 
 Most first-trace problems come down to the API key, the region, or where the run is recorded. Work through these in order.
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## The run never appears
 
 - **The key is missing.** Both SDKs warn once with `No Uncoil API key was found, so nothing will be recorded.` (`missing_key`), record nothing, and keep your app running: traced functions still run and return as usual. Set `UNCOIL_API_KEY` in the environment where the agent actually runs, not just in your shell. Both SDKs also read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in. If you started it from another folder, the file is not found. Run `npx @uncoil.dev/sdk login` in the right folder, or set the variable (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
-- **The key and region disagree.** A key belongs to the EU or US region. If the configured region does not match, the client refuses to start with `Uncoil API key region mismatch`. Run `npx @uncoil.dev/sdk doctor`: its region line names the key's region and gives the exact fix, such as `UNCOIL_REGION=us`. Set `region` (or the `UNCOIL_REGION` variable) to the region your project lives in. Keys without a region marker are treated as EU.
+- **The key and region disagree.** A key belongs to one region, and only the EU is open today. If the configured region does not match, the client refuses to start with `Uncoil API key region mismatch`. Run `npx @uncoil.dev/sdk doctor`: its region line names the key's region and gives the exact fix, such as `UNCOIL_REGION=eu`. Set `region` (or the `UNCOIL_REGION` variable) to the region your project lives in. Keys without a region marker are treated as EU.
 - **Nothing ran inside a traced function.** `traceAgent` (or `@trace_agent`) creates the run. Calls made outside one are recorded as separate standalone roots, so look for many one-step traces instead of one run.
 - **A request failed quietly.** Telemetry never throws into your agent, so failures show up as an `Uncoil Warning:` line in your logs. See [SDK warning codes](#sdk-warning-codes) below. Check the log output of the process that runs the agent.
 - **The endpoint is wrong.** Unless you set `host` (or `UNCOIL_HOST`), the SDK sends spans to `/api/ingest` on the host for your region. A `host` that is not a full web address fails with `bad_host`. A custom host that is not an Uncoil region host skips the region check, so confirm it by hand. If the process cannot reach the host you will see `Could not reach Uncoil` in your logs; check your network, firewall and proxy.
-- **The key was rejected.** A 401 is reported as `Uncoil rejected the API key`, and a 403 as `This API key is not allowed to send data`. Check the key, its region, and that it belongs to the project you are looking at. A 401 also comes from a key that has expired, and a 403 from a read-only key. The API keys page shows the key's scope and expiry; make a send-only or full-access key to send data.
+- **The key was rejected.** A 401 is reported as `Uncoil rejected the API key`, and a 403 as `This API key is not allowed to send data`. Check the key, its region, and that it belongs to the project you are looking at. A 401 also comes from a key that has expired or was replaced or revoked on the API keys page, and a 403 from a read-only key. The API keys page shows the key's scope and expiry; make a send-only or full-access key to send data.
 - **The run is in a different project.** A key sends to the project it was created for. Run `npx @uncoil.dev/sdk doctor`: its project line names where traces will land. If `UNCOIL_PROJECT_ID` is set and differs from the key's project, doctor fails the project check; run `npx @uncoil.dev/sdk login` in the folder again so the key and project are saved together.
 - **The process exited too early.** Both SDKs send spans in the background so tracing never slows your agent down. A short script, serverless handler or worker that is frozen between requests can stop before the last spans are sent. Wait for them before returning:
-  - TypeScript: `await flush()` waits for every pending span, up to 10 seconds by default (`await uncoil.flush()` waits for one client). It resolves to `false` if some spans were still sending when the time ran out.
-  - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. Spans still queued when the program exits get up to two seconds to send. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
+  - TypeScript: `await flush()` waits for every pending span, up to 10 seconds by default (`await uncoil.flush()` waits for one client). It resolves to `false` if some spans were still sending when the time ran out. From SDK 0.9.0, a plain script on Node.js 20.16 or later needs no call: spans still being sent when it calls `process.exit()` or stops on an uncaught error get up to 2 seconds. SDK 0.8.2 and older lose them, so upgrade or call `flush()` before `process.exit()`.
+  - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. Spans still queued when the program exits get up to two seconds to send. From SDK 0.9.0 they get up to 5 seconds, or until Uncoil accepts nothing for two seconds. A script with many hundreds of quick steps can still run out of time. It then prints how many were left (`unsent_at_exit`), and those are lost, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. To wait for all of them, end the script with `uncoil.flush(timeout=None)`. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
 - **The run was sampled out.** See the next section.
+
+## A run over the per-minute limit
+
+Free projects can send 300 spans a minute and paid projects 6,000. When a run records more than that, SDK 0.9.0 and newer keep the rest (up to 1,000) and send them when the minute is over, so the last steps can show up a minute or two late. Update the SDK if steps go missing instead: older versions dropped them.
+
+A program that ends during that pause does not wait for it. The remaining spans are lost, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. In a container that is deleted afterwards, wait for them before you exit: `uncoil.flush(timeout=None)` in Python, or `await flush(180_000)` in TypeScript.
 
 ## The run is there, but steps are missing or flat
 
 - Steps must be started inside the traced function, using `span`, `observe`, or a wrapped provider client. Work started in a detached process or an unrelated queue consumer has no parent.
+- In Python, tools that run in a `ThreadPoolExecutor` or another thread show up as separate runs without a session or user. Wrap them with `uncoil.in_current_run`: see [Trace tools that run in parallel](/docs/python#trace-tools-that-run-in-parallel).
 - If steps appear but not nested, make sure the work is awaited inside the `span` callback (or inside the `with` block in Python). A step ends when its function settles.
 
 ## Runs are missing because of sampling
@@ -36,35 +45,45 @@ If you set `sampleRate` (`sample_rate` in Python) below 1, only that share of ru
 
 ## Too much data (rate limits)
 
-When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receiving too much data from this app`, and the spans sent at that moment are kept on disk and sent the next time the app starts (unless the spool is turned off). Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
+When Uncoil answers 429 for sending too fast, the SDK reports `Uncoil is receiving too much data from this app`, and the span it refused is lost. The Python SDK then waits before it sends the rest. The TypeScript SDK drops new spans until the wait is over. Lower the volume with `sampleRate` (for example 0.2), or upgrade your plan. Each kind of problem is reported once per client. Pass `onError` to receive these problems in your own code instead of a console warning.
+
+From SDK 0.9.0, the SDK keeps the waiting spans and sends them when the minute is over. See [a run over the per-minute limit](#a-run-over-the-per-minute-limit).
 
 ## SDK warning codes
 
 Every problem the SDK finds carries a short `code`. Problems found when the client is created are thrown as `UncoilError`, so the client does not start. A prompt that cannot be loaded makes `getPrompt` throw an `UncoilError` too. Problems found while sending are reported once per code per client, as an `Uncoil Warning:` line or through `onError` (`on_error` in Python), and never break your agent. Read `error.code` in your handler to tell them apart.
 
+From SDK 0.9.0, a wrong key, region or host does not stop your agent. The client warns once, records nothing, and your agent runs as usual. Only an invalid sample rate is still thrown.
+
 | Code | What happened | Fix |
 | --- | --- | --- |
 | `missing_key` | No API key was found. Both SDKs warn once, record nothing and keep running. | Pass the key to the client or set `UNCOIL_API_KEY`. Create a key on the API keys page of your dashboard. |
+| `masked_key` | From SDK 0.9.0. The key is a shortened copy, with dots or stars in its middle. Both SDKs warn once, record nothing and keep running. | Paste the full key. If you no longer have it, make a new one on the API keys page of your dashboard. |
 | `odd_key` | The key does not start with `uncoil_sk_`. | Copy the key again from the API keys page, and check that another service's key was not pasted by mistake. |
 | `bad_key` | Uncoil rejected the key (401). | The key is wrong, was revoked, or belongs to another region. Check `UNCOIL_API_KEY` and `UNCOIL_REGION`. |
 | `forbidden` | The key is not allowed to send data (403). | Check that the key belongs to the project you expect and has not been disabled. |
 | `rate_limited` | Uncoil is receiving too much data from this app (429). | Lower the volume with `sampleRate` (`sample_rate`), for example 0.2, or upgrade your plan. |
-| `region_mismatch` | The key belongs to one region, but the client points at the other. Thrown. | Set `region` (or `UNCOIL_REGION`) to the key's region, or create a key in the other region. |
+| `region_mismatch` | The key belongs to one region, but the client points at the other. Thrown. | Set `region` (or `UNCOIL_REGION`) to the key's region. |
 | `bad_host` | The `host` is not a valid web address. Thrown. | Use a full address such as `https://eu.cloud.uncoil.dev`, or drop `host` and set `region` to `eu` or `us`. |
 | `insecure_host` | The `host` starts with `http://`, so the API key is sent unencrypted. Spans are still sent. | Use an `https://` address. Plain `http` is only safe for local development. |
 | `payload_too_large` | Uncoil did not accept a span because it was too large (413). | Shorten very large inputs or outputs, or set `captureContent: false` (`capture_content=False`) to send spans without their content. |
 | `network` | The SDK could not reach Uncoil. The spans from that moment are dropped. | Check your internet connection, firewall, proxy and the `host` setting. |
-| `plan_limit_reached` | The project used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing**. A lower `sampleRate` does not help here. |
-| `daily_limit_reached` | The project used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing**. |
+| `plan_limit_reached` | Your account used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing**. A lower `sampleRate` does not help here. |
+| `daily_limit_reached` | Your account used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing**. |
 | `plan_limit` | TypeScript only: Uncoil answered 402 because the plan's limit was reached. | Check usage in **Settings → Billing** and upgrade the plan, or wait for the limit to reset. |
-| `key_paused` | TypeScript only: the key was paused after repeated rate-limit errors (403). Python reports this as `forbidden`. | Create a new key on the API keys page and update `UNCOIL_API_KEY`. Lower the volume with `sampleRate` so the new key is not paused too. |
+| `key_paused` | TypeScript only: the Free key was paused because it kept sending far more than the plan allows (403). Python reports this as `forbidden`. See [when a Free key is paused](/docs/plans-and-limits#when-a-free-key-is-paused). | Look for a loop or lower the volume with `sampleRate`, then turn the key back on from the API keys page. |
 | `queue_full` | Too many spans are waiting to be sent, so new ones are dropped. | Check your network and the `host` setting, or lower the volume with `sampleRate` (`sample_rate`). |
 | `prompt_not_found` | TypeScript only: `getPrompt` found no version of that prompt deployed to the environment (404). Thrown. | Check the prompt name and the environment label on the Prompts page. |
 | `prompt_failed` | TypeScript only: `getPrompt` could not load the prompt for another reason. Thrown. | Try again shortly. If it keeps happening, check the status page. |
 | `server_error` | Uncoil had a problem on its side (5xx). Data from that moment may be missing. | Your app is not affected. Check the status page if it keeps happening. |
 | `rejected` | Uncoil did not accept a span for another reason (any other 4xx). | Update the SDK to the latest version. If it still happens, contact support. |
+| `cost_check_failed` | From SDK 0.9.0. `orchestrate()` could not ask Uncoil whether a cost ceiling is reached. Calls go ahead until this client alone has spent the ceiling. | Check the reason in the message and your connection. See [which cost limit to use](/docs/spend-guard#which-cost-limit-should-i-use). |
+| `cost_record_failed` | From SDK 0.9.0. The cost of a finished `orchestrate()` call may not have been added to the count your servers share, so other servers can go past a ceiling. | Check the reason in the message. If it happens when many calls finish at once, lower the concurrency. |
+| `no_cost_function` | From SDK 0.9.0. The policy has a cost ceiling, but `orchestrate()` got no cost function, so every call counts as $0. | Pass `calculateCost` (`calculate_cost` in Python). |
+| `bad_number` | A cost, token count or timing was not a finite number of at least 0. The step is sent without a bad cost, and the trace shows **cost unknown** unless Uncoil has a price for the model. | Check the cost function or the usage numbers you pass. |
 | `bad_sample_rate` | `sampleRate` (`sample_rate`) is not a number from 0 to 1. Thrown. | Use 1 to record every run, or 0.1 to record about one in ten. |
 | `bad_region` | The region is not `eu` or `us`. Thrown. | Set `region` or `UNCOIL_REGION` to `eu` or `us`. |
+| `unsent_at_exit` | From SDK 0.9.0, Python only: the program ended while spans were still waiting to be sent. | Call `uncoil.flush(timeout=None)` at the end of the script. The waiting spans are lost, unless `UNCOIL_SPOOL=on` keeps them for the next start. |
 
 ## Verify ingestion
 

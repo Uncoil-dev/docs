@@ -39,6 +39,31 @@ def lookup_order(order_id):
 
 If an argument is sensitive, pass `captureInput: false` (`capture_input=False` in Python) so the arguments stay out of the trace while timing and errors are still recorded. When you already have the result and timing, record it with `toolCall` instead. See the [TypeScript SDK](/docs/typescript) and [Python SDK](/docs/python) guides.
 
+## Tools that return an error instead of raising it
+
+A step is marked failed when its code raises. Many agents never raise: the tool returns something like `ok=False` or "Could not open the page", so the model can read it and try something else. Uncoil then shows that step, and usually the whole run, as completed.
+
+In Python, raise inside the step and catch the error right outside it. The agent still gets its result, and the trace shows the step as failed with your message:
+
+```python
+class ToolFailed(Exception):
+    pass
+
+def run_tool(name, args):
+    result = None
+    try:
+        with uncoil.span(name, type="tool", input=args) as step:
+            result = TOOLS[name](**args)
+            step.set_output(result)
+            if not result.ok:
+                raise ToolFailed(result.error)
+    except ToolFailed:
+        pass
+    return result
+```
+
+Replace `TOOLS`, `result.ok` and `result.error` with your own. If the agent then finishes the task, the run is shown as recovered.
+
 ## Trace a whole set of tools
 
 To trace every tool an agent has in one call, use `traceTools` (`uncoil.trace_tools` in Python). It keeps the same keys and behavior, and each call is recorded as a tool step. It accepts plain functions and tool objects that carry an `execute` function.
@@ -52,5 +77,19 @@ const tools = traceTools({ searchDocs, sendEmail });
 ```python
 tools = uncoil.trace_tools({"search_docs": search_docs, "send_email": send_email})
 ```
+
+In Python, `trace_tools` only records plain functions. A tool that a framework decorator already turned into its own object, such as `@function_tool` in the OpenAI Agents SDK or `@tool` in CrewAI and Agno, passes through without being recorded. For those, put `observe` on the line under the framework's decorator:
+
+```python
+from agents import function_tool
+
+@function_tool
+@uncoil.observe(type="tool")
+def lookup_order(order_id: str) -> str:
+    """Look up an order by id."""
+    return orders.find(order_id)
+```
+
+`observe` records every argument, including a context object the framework passes in. Add `capture_input=False` if that object holds anything private.
 
 Once tool calls are recorded, open a failed call and compare its arguments with the response to find the cause.

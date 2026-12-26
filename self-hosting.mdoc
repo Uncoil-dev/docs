@@ -34,21 +34,73 @@ The app also needs these settings:
 | --- | --- | --- |
 | `UNCOIL_API_KEY_HASH_SECRET` | App and Convex, same value in both | Hashes API keys. Creating or checking a key fails without it. |
 | `NEXT_PUBLIC_SITE_URL` | App | Public address of your deployment. |
+| `NEXT_PUBLIC_UNCOIL_DEPLOYMENT_KIND` | App | Set it to `cloud`, so the dashboard and sign-in run on your address. The default, `marketing`, sends those pages to our cloud. |
+| `NEXT_PUBLIC_UNCOIL_REGION`, `UNCOIL_REGION` | App (`UNCOIL_REGION` in Convex too) | Set all of them to `eu`. API keys carry this label. It does not decide where your data is stored. |
+| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets Convex accept the app's own server calls. Without it, API feedback, saved spend limits, plan notices and SAML sign-in don't work. |
+| `UNCOIL_SELF_HOSTED` | App and Convex | Set it to `true`. The app needs it to start on your own address, and it lifts the plan limits. See [Limits on your own install](#limits-on-your-own-install). |
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |
 
-Emails (sign-up confirmation, password reset, invites and alerts) go through Resend when `RESEND_API_KEY` is set, in both the app and Convex. Set `BREVO_API_KEY` as well to send through Brevo when Resend refuses an email because of its daily limit or an outage. With only `BREVO_API_KEY`, Brevo sends everything. With neither, no email is sent.
+People need a confirmed email to create their first project, and so does an admin. Set up a mail provider, or sign-in with Google or GitHub, before anyone signs up.
 
-Sign-in with Google or GitHub is optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
+Emails (sign-up confirmation, password reset, invites and alerts) go through Resend when `RESEND_API_KEY` is set, in both the app and Convex. Set `BREVO_API_KEY` as well to send through Brevo when Resend refuses an email because of its daily limit or an outage. With only `BREVO_API_KEY`, Brevo sends everything. With neither, no email is sent, and nobody who signs up with a password can confirm their address.
+
+Set `EMAIL_FROM` to a sender on your own domain, and `EMAIL_REPLY_TO` if replies should go to another inbox. On your own address these messages have no default inbox and are not sent until you name one: error digests and late-job warnings (`CRASH_ALERT_EMAIL`) and contact form messages (`LEADS_TO_EMAIL`).
+
+Sign-in with Google or GitHub is optional when you have a mail provider: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, in Convex to turn it on.
 
 If you run your own Inngest server, set `INNGEST_BASE_URL` to it and `INNGEST_SERVE_ORIGIN` to an address where that server can reach the app, such as `http://uncoil-app:3000` on a shared Docker network. With `INNGEST_SERVE_ORIGIN` set, the app registers its background jobs with Inngest each time it starts, so a new deploy needs no manual sync. Start Inngest with `--sdk-url` pointing at the same address plus `/api/inngest`.
 
+A new install has no admin. To open the admin pages, sign up and confirm your email first. Then set `UNCOIL_LIBRARY_ADMIN_EMAILS` to that address in both the app and Convex (separate several with commas). The first visit to `/admin` asks you to set up an authenticator code.
+
+The daily clean-up needs `UNCOIL_RETENTION_SECRET`, the same value in the app and Convex. It deletes runs, steps, scores and sessions older than each project's window, and it finishes project deletions that were cut off. The alerts, AI check results, AI-written summaries and untouched review items of expired runs are only counted: the app logs one line per project with the numbers under `Retention linked records`. To delete them too, set `UNCOIL_RETENTION_LINKED` to `delete` in Convex. Any other value goes back to counting, also in the middle of a clean-up.
+
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
+
+## Limits on your own install
+
+Set `UNCOIL_SELF_HOSTED=true` in the app and in Convex to run without plan limits. There is no license key.
+
+| | With `UNCOIL_SELF_HOSTED=true` |
+| --- | --- |
+| Spans, projects and members | No limit |
+| Alerts and the remote kill switch | Included |
+| Ask AI | Any question, with your own model key |
+| AI checks and search by meaning | No plan limit, with your own model key |
+| History | No plan limit. The ClickHouse tables keep spans for 365 days, and each project can choose less |
+| Company sign-in (SAML) | Not included |
+
+The setting only counts when all of these are true:
+
+- It is exactly `true`, in lowercase.
+- `SITE_URL` in Convex is your own address, as a full URL such as `https://traces.example.com`.
+- No Stripe secret is set, in the app or in Convex.
+
+When one of these is wrong in the app, it does not start on your own address: every page fails, and the server log names the setting to change. When one is wrong in Convex, the app starts but projects fall back to the Free plan's limits, and runs older than 30 days are hidden. They are not deleted: on your own address the daily clean-up only deletes what is older than the history length a project chose itself. Correct the setting and the older runs show again.
+
+Some technical limits stay, to protect your servers: 6,000 spans a minute per project (change it with `UNCOIL_INGEST_LIMIT_PER_MINUTE`) and 10,000 kept runs per project.
+
+## Send traces to your install
+
+The SDKs send to our cloud unless you name another address. Set `UNCOIL_HOST` next to the API key in the project you trace:
+
+```bash
+UNCOIL_API_KEY=uncoil_sk_live_eu_...
+UNCOIL_HOST=https://traces.example.com
+```
+
+The setup steps in your own dashboard already include this line.
+
+## What your install sends out
+
+On your own address, the app does not send traces, usage numbers, analytics or error reports to us. Your traces go to your ClickHouse, and model calls go to the providers whose keys you set.
+
+The sign-in code uses Better Auth's hosted security checks, so Convex contacts `dash.better-auth.com` and `kv.better-auth.com`. Sign-in still works when your network blocks both.
 
 ## Check that background jobs run
 
 `GET /api/health/region` reports each service. Under `inngest`, `ok` is `false` when a scheduled job has not finished a run in time: 15 minutes for the five-minute label sweep, 25 minutes for the ten-minute "error came back" check, about two hours for the hourly error digest and about 26 hours for the daily jobs. Each job records its last finished run in Redis, so `ok` is also `false` while Redis is down. A run that skips its work because a secret is missing is not recorded, so it shows up here too.
 
-`stalled` lists the late jobs and `lastRunAgeS` gives the seconds since each job last finished. When a job is late, a production server also emails the address in `CRASH_ALERT_EMAIL` (default `admin@uncoil.dev`), at most once every six hours. The app sends that email itself, not through Inngest, so it still arrives when Inngest is down. The check runs whenever something reads the health route, so point an uptime check at it. A late job does not change the top-level `ok` or the HTTP status, because the app and ingestion keep working while background jobs wait.
+`stalled` lists the late jobs and `lastRunAgeS` gives the seconds since each job last finished. When a job is late, a production server also emails the address in `CRASH_ALERT_EMAIL` (no default on your own address), at most once every six hours. The app sends that email itself, not through Inngest, so it still arrives when Inngest is down. The check runs whenever something reads the health route, so point an uptime check at it. A late job does not change the top-level `ok` or the HTTP status, because the app and ingestion keep working while background jobs wait.
 
 When the job that stores a span or the job that sends an alert still fails after its retries, the error goes into the hourly error digest sent to the same address, so a lost span or alert is not only visible in the Inngest dashboard.

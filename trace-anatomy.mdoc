@@ -29,6 +29,8 @@ Recovered runs do not count toward the failed-run total, the project error rate 
 
 On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden. A run with errors and no closing span yet counts as failed.
 
+The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, or failed without saying why, the bar names the first failed step that no retry got past.
+
 When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
 
 Parent and run links come from async context, so you rarely set them yourself. Two runs executing at the same time never mix their steps.
@@ -99,8 +101,9 @@ The panel never invents a root cause. For a failed step, the step's fix box give
 
 The copy buttons hand a failure to a coding agent. The copied prompt contains:
 
-- The failed step and its error.
-- The step input.
+- What the agent was asked, in the user's own words. If that was not recorded, the prompt says so.
+- The failed step, its error and its input.
+- The steps before the failure, nearest first, each with a short input and output. A long run shows up to eight: the ones the failed step's values came from, empty or failed results, then the nearest steps.
 - The stack trace, when one was recorded.
 - The models and tools used.
 - What to do, and how to check the fix.
@@ -126,4 +129,4 @@ The Share button on a run makes a public, read-only link that needs no account. 
 - **Expiry:** 1 day, 7 days (the default), 30 days or never. After that time the link stops working and sharing again makes a new one.
 - **Hide inputs and outputs:** the page then shows steps, timing and cost only. The text is never sent to the visitor.
 
-Turning a link off ends access at once. **Settings → Privacy** lists the newest live links (up to 100), with **Unshare all** to turn off every live link in one step. Viewers and annotators cannot see, create or turn off public links. They can still copy the team link, which only opens for signed-in teammates.
+Turning a link off ends access at once. **Settings → Privacy** lists up to 100 live links, and **Unshare all** turns off every one. Viewers and annotators cannot see, create or turn off public links. They can still copy the team link, which only opens for signed-in teammates.

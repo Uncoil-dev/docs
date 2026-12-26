@@ -38,8 +38,12 @@ The result contains the prompt (`id`, `name`, `type` of `text` or `chat`) and th
 Pass the version id as `promptVersionId` when you record the model call:
 
 ```ts
+const startedAt = Date.now();
+const answer = await callModel(content, question);
+
 await client.ingest({
   spanType: "llm",
+  latencyMs: Date.now() - startedAt,
   input: question,
   output: answer,
   promptVersionId: deployed.version.id,
@@ -47,13 +51,21 @@ await client.ingest({
 ```
 
 ```python
+import time
+
+started_at = time.monotonic()
+answer = call_model(content, question)
+
 client.ingest(
     spanType="llm",
+    latencyMs=round((time.monotonic() - started_at) * 1000),
     input=question,
     output=answer,
     promptVersionId=deployed["version"]["id"],
 )
 ```
+
+`callModel` and `call_model` stand for your own model call. `latencyMs` is required: a step without it is refused.
 
 The trace viewer then lets you compare runs by prompt version, which is how you tell whether a prompt change helped.
 
@@ -62,6 +74,11 @@ The trace viewer then lets you compare runs by prompt version, which is how you 
 Prompt responses are cached for 60 seconds by default, so a high-traffic agent does not call the API on every request. Tune it per call:
 
 ```ts
+const lastKnownGoodPrompt = {
+  prompt: { id: "support-agent", name: "support-agent", type: "text" as const },
+  version: { id: "fallback", version: 0, content: "You answer support questions.", variables: [], labels: [], createdAt: 0 },
+};
+
 const deployed = await client.getPrompt("support-agent", "production", {
   cacheTtlMs: 0,
   fallback: lastKnownGoodPrompt,
@@ -69,6 +86,11 @@ const deployed = await client.getPrompt("support-agent", "production", {
 ```
 
 ```python
+last_known_good_prompt = {
+    "prompt": {"id": "support-agent", "name": "support-agent", "type": "text"},
+    "version": {"id": "fallback", "version": 0, "content": "You answer support questions.", "variables": [], "labels": []},
+}
+
 deployed = client.get_prompt(
     "support-agent",
     "production",
@@ -77,7 +99,7 @@ deployed = client.get_prompt(
 )
 ```
 
-Pass `cacheTtlMs: 0` in development to see edits immediately. Provide a `fallback` when the agent must keep working even if the prompt service cannot be reached.
+Pass `cacheTtlMs: 0` in development to see edits immediately. Provide a `fallback` when the agent must keep working even if the prompt service cannot be reached. The fallback is returned as it is, so give it the same shape as a fetched prompt, not only the prompt text.
 
 ## Environments
 
