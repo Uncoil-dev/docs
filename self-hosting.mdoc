@@ -53,6 +53,8 @@ If you run your own Inngest server, set `INNGEST_BASE_URL` to it and `INNGEST_SE
 
 A new install has no admin. To open the admin pages, sign up and confirm your email first. Then set `UNCOIL_LIBRARY_ADMIN_EMAILS` to that address in both the app and Convex (separate several with commas). The first visit to `/admin` asks you to set up an authenticator code.
 
+The daily clean-up needs `UNCOIL_RETENTION_SECRET`, the same value in the app and Convex. It deletes runs, steps, scores and sessions older than each project's window, and it finishes project deletions that were cut off. The alerts, AI check results, AI-written summaries and untouched review items of expired runs are only counted: the app logs one line per project with the numbers under `Retention linked records`. To delete them too, set `UNCOIL_RETENTION_LINKED` to `delete` in Convex. Any other value goes back to counting, also in the middle of a clean-up.
+
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
 
 ## Limits on your own install
