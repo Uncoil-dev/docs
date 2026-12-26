@@ -54,6 +54,15 @@ Cost comes from public list prices, or from the [model prices](/docs/costs) in y
 
 Calls in fast mode are priced at Anthropic's fast mode rates, which are twice the normal ones, from plugin version 0.4.3. A price you saved yourself is used for every call, fast or not.
 
+## Update the plugin
+
+Claude Code does not update plugins from this marketplace by itself, unless you turn that on. Run these two commands and restart Claude Code:
+
+```bash
+claude plugin marketplace update uncoil
+claude plugin update uncoil-tracing@uncoil
+```
+
 ## See where the money goes
 
 Open **Coding agents** in the project sidebar for one page on Claude Code, Codex and OpenCode spend over the last 7, 30 or 90 days:
@@ -112,7 +121,7 @@ Yes, from plugin version 0.4.0. A subagent's model calls and tool calls sit unde
 Uncoil counts each model call once, also when you resume or fork a session. From plugin version 0.4.3, the calls that summarize a conversation count too, whether you ran `/compact` or Claude Code did it by itself. Their tokens and cost are sent, never the summary. Older Claude Code versions do not record these calls, so they can't be counted there. A summary made after the last answer of a session is sent only when you go on with that session.
 
 **Why does Claude Code show a higher total?**
-Some calls are not in the files Claude Code keeps, so the plugin cannot count them: the model call and search fee behind each web search, and small calls it makes on its own, such as naming the session. Before version 0.4.3 the plugin could also leave out the last answer of a turn in the terminal. To add answers that are missing, run [`uncoil-spend --send`](/docs/uncoil-spend). It cannot add an answer Claude gave after a background task finished or after a Stop hook sent it back to work.
+Some calls are not in the files Claude Code keeps, so the plugin cannot count them: the model call and search fee behind each web search, and small calls it makes on its own, such as naming the session. Before version 0.4.3 the plugin could also leave out the last answer of a turn in the terminal. Once [`uncoil-spend`](/docs/uncoil-spend) 0.2.0 is on npm, its `--send` option can add answers that are missing. It cannot add an answer Claude gave after a background task finished or after a Stop hook sent it back to work.
 
 **Can I trace Codex or OpenCode too?**
 Yes. See [Plugins for Codex and OpenCode](/docs/coding-agent-plugins).
