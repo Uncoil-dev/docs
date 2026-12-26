@@ -1,7 +1,7 @@
 ---
 slug: redaction
 title: Redact sensitive data in traces
-description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs before traces are stored.
+description: Understand how the SDKs and Uncoil ingestion mask emails, phone numbers, card numbers, API keys, and SSNs in inputs and outputs before traces are stored.
 section: Operate
 order: 18.5
 ---
@@ -50,6 +50,8 @@ When the switch is on, ingestion applies the active rules to a span's input, out
 - Input, output, and attachments are converted to text first. A non-string value is serialized as JSON, then the rules run over the whole string.
 - Metadata keeps its structure. String values are redacted, arrays are walked entry by entry, and nested objects are walked recursively. Numbers, booleans, and null are left alone.
 - Object keys are not redacted. Only values are.
+- Error text (the type, message and stack trace of a failed step) is only checked for API keys, passwords and tokens, and only while the `api_key` rule is on. Emails, phone numbers and card numbers in it can be stored and shown as they were sent, so keep them out of the errors your code raises.
+- Feedback, scores, agent grades and stop reasons sent with an API key: the comment, the reason and a text value follow the same switch and rules. The `phone` rule is not used there, because it also matches amounts and dates. A categorical value, names and ids are stored as sent.
 
 Placeholder example, shown before and after:
 
@@ -60,11 +62,11 @@ After:  Contact [REDACTED_EMAIL] or [REDACTED_PHONE] about the order
 
 ### Nested depth limit
 
-Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is copied as it is, without redaction. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
+Metadata is processed up to a depth of 8 levels of nesting. Beyond that, the remaining nested object is replaced with `[REDACTED_DEEP]`. Keep metadata shallow, and put free text in a span input or output, which is always redacted as a whole string.
 
 ## SDK redaction
 
-The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs and outputs.
+The TypeScript and Python SDKs have their own redaction step that runs before a span is sent. It applies to span inputs, outputs and error messages. A stack trace is only checked for secrets, so an email in an error message can still be readable there.
 
 Always on, whatever you configure:
 
@@ -75,8 +77,6 @@ Always on, whatever you configure:
 On by default, and switched off with `pii: false`:
 
 - Email addresses, common phone number formats, and card numbers. The card check also requires the digits to pass a Luhn check, so long identifiers and timestamps are not masked as cards.
-
-The SDK step does not look for SSNs, and it misses some phone formats, such as `+00 000 00 000`. The ingestion rules catch both before the span is stored. To mask them before they leave your application, add your own `patterns`.
 
 Optional extras:
 

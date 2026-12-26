@@ -10,28 +10,34 @@ order: 4
 
 Use the `@uncoil/playwright` reporter when an agent acts through a browser and you need the test outcome beside the agent's model, tool, and API spans. Playwright remains the runner and the owner of `trace.zip`; Uncoil receives the execution evidence and links back to the artifact.
 
-## Install from the workspace
+## Install from the repository
 
-The adapter is currently maintained in this repository and is not presented as a public registry package until its first release. From the repository root:
+The reporter is not on npm yet. Clone the Uncoil repository next to your project, build the reporter, then install it from your project folder:
 
 ```bash
-npm install ./packages/playwright @playwright/test
+git clone --depth 1 https://github.com/Uncoil-dev/Uncoil.git ../uncoil
+npm ci --prefix ../uncoil/packages/playwright
+npm install ../uncoil/packages/playwright @playwright/test
 ```
 
-Set `UNCOIL_API_KEY` in the CI environment, then register the reporter:
+Set `UNCOIL_API_KEY` in the CI environment, then register the reporter by its file path in `playwright.config.ts`. Playwright cannot load it by package name yet.
 
 ```ts
 import { defineConfig } from "@playwright/test";
-import UncoilReporter from "@uncoil/playwright";
 
 export default defineConfig({
-  reporter: [[UncoilReporter, {
-    environment: "ci",
-    release: process.env.GITHUB_SHA,
-    traceArtifactUrl: process.env.PLAYWRIGHT_TRACE_URL,
-  }]],
+  reporter: [
+    ["list"],
+    ["./node_modules/@uncoil/playwright/dist/index.js", {
+      environment: "ci",
+      release: process.env.GITHUB_SHA,
+      traceArtifactUrl: process.env.PLAYWRIGHT_TRACE_URL,
+    }],
+  ],
 });
 ```
+
+The path is relative to the config file. The `list` line keeps Playwright's own output in the terminal.
 
 ## Event contract
 
@@ -40,16 +46,22 @@ The reporter maps Playwright lifecycle data into the existing Uncoil span shape.
 - `run` and `ci_metadata` for the test run and CI context.
 - `test_step` for test cases and Playwright steps.
 - `assertion` for expectation steps.
-- `browser_action`, `network_request`, and `console_error` for fixture or helper instrumentation.
+- `browser_action`, `network_request`, and `console_error` for events you record yourself.
 - `screenshot` and `trace_artifact` for references to captured artifacts.
 
-Use the reporter's `record*` helpers when a fixture observes an event that the Playwright reporter API does not expose directly:
+The last group uses the reporter's `record*` helpers. Playwright runs reporters in its main process and tests in workers, so a test or fixture cannot call them. Extend the reporter instead. This one, saved as `uncoil-reporter.ts` beside the config, records what your tests write to stderr:
 
 ```ts
-reporter.recordBrowserAction("submit order", { selector: "button[type=submit]" });
-reporter.recordNetworkRequest("POST /api/orders", { statusCode: 201 });
-reporter.recordConsoleError("Unhandled page error", { page: "/checkout" });
+import { PlaywrightReporter } from "./node_modules/@uncoil/playwright/dist/index.js";
+
+export default class UncoilReporter extends PlaywrightReporter {
+  onStdErr(chunk: string | Buffer) {
+    this.recordConsoleError(String(chunk));
+  }
+}
 ```
+
+Use `"./uncoil-reporter.ts"` in the config in place of the path above. `recordBrowserAction`, `recordNetworkRequest`, `recordAssertion`, `recordScreenshot` and `recordTraceArtifact` work the same way.
 
 Each event preserves its status, timing, parent relationship, metadata, and error details. `traceArtifactUrl` links the original Playwright artifact; Uncoil (AI agent tracing for developers) does not reimplement the Playwright Trace Viewer.
 

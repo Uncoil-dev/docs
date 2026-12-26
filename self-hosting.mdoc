@@ -33,10 +33,10 @@ The app also needs these settings:
 | Setting | Where | Purpose |
 | --- | --- | --- |
 | `UNCOIL_API_KEY_HASH_SECRET` | App and Convex, same value in both | Hashes API keys. Creating or checking a key fails without it. |
+| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets Convex accept the app's own server calls. Without it, API feedback, saved spend limits, plan notices and SAML sign-in don't work. |
 | `NEXT_PUBLIC_SITE_URL` | App | Public address of your deployment. |
 | `NEXT_PUBLIC_UNCOIL_DEPLOYMENT_KIND` | App | Set it to `cloud`, so the dashboard and sign-in run on your address. The default, `marketing`, sends those pages to our cloud. |
 | `NEXT_PUBLIC_UNCOIL_REGION`, `UNCOIL_REGION` | App (`UNCOIL_REGION` in Convex too) | Set all of them to `eu`. API keys carry this label. It does not decide where your data is stored. |
-| `EVALUATION_INTERNAL_SECRET` | App and Convex, same value in both | Lets the app and Convex trust each other's calls. |
 | `UNCOIL_SELF_HOSTED` | App and Convex | Set it to `true`. The app needs it to start on your own address, and it lifts the plan limits. See [Limits on your own install](#limits-on-your-own-install). |
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |

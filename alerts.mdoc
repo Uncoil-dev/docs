@@ -42,9 +42,9 @@ A rule has these settings:
 - **Window.** Between 5 minutes and 1 day (1440 minutes). Values outside that range are adjusted to fit.
 - **Minimum runs.** Optional. When set, the rule only fires if at least that many runs started inside the window, so a quiet hour with one failed run does not trip a failure alert. Not available for minutes without runs.
 - **Environment.** Optional. When set, only runs from that environment are counted.
-- **Destinations.** At least one of email, Slack, a webhook, or PagerDuty.
+- **Destinations.** At least one of email, Slack or a webhook.
 
-The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. A project can have up to 25 rules.
+The new-rule form previews what the rule would have done over the last seven days, so you can tune the limit before saving. It replays the check every five minutes and tells you how many times the rule would have gone off, or that the limit was never crossed. It reads up to 2,000 recent runs. If your project has more than that in seven days, the preview says since when it checked. A project can have up to 25 rules.
 
 ## Choose where alerts go
 
@@ -53,11 +53,18 @@ The new-rule form previews what the rule would have done over the last seven day
 | Email | Up to 10 addresses per rule. Duplicates are removed and each address is validated. |
 | Slack | A Slack incoming webhook link. It must be an https link on `hooks.slack.com`. |
 | Webhook | Any public https address. Local, private, and credential-bearing addresses are refused. Add an optional signing secret to verify messages. |
-| PagerDuty | An Events API v2 integration key (32 letters and numbers) from a PagerDuty service. A fired alert opens an incident and recovery closes it. |
 
-Slack, webhook, and PagerDuty destinations also receive a message when the rule recovers. Email is sent when a rule fires.
+Slack and webhook destinations also receive a message when the rule recovers. Email is sent when a rule fires.
 
-Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack, webhook, and PagerDuty destination. A PagerDuty test opens a low-severity event and closes it straight away; it never touches a real incident.
+Use **Send a test** on the form or on a saved rule to post a clearly labelled test message and see whether it was delivered. The dashboard shows the latest delivery result for each Slack and webhook destination.
+
+### Who can see and change the addresses
+
+Project settings, notifications and automations show a saved webhook address in a short form such as `https://hooks.slack.com/services/••••`, enough to tell which service the alerts go to. To change it, paste a new address. An empty field keeps the saved one.
+
+Owners, admins and developers can add alert rules, change them and send tests. Annotators and viewers see the rules, with email addresses shortened to `b••••@example.com`. The Slack, Teams and Discord addresses in project settings can only be changed or tested by owners and admins.
+
+If an address reaches someone who should not have it, create a new webhook in Slack, Teams or Discord and delete the old one there. Replacing it in Uncoil does not switch the old address off.
 
 ### Verify webhook signatures
 
@@ -84,6 +91,7 @@ A webhook receives a JSON `POST` with these fields:
   "value": 7,
   "message": "Failures: 7 failed runs in the last hour (limit 5).",
   "projectId": "...",
+  "projectName": "Support bot",
   "dashboardUrl": "https://www.uncoil.dev/dashboard/.../alerts",
   "firedAt": "2026-01-01T00:00:00.000Z",
   "runs": [
@@ -92,7 +100,7 @@ A webhook receives a JSON `POST` with these fields:
 }
 ```
 
-`runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages show the same runs as links under the alert text.
+`projectName` is `null` when the name is not known. `runs` lists up to three runs behind a fired cost, failed-run or steps-per-run alert, worst first: the costliest runs, the newest failed runs, or the runs with the most steps in the rule's window. Each `url` opens that run's trace. It is an empty list for other metrics, recoveries and tests. Slack messages name the project and show the same runs as links under the alert text.
 
 The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time out after 10 seconds and redirects are not followed.
 
@@ -114,7 +122,7 @@ To stop a single user's calls once they reach a daily amount, rather than be tol
 
 ## Failed run emails
 
-Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. You get at most one an hour per project, so a burst of failures sends one email; the rest are on the Tracing page. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. Slack, Discord, Teams and alert rules keep working either way.
+Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. When the error matches a common cause, such as a rate limit, a timeout or a missing key, the email also says why it failed and what to change. You get at most one an hour per project, so a burst of failures sends one email, and at most 10 a day (UTC) across all the projects you own. The rest are on the Tracing page. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. Slack, Discord, Teams and alert rules keep working either way.
 
 ## Setup notices
 
