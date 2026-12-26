@@ -27,7 +27,7 @@ Vapi sends a report when a call ends. Point it at Uncoil and each call shows up 
 
 > **Does the assistant already have a server URL?** Don't replace it. Vapi may use that address to ask your server for tool results, and Uncoil can't answer those, so your tools would stop working. Pass a copy on instead, as shown below.
 
-A report that arrives twice is stored once.
+Vapi does not send a report again by default when a request fails. To have it retry, set `server.backoffPlan.maxRetries` to 1 or more on the assistant through Vapi's API. A report that arrives twice is stored once.
 
 ### When the server URL is already in use
 
