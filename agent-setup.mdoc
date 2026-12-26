@@ -60,6 +60,11 @@ A coding agent runs on a computer. If you sign up on your phone, the install ste
 
 No account means no key, and no key means no data: Uncoil refuses traces without a valid key from a signed-in account.
 
+## After setup
+
+- Set `UNCOIL_API_KEY` where your app is hosted. `.env.local` stays on your computer, so a deployed app records nothing until its host has the key.
+- To let the agent read your runs, connect the [trace tools](/docs/coding-agent-trace-tool). Editors do not read `.env.local`, so start the editor with `UNCOIL_API_KEY` set.
+
 ## Where to paste it
 
 | Agent | Where |
