@@ -57,6 +57,14 @@ The daily clean-up needs `UNCOIL_RETENTION_SECRET`, the same value in the app an
 
 Add your provider keys the same way. Use separate Convex, ClickHouse, Inngest and Redis environments for staging and production, and verify authentication before exposing dashboard routes.
 
+## Likely cause of a failed run
+
+An error often shows up a few steps after the mistake that caused it. On your own install you can turn on a button for that: set `UNCOIL_RUN_CAUSE_PROJECTS` in the app to the project ids that should have it, separated by commas, or to `all`. It is off by default, and it is not switched on in our cloud.
+
+Open a failed run and press **Find the likely cause** in the yellow box on the failing step. It names the earlier step the error most likely comes from, quotes what that step recorded and links to it. If the earlier steps do not show a cause, it says there is not enough evidence. The button is not shown when the error itself says the service was down, limited the request or rejected the key.
+
+The cause is written by AI and can be wrong, so check the step before you change code. Uncoil only shows it when the quote really is in that step and the step had finished before the failing one started. The answer is kept for a day for that run.
+
 ## Limits on your own install
 
 Set `UNCOIL_SELF_HOSTED=true` in the app and in Convex to run without plan limits. There is no license key.
