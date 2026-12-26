@@ -50,6 +50,8 @@ Each model call is priced at the provider's list price. Cache reads use the cach
 
 ## Send the history to Uncoil
 
+Wait for version 0.2.0 before you send history. Version 0.1.0 would store the costs without the corrections described at the top of this page.
+
 To keep the history and share it with your team, add `--send` with a project API key:
 
 ```bash
@@ -58,4 +60,4 @@ UNCOIL_API_KEY=uncoil_sk_live_... npx uncoil-spend --send --days 30
 
 Only the model, token counts, timing, session id and repo folder name are sent. Prompts, answers and code stay on your machine. The spend then shows on the **Coding agents** and **Costs** pages, as described in [Claude Code observability](/docs/claude-code-observability#see-where-the-money-goes). If you also run the Claude Code or Codex tracing plugin, the same turn shows once. The tool also leaves out work that Claude Code plugin 0.3.1 or older stored under other ids. It needs the plugin's list of sent turns in `~/.claude/uncoil-state` for that, so run it on the same computer. That work is also left out when you send to a different Uncoil project than the plugin used.
 
-The source is in the [Uncoil skill repository](https://github.com/Uncoil-dev/skill/tree/main/spend).
+The source is in the [uncoil-spend repository](https://github.com/Uncoil-dev/uncoil-spend).
