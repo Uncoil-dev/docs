@@ -95,7 +95,7 @@ The object holds no input or output bodies. To read those, fetch the run's spans
     "stepIndex": 6,
     "errorType": "TimeoutError",
     "errorMessage": "Request timed out after 30s",
-    "parentChain": ["support_agent", "gpt-4o"]
+    "parentChain": ["support_agent", "claude-sonnet-5-6"]
   }
 }
 ```
@@ -138,7 +138,7 @@ curl "https://eu.cloud.uncoil.dev/api/prompts/support-reply?environment=staging"
 
 ## Check a cost limit
 
-Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`. Coming with the next release: add `endUserId` (up to 200 characters) to also count the call against that user's daily limit; over it the reason is `maxCostPerUserPerDay`.
+Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`. Add `endUserId` (up to 200 characters) to also count the call against that user's daily limit; over it the reason is `maxCostPerUserPerDay`.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
@@ -206,7 +206,7 @@ The response holds `runs` and `next_cursor`. When more runs match, `next_cursor`
 An invalid value, including a cursor that was not returned by the API, returns `400` with an `error` message listing the accepted values.
 
 ```bash
-curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=gpt-4o" \
+curl "https://eu.cloud.uncoil.dev/api/v1/runs?status=failed&minCostUsd=0.5&model=claude-sonnet-5-6" \
   -H "Authorization: Bearer uncoil_sk_live_..."
 ```
 
@@ -224,7 +224,7 @@ An invalid `limit` returns `400`, an unknown run returns `404`, and temporarily 
 
 ## Errors
 
-A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. An expired key returns `401` with code `key_expired`. A key whose scope does not cover the endpoint returns `403` with code `key_scope`. A malformed JSON body or missing required field returns `422`. Keys belong on the server; make a new one from the project's API keys page.
+A missing or unknown key returns `401`, except on `/api/prompts/{name}`, which returns `404` for a key it does not recognise. An expired key returns `401` with code `key_expired`. A key whose scope does not cover the endpoint returns `403` with code `key_scope`. A [paused Free key](/docs/plans-and-limits#when-a-free-key-is-paused) returns `403` with code `key_paused`. A malformed JSON body or missing required field returns `422`. Keys belong on the server; make a new one from the project's API keys page.
 
 ## Rate limits
 

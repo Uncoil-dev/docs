@@ -17,7 +17,7 @@ You do not need a big migration. Send traces to Uncoil while your current tool k
 3. Run your agent. Check that each run shows its model calls, tool calls, cost and errors.
 4. After a week of matching results, turn the old tool off.
 
-Uncoil receives traces after the work is done, so it is never in your request path.
+With the SDK or OpenTelemetry, Uncoil receives traces after the work is done, so it is not in your request path. Only the optional [AI gateway](/docs/ai-gateway) puts Uncoil between your app and the provider.
 
 ## If you already use OpenTelemetry
 
@@ -43,7 +43,7 @@ The published SDK cannot import [Langfuse](/docs/migrate-from-langfuse) or [Lang
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
-Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. Cost stays at zero unless you supply a rate card.
+Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. A model without a known price shows "cost unknown" unless you send the cost or save your own price.
 
 ## What does not move
 

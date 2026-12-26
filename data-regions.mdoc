@@ -74,7 +74,7 @@ What this means in practice for an EU project:
 - Alert and failure emails can include the error text of a run. Budget emails can name one of your end users. Resend stores them in the United States.
 - The event queue runs on the same server in France, so spans stay in the EU from the moment they reach Uncoil until they are stored.
 - An AI check or AI answer sends only the run text it needs to your AI provider, and only when you run it or switch on automatic checks. The [security page](https://www.uncoil.dev/security#data) names every AI service we use.
-- Uncoil never sits in your request path, so your model calls go straight to your provider in whatever region you chose with them.
+- Your model calls go straight to your provider, in whatever region you chose with them. The exception is the optional [AI gateway](/docs/ai-gateway): calls you send through it pass through Uncoil.
 
 If no trace data may leave your own servers at all, [run Uncoil yourself](/docs/self-hosting).
 

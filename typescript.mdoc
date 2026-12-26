@@ -47,7 +47,7 @@ Every option is optional. These are the ones you will use most:
 - `name`: the trace name shown in the dashboard. Defaults to the function name.
 - `region`: `"eu"` or `"us"`. Defaults to the `UNCOIL_REGION` variable, then the region in the API key, then `"eu"`. You can also set `host` or `UNCOIL_HOST` for a self-hosted deployment.
 - `environment`, `release`, `deploymentId`: compare runs across deployments.
-- `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs.
+- `sessionId`, `endUserId`, `tags`: group related traces and find one customer's runs. When one server answers many customers, [set the customer and chat for each request](/docs/tags-and-metadata#set-the-customer-and-chat-for-each-request).
 - `metadata`: default metadata added to every span from the client, such as `{ service: "checkout" }`. Metadata set on a span wins for the same key.
 - `flushOnExit`: in Node.js the SDK sends pending spans when the process runs out of work, so a plain script needs no `flush()` call. Pass `false` to turn that off. A process that calls `process.exit()` skips this step, so call `flush()` first.
 - The SDK keeps unsent spans in memory only, never on disk. Spans that Uncoil (AI agent tracing for developers) has not received are lost when the process is killed, stops on an uncaught error, or cannot reach Uncoil.
@@ -234,7 +234,7 @@ import { wrapLanguageModel } from "ai";
 import { traceTools, uncoilMiddleware } from "@uncoil.dev/sdk";
 
 // Vercel AI SDK: record every model call made through this model.
-// In TypeScript, SDK 0.8.1 and older need "as never". Leave it out in plain JavaScript.
+// In TypeScript, SDK 0.8.2 and older need "as never". Leave it out in plain JavaScript.
 const model = wrapLanguageModel({ model: openai("gpt-6-luna"), middleware: uncoilMiddleware() as never });
 
 // Any plain functions or `{ execute }` tool objects: each call becomes a tool step.
@@ -253,9 +253,9 @@ const client = new UncoilClient({
 });
 ```
 
-Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
+Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. The line also works in a `.env` or `.env.local` file from version 0.8.2. Version 0.8.1 follows it there only when the API key comes from those files too: update, set it in the shell or on your hosting platform, or pass the option. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
 
-Images in prompts are shown in the trace viewer. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
+Images in prompts are shown in the trace viewer. Sending them needs an SDK version newer than 0.8.2. Inline images in OpenAI, Anthropic and Gemini message parts are sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Set `UNCOIL_CAPTURE_IMAGES=false` or `captureImages: false` to send no pictures, because text redaction cannot clean pixels. With content capture off no images are sent.
 
 When a run wrapped in `traceAgent` fails, the SDK prints a link to it: `Uncoil: run failed at step "..." -> https://…`. This is off in production; set `failureLinks: true` or `false` to choose.
 

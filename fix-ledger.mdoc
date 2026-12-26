@@ -1,7 +1,7 @@
 ---
 slug: fix-ledger
 title: Save what fixed a failure
-description: Record the fix for a failed run with uncoil fix, check that it worked with uncoil verify, and read the known fix on the next run that fails the same way.
+description: Record the fix for a failed run with uncoil fix, check through the API that it worked, and read the known fix on the next run that fails the same way.
 section: Improve
 order: 7
 ---
@@ -18,7 +18,7 @@ Pass the failed run id and a short note:
 npx @uncoil.dev/sdk fix run_123 "Retry the search tool with a 30 second timeout"
 ```
 
-The server looks at the run's first failed step and saves the note under that failure. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
+The server finds the step whose error ended the run and saves the note under that failure. An error the run got past, such as a busy server before a retry, is used only when nothing else failed. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
 
 You can also call the API directly:
 
@@ -36,59 +36,127 @@ Send a `fingerprint` instead of a `runId` if you already have one. `release` is 
 After the fix ships, ask whether the failure stopped:
 
 ```bash
-npx @uncoil.dev/sdk verify run_123
+curl "https://www.uncoil.dev/api/v1/fixes/check?runId=run_123" \
+  -H "Authorization: Bearer $UNCOIL_API_KEY"
 ```
 
-```text
-Fixed: no run has failed this way since.
-Since 2026-12-09T10:00:00.000Z: 0 of 140 runs failed this way. Before: 9 of 120 runs.
-Checked production · support-agent · search_docs (claude-sonnet-4-5). Also seen in 1 other setup, not checked.
+```json
+{
+  "check": {
+    "status": "fixed",
+    "since": "2026-12-09T10:00:00.000Z",
+    "runsAfter": 140,
+    "failedAfter": 0,
+    "runsBefore": 120,
+    "failedBefore": 9,
+    "latestRunFailed": false,
+    "cohort": {
+      "environment": "production",
+      "traceName": "support-agent",
+      "toolName": "search_docs",
+      "modelId": "claude-sonnet-5-6",
+      "others": 1
+    }
+  }
+}
 ```
 
-It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page.
+The example leaves out some fields. A coding agent can run the same check with the `check_fix` tool. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool).
 
-Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, the one where it failed the most runs is checked, and the last line says how many others were left out. Every count and verdict applies to that setup only, not to the rest of your project.
+It counts the runs that failed the same way as `run_123` since your newest fix note, and compares them with the same length of time before the note (up to 30 days). When that stretch holds fewer than 20 runs, for example because you fixed the error minutes after it happened, the last 30 days before the note are used instead. A run counts on the side where its first step started, so a run that began before the fix and failed after it counts as before. "Failed the same way" means the same error group you see on the Tracing page. A run that hit the error and is still going is left out until it ends.
 
-If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare" and no counts are given. If the error never failed before the fix, there is no setup to compare. Then the counts cover every run in the project, and the answer is either "No earlier failures to compare" or "Still failing".
+Both sides come from one setup: the same environment, trace name and step. The step is its tool and its model, and both are shown when it has both. A run that sent no environment is its own setup. When the error happened in several setups before the fix, one that failed right before it comes first, then the one where it failed the most runs, and `others` says how many were left out. The counts apply to that setup only. If the same error ended a run in any other setup since the fix, for example another environment or a renamed agent, `failedElsewhere` says in how many runs and the answer is never "Fixed".
 
-The answer is one of:
+If the failing step has no trace name and no tool or model, there is nothing to match other runs against, so the answer is "Cannot compare". The JSON then has 0 for the run counts and `false` for `latestRunFailed`, which say nothing about the fix. If the error did not happen before the fix, or had already stopped in the stretch right before it, there is no setup to compare. Then the counts cover every run in the project, and the answer is "No earlier failures to compare", "Still failing" or, while a run that hit the error is still going, "Too early to tell".
+
+The answer is one of these. In the JSON, `status` is `fixed`, `error_gone`, `better`, `still_failing`, `too_early`, `no_baseline`, `came_back`, `weak_baseline`, `not_comparable` or `recovered`, in the order of the table.
 
 | Status | Meaning |
 | --- | --- |
-| Fixed | 20 or more runs since, none failed this way, and the earlier rate is solid (see below). |
+| Fixed | 20 or more runs since, none failed this way, and the runs before the fix are enough to judge by (see below). |
+| Error gone, check the cause | It would read "Fixed", but a tool that came back empty in the runs that failed still does (see below). |
 | Better | It still happens, at under half the earlier rate, and the earlier rate is solid. |
-| Still failing | It happens at half the earlier rate or more. |
-| Too early to tell | Fewer than 20 runs since the fix. |
+| Still failing | It happens at half the earlier rate or more, or every run since failed and there were fewer than 20 runs before, or it ended a run in another setup since. |
+| Too early to tell | Fewer than 20 runs since the fix, or a run since the fix has hit the error and is still running. |
 | No earlier failures to compare | It did not fail this way before the fix either. |
-| Came back | Two or more of the last 24 hours' runs failed, at half the earlier rate or more. Only checked when the fix is over two days old. |
-| Earlier baseline too small to tell | The earlier rate rests on fewer than 20 runs or fewer than 3 failures, or it is too low to expect 3 failures since the fix. A quiet period proves little. |
+| Came back | The fix held for a clean stretch and then the failure returned, or two or more of the last 24 hours' runs failed at half the earlier rate or more (only checked when the fix is over two days old). |
+| Earlier baseline too small to tell | There were too few earlier runs or failures for the runs since to show an improvement. A quiet period proves little. |
 | Cannot compare | The failing step has no trace name and no tool or model. |
+| Runs recover | The error still happens, but every run that hit it since the fix got past it, for example through a retry, where runs used to end on it. |
 
-The thresholds:
+### When you only have a few runs
+
+On the Tracing page, a resolved error group with only a few runs says what has been seen so far and what would settle it:
+
+- "No repeat so far" means none of the runs since failed the same way. If the step failed with a different error in some of them, the answer says how many.
+- "Happened again" means some of the runs since failed the same way, but too few to say whether it happens less often.
+- "Not tested yet" means no run since the fix reached the step that failed. Other runs of the same agent are counted, but they are no evidence for the fix.
+
+In the JSON the status is then `too_early` or `weak_baseline`, and `runsNeeded` says about how many more clean runs would show the fix worked. An error seen only once or twice in the earlier runs compared can never be shown fixed by clean runs alone, since it may be a rare one. Run the input that failed again to check it directly.
+
+### The thresholds
 
 - The earlier rate is solid when the earlier window has at least 20 runs and at least 3 of them failed this way, and the earlier rate times the number of runs since is at least 3. One failure in four runs is not a rate you can improve on: it could be 5% or 70%.
+- With fewer than 20 earlier runs, "Fixed" still needs at least 3 earlier failures and 20 clean runs since. An error that comes and goes needs more: if nothing had changed, the clean runs would have to be a coincidence of at most 5%. After 3 failures in 4 runs, 20 clean runs are enough. After 3 failures in 19 runs it takes 31. "Better" is never given.
+- Runs where the step failed with a different error do not count as clean.
+- When the last 30 days are compared and the error had already stayed away for some runs right before the fix, "Fixed" takes at least twice that many clean runs. After 14 quiet runs before the fix it takes 28.
 - "Half the earlier rate" is inclusive. With 20 failures in 100 earlier runs, 10 failures in 100 runs since is still failing and 9 is better.
-- Two failures since the fix are enough for "Still failing" without waiting for 20 runs, when they sit at half the earlier rate or more. A single failure is not.
+- Two failures since the fix are enough for "Still failing" without waiting for 20 runs, when they sit at half the earlier rate or more. A single failure is not, unless it is every run since and there were fewer than 20 runs before.
 
 The checks run in this order and the first match wins:
 
 1. It never failed before the fix: "Still failing" if it failed since, otherwise "No earlier failures to compare".
-2. Two or more failures since, at half the earlier rate or more: "Still failing".
-3. Fewer than 20 runs since: "Too early to tell".
-4. Any failure since, at half the earlier rate or more: "Still failing".
-5. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
-6. A baseline that is not solid: "Earlier baseline too small to tell".
-7. No failures since: "Fixed". Otherwise "Better".
+2. The fix held for a clean stretch, then the failure returned: "Came back".
+3. Two or more failures since, at half the earlier rate or more, or every run since failed after fewer than 20 earlier runs: "Still failing".
+4. Fewer than 20 runs since: "Too early to tell".
+5. Any failure since, at half the earlier rate or more: "Still failing".
+6. Two or more failures in the last 24 hours, at half the earlier rate or more: "Came back".
+7. Too few earlier runs or failures, or too few clean runs since for them: "Earlier baseline too small to tell".
+8. No failures since: "Error gone, check the cause" when a tool still comes back empty, otherwise "Fixed".
+9. Anything else: "Better".
 
-So a small baseline never hides a recurrence. It only blocks "Fixed" and "Better".
+In step 2, the clean stretch is the runs before the first failure since the fix. It counts when those runs alone would have read "Fixed". Two or more runs must have failed since, at half the earlier rate or more counted from that first failure. `returned` is then `true` in the JSON.
 
-Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the API and JSON, and a "The latest run failed this way." line in the CLI and on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The line is left out when the status is "Still failing" or "Came back", which already say it.
+Three things can change the answer afterwards:
 
-Use `--since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, pass `--group <id> --since <time or release>`.
+- When the answer would be "Better", "Still failing" or "Came back" but every run that hit the error since the fix got past it, the same checks run again on the runs that ended on the error. If they say "Fixed", the answer is "Runs recover". If runs already got past the error before the fix, that second pass often has no solid baseline, and the first answer stands. A run does not need a closing step for this: a later step that went well is enough.
+- A run since the fix that ended on this error in another setup turns every answer except "Better" and "Came back" into "Still failing". When all of those runs got past it, only "Fixed" changes, to "Runs recover".
+- A run that hit the error since the fix and is still running may still get past it. While there is one, "Fixed", "Runs recover" and "No earlier failures to compare" become "Too early to tell". Check again when it has ended.
 
-`verify` exits with 1 while the failure still happens or has come back, so it can fail a CI job after a deploy. It exits 0 for every other answer, including "Better" with a failing latest run, "Too early to tell", "Earlier baseline too small to tell" and "Cannot compare". Read `latestRunFailed` in the JSON if a job should also stop on that. It exits 2 for a usage mistake or an error.
+A small baseline never hides a recurrence. It blocks "Better" and asks more of "Fixed".
 
-The same check is `GET /api/v1/fixes/check?runId=run_123` (or `group` and `since`) in the API. Its `cohort` field names the compared setup with `environment`, `traceName`, `toolName`, `modelId` and `others`. `latestRunFailed` is true when the newest run since the fix failed this way. `recent` holds the last 24 hours on their own when the fix is over two days old. On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
+Whatever the status says, the check also reports whether the newest run since the fix failed this way (`latestRunFailed` in the JSON, and a "The latest run failed this way." line on the Tracing page). A check can read "Better" over a long window and still show that the latest run failed. Read the two together: the status describes the trend, and the latest-run line is an observed fact. The Tracing page leaves the line out when the status is "Still failing", "Came back" or "Runs recover".
+
+Add `since` to start from a different point, up to 90 days back: `2h`, `7d`, a date (read as UTC unless it names an offset), or a release name (the time that release was first seen in your runs). To check an error group from the Tracing page, send `group=<id>&since=<time or release>` instead of `runId`. To find the id, click the error group: it is the `errorGroup` value in the page address.
+
+To stop a CI job after a deploy, read `status` and fail the job on `still_failing` or `came_back`. `error_gone` asks someone to read a run, so it is no reason to fail a job. Read `latestRunFailed` too if the job should also stop when only the newest run failed.
+
+### When the error is gone but the cause may not be
+
+A fix can stop an error without fixing its cause. Say an order lookup finds nothing, and the refund after it fails. A patch that refuses to refund without an order makes the error go away, but the customer still gets no refund.
+
+So before it says "Fixed", the check looks for a tool that came back empty in at least 80% of the runs that failed (3 or more) and in at most 10% of the good ones (5 or more). If that tool still comes back empty at half the earlier rate or more, in runs where the step that failed did not go through, the answer is "Error gone, check the cause". It names the tool and one run to read (`emptyStep` in the API). Empty means `[]`, `{}`, `null`, or JSON that holds one of those and otherwise only zeros, false and empty text, such as `{"count":0,"orders":[]}`.
+
+This is a reason to look, not proof that the fix is wrong: your agent may now handle the empty result well, for example by asking the customer for the right number. Read the run to find out. Runs sent without content can't be checked this way.
+
+### Other fields in the JSON
+
+| Field | What it says |
+| --- | --- |
+| `cohort` | The compared setup: `environment`, `traceName`, `toolName`, `modelId` and `others` |
+| `latestRunFailed` | The newest run since the fix failed this way |
+| `runsNeeded` | About how many more clean runs would show the fix worked. 0 when they are in, `null` when the error happened again or more runs cannot show it |
+| `recoveredBefore`, `recoveredAfter` | Runs on each side that hit the error and got past it |
+| `cleanRunsAfter`, `runsSinceReturn` | Runs since the fix before the first one that failed this way, and the runs from that one on |
+| `runningAfter` | Runs since the fix that hit the error and are still running |
+| `otherErrorsAfter` | Runs since where the step failed with a different error |
+| `failedElsewhere`, `recoveredElsewhere` | Runs since that failed this way in another setup, and how many of those got past it |
+| `emptyStep` | Only with `error_gone`: the tool that still comes back empty (`toolName`), its counts, and one run to read (`lastRunId`) |
+| `quietRunsBefore` | Runs right before the fix without the error, when the last 30 days were compared |
+| `runsWithoutStep` | Runs that never reached the step, when none did |
+| `recent` | The last 24 hours on their own, when the fix is over two days old |
+
+On the Tracing page, a resolved error group shows the same answer under its message, counted from when you resolved it, with the setup it checked. An error stored in the same second as the resolve counts as after it.
 
 ## How failures are grouped
 
@@ -121,7 +189,7 @@ To list every note for one fingerprint, call `GET /api/v1/fixes?fingerprint=<id>
 
 ## Limits
 
-- 60 writes and 300 reads per minute for each project.
+- 60 writes and 300 reads per minute for each project. The fix check allows 30 calls per minute.
 - Notes over 500 characters are rejected, not cut short.
 
 ## Related

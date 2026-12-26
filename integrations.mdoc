@@ -21,7 +21,13 @@ Send traces to `/api/otel` on the host of your key's region: `https://eu.cloud.u
 - **Compression:** gzip bodies are accepted (`Content-Encoding: gzip`, or `OTEL_EXPORTER_OTLP_COMPRESSION=gzip`). The 4 MB limit applies after decompression. Any other encoding returns `415`.
 - **Response:** `202` with `{"ok": true, "accepted": 12, "failed": 0}`. Errors use the same statuses as the [Ingestion API](/docs/api): `401` for a bad or wrong-region key, `413` for a body over 4 MB (after decompression) or more than 1,000 spans, `415` for an unsupported `Content-Encoding`, `422` for invalid JSON, a body that is not valid gzip, or a missing `resourceSpans`, `429` for rate and plan limits, `503` when the quota service is down.
 
-A span with no input, no output and no error status is skipped. Set an input or output attribute on every span you want to see.
+A span with no input, no output and no error status is skipped, with these exceptions:
+
+- The first span of a trace is always kept, because it closes the run.
+- Tool calls and agents are kept when `gen_ai.operation.name` is `execute_tool` or `invoke_agent`.
+- Every step of a session sent with `jas export` from jas-agent is kept, with or without `--content`.
+
+For anything else you want to see, such as a model call, set an input or output attribute.
 
 ## Attribute mapping
 
@@ -84,12 +90,14 @@ OTEL_HEADERS="Authorization=Bearer uncoil_sk_live_..."
 
 Each request becomes a run named `litellm_request` with the model, provider, tokens, LiteLLM's own cost, the prompt and the reply. The `raw_gen_ai_request` child span carries no content and is skipped. Write the header with a plain space after `Bearer`. To see the calls inside your agent's own runs instead, wrap the client in your app: see [Provider integrations](/docs/provider-integrations). Do not use both for the same calls, or each call is recorded twice.
 
+Health checks on `/health/liveliness`, `/health/liveness` and `/health/readiness` are left out: they create no runs and do not count towards your usage. This applies only to checks the LiteLLM proxy ran itself. Health checks of your own services on the same addresses are kept. LiteLLM's `/health` is kept, because it sends a real call to every model you have set up.
+
 ## Node.js exporter
 
-The standard HTTP exporter sends JSON, so it works as is:
+The standard HTTP exporter sends JSON, so it works as is. Install these versions, which work together:
 
 ```bash
-npm install @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-http @opentelemetry/resources
+npm install @opentelemetry/sdk-trace-node@2.12.2 @opentelemetry/exporter-trace-otlp-http@0.223.3 @opentelemetry/resources@2.12.2
 ```
 
 ```ts
@@ -140,7 +148,6 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
 
-
 def _value(v):
     if isinstance(v, bool):
         return {"stringValue": str(v).lower()}
@@ -150,10 +157,8 @@ def _value(v):
         return {"doubleValue": v}
     return {"stringValue": str(v)}
 
-
 def _attrs(attributes):
     return [{"key": k, "value": _value(v)} for k, v in (attributes or {}).items()]
-
 
 class UncoilJsonExporter(SpanExporter):
     """Posts finished spans to Uncoil as OTLP HTTP JSON."""
@@ -183,7 +188,6 @@ class UncoilJsonExporter(SpanExporter):
             timeout=10,
         )
         return SpanExportResult.SUCCESS if response.ok else SpanExportResult.FAILURE
-
 
 provider = TracerProvider(resource=Resource.create({"service.name": "support-agent"}))
 provider.add_span_processor(BatchSpanProcessor(UncoilJsonExporter(
