@@ -56,12 +56,14 @@ The SDKs do not add the prompt version to steps for you. Send the version id wit
 
 ```ts
 const deployed = await client.getPrompt("support-agent", "production");
-await client.ingest({ spanType: "llm", input: question, output, promptVersionId: deployed.version.id });
+await client.ingest({ spanType: "llm", latencyMs, input: question, output, promptVersionId: deployed.version.id });
 ```
 
 ```python
 deployed = client.get_prompt("support-agent", "production")
-client.ingest(spanType="llm", input=question, output=answer, promptVersionId=deployed["version"]["id"])
+client.ingest(spanType="llm", latencyMs=latency_ms, input=question, output=answer, promptVersionId=deployed["version"]["id"])
 ```
+
+`latencyMs` is how long the model call took, in milliseconds. A step without it is refused.
 
 Uncoil links the trace to that prompt version, so a run stays traceable to the exact version even when the content was served from the cache.
