@@ -12,6 +12,8 @@ Cost analysis is most useful beside quality and latency. Send the model identifi
 
 Use the trace waterfall to find slow retrieval or tool calls, and the cost view to find expensive models or prompts. Optimize only after checking that the change preserves the quality signals tracked by [evaluation](/docs/evaluation).
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## Group cost by a metadata key
 
 The costs endpoint behind the Costs page, `GET /api/projects/{projectId}/costs`, accepts an optional `metaKey` query parameter. Set it to a [metadata](/docs/tags-and-metadata) key and the response adds a `metadata` object with the key and the spend for each value: calls, traces, cost, token counts and average latency. Rows are sorted by cost, up to 25 values.
@@ -62,6 +64,8 @@ When a step arrives with token counts but no cost (or a cost of zero), Uncoil wo
 2. Your project's prices: the longest row name that matches the start of the step's model id. A provider prefix such as `openai/` is ignored when matching.
 3. Public list prices for well-known OpenAI, Anthropic, Google, Mistral, DeepSeek and xAI models. The model id must be the listed name, optionally with a release date or version tag such as `-2024-08-06` or `-latest`, so a newer model is never priced as an older one. Claude versions can also be written with a dot, as gateways such as OpenRouter do (`claude-haiku-4.5`). These costs are marked as list prices.
 4. Otherwise the step has no known cost and shows "cost unknown". Uncoil (AI agent tracing for developers) does not guess.
+
+From SDK 0.9.0: if your cost function returns NaN or Infinity, which often means a missing price or token count, the step is still saved. Uncoil then uses steps 2 and 3. If neither has a price, the trace shows **cost unknown** and the step adds nothing to the totals. The SDK warns once with the code `bad_number`.
 
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price. Cache writes cost 1.25 times the input price on Anthropic models and on OpenAI models from GPT-5.6 on, and the normal input price elsewhere. Writes kept longer cost more when the provider's usage says how many there were: 2 times the input price for 1 hour at Anthropic, 2.5 times for 12 hours at OpenAI. The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the cache prices you saved, or at your input price where you left them blank. If a step does not report cache writes, they are priced as normal input: Uncoil does not estimate them.
 

@@ -11,6 +11,8 @@ contentType: guide
 
 The Python SDK traces runs of the Claude Agent SDK using two documented extension points: the tool hooks you pass in the agent options, and the message stream the agent yields. The agent SDK is an optional install.
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## Install
 
 ```bash
@@ -53,8 +55,20 @@ Create one tracer per run.
 
 Tool calls and model calls are children of the run. A tool the user interrupts is marked cancelled, not failed. If you stop reading the stream early, open steps are marked cancelled.
 
+From SDK 0.9.0, assistant messages with the same id are one model call, and its input tokens include cached tokens.
+
+From SDK 0.9.0, the run's cost is the total the agent SDK reports. Model calls appear while the agent works, each priced from its tokens. When the run ends, its own step gets the rest of the total, so everything adds up to the reported cost once. If the model calls already cost more than that total, for example with higher prices saved in your project, the run shows the sum of its calls.
+
+A run that stops without a total, such as one that was killed, keeps the steps it already sent and their cost. That cost can read too low, because the agent SDK leaves most output tokens out of its messages until the end.
+
+SDK 0.8.2 and older add the cost of each model call on top of the total.
+
 ## Options
 
 The tracer accepts the same options as the provider wrappers: `client`, `name`, `capture_input=False` and `capture_output=False`. Redaction and size caps apply.
+
+## Stop a run at a limit
+
+From SDK 0.9.0: inside a run with a [Spend Guard](/docs/spend-guard#claude-agent-sdk), the same hooks stop the agent when it reaches a limit. Create the tracer inside the guarded function.
 
 See [OpenAI, Anthropic and LangGraph](/docs/provider-integrations) for the other framework integrations.

@@ -33,6 +33,8 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 The Python SDK has the same commands, with a few option differences. See the Python section below.
 
+Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+
 ## Find where tracing goes with init
 
 `init` reads `package.json` and a few well-known files in the current folder and prints one line. It sends nothing, and without `--write` it changes no files.
@@ -223,9 +225,17 @@ These are in both the TypeScript and Python SDKs. Each accepts `--key`, `--regio
 | `uncoil fix <runId> "what fixed it"` | Saves a note on what fixed a failed run. |
 | `uncoil report <runId> [--include-io]` | Prints a Markdown postmortem of one run to paste into an issue or pull request. |
 
+These are in the TypeScript SDK only, from version 0.9.0. In a Python project you can still run them with `npx @uncoil.dev/sdk`.
+
+| Command | What it does |
+| --- | --- |
+| `uncoil verify <runId> [--since 2h\|<date>\|<release>]` | Checks whether a fix worked: runs that failed the same way since the fix, against before it. Exits `1` while it still fails or when it came back. See [Save what fixed a failure](/docs/fix-ledger#check-that-the-fix-worked). |
+| `uncoil kill --run <runId>\|--agent <name>\|--project [--reason "why"]` | Turns on the remote kill switch for one run, one agent or the whole project (Pro and Team). See [Spend Guard](/docs/spend-guard#kill-switch). |
+| `uncoil resume --run <runId>\|--agent <name>\|--project` | Clears the kill switch so new guarded runs can start. Works on every plan. |
+
 ## Bring old data in with import
 
-The `langfuse-json` and `langsmith-json` formats are not in the published package yet; they ship with the next SDK release (see [Coming soon](#coming-soon)).
+The `langfuse-json` and `langsmith-json` formats need SDK 0.9.0 or newer.
 
 `npx @uncoil.dev/sdk import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
 
@@ -244,17 +254,6 @@ npx @uncoil.dev/sdk import export.json --format gateway-json
 | `otlp-json` | An OTLP/JSON traces export (a file with `resourceSpans`) | Spans are posted to `/api/otel` in batches of 100. `--dry-run` prints the span and trace counts. Protobuf files are not supported: export as JSON. |
 
 Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-json` or `usage-csv` file twice sends the same run ids, so it creates no duplicates. Your plan's retention still applies to old data. `import` accepts `--key`, `--region`, `--host` and `--json`; it exits `2` if `--format` is unknown, or missing in TypeScript. In Python `--format` defaults to `gateway-json`.
-
-## Coming soon
-
-These are written but not released yet. They are not in the published package, and their options may still change.
-
-| Command | What it will do |
-| --- | --- |
-| `uncoil import <file> --format <langfuse-json\|langsmith-json>` | Send a Langfuse or LangSmith export to Uncoil. The other formats work now. See [Bring old data in with import](#bring-old-data-in-with-import). |
-| `uncoil verify <runId> [--since 2h\|<date>\|<release>]` | Check whether a fix worked: runs that failed the same way since the fix, against before it. Exits `1` while it still fails. See [Save what fixed a failure](/docs/fix-ledger). |
-| `uncoil kill --run <runId>\|--agent <name>\|--project [--reason "why"]` | Turn on the remote kill switch for one run, one agent or the whole project (Pro and Team). See [Spend Guard](/docs/spend-guard#kill-switch). |
-| `uncoil resume --run <runId>\|--agent <name>\|--project` | Clear the kill switch so new guarded runs can start. Works on every plan. |
 
 ## Exit codes
 

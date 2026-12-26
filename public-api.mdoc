@@ -36,7 +36,7 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | `POST` | `/api/otel` | Send spans as OTLP over HTTP, JSON (`resourceSpans`) or protobuf. |
 | `POST` | `/api/feedback` | Attach feedback or a named score to a trace. |
 | `GET` | `/api/prompts/{name}` | Fetch the prompt version deployed to an environment. |
-| `POST` | `/api/orchestration/check-cost` | Check a cost increment against the project's cost limits. |
+| `POST` | `/api/orchestration/check-cost` | Check spend against cost caps, or record what a call cost. |
 | `GET` | `/api/sdk/whoami` | Show which project a key belongs to. |
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
@@ -138,14 +138,29 @@ curl "https://eu.cloud.uncoil.dev/api/prompts/support-reply?environment=staging"
 
 ## Check a cost limit
 
-Send the run id and the cost you are about to add, in US dollars. The increment is counted against the project's per-run and per-day limits. The response is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` when a limit would be passed (`maxCostPerDay` for the daily limit). With no limits set it returns `{"allowed":true,"reason":"no_policy"}`. Add `endUserId` (up to 200 characters) to also count the call against that user's daily limit; over it the reason is `maxCostPerUserPerDay`.
+The SDKs call this for you inside `orchestrate()`. Ask before a model call, then record what it cost.
+
+Before the call, send `phase: "check"` with the caps to apply: `maxCostPerRun`, `maxCostPerDay` or, with an `endUserId`, `maxCostPerUserPerDay`, in US dollars. `incrementUsd` is required here too: send 0. A check adds nothing. The answer is `{"allowed":true}`, or `{"allowed":false,"reason":"maxCostPerRun","currentCost":...,"ceiling":...}` once spend has reached a cap.
 
 ```bash
 curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
   -H "Authorization: Bearer uncoil_sk_live_..." \
   -H "Content-Type: application/json" \
-  -d '{"runId":"run_123","incrementUsd":0.02}'
+  -d '{"phase":"check","runId":"run_123","endUserId":"user_42","incrementUsd":0,"maxCostPerRun":2,"maxCostPerUserPerDay":5}'
 ```
+
+After the call, send `phase: "record"` with the real cost. It is always counted, for the run, the UTC day and the end user, even when it goes past a cap.
+
+```bash
+curl -X POST https://eu.cloud.uncoil.dev/api/orchestration/check-cost \
+  -H "Authorization: Bearer uncoil_sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"phase":"record","runId":"run_123","endUserId":"user_42","incrementUsd":0.02}'
+```
+
+Calls that check at the same moment can all be allowed, so spend can pass a cap by what those calls cost. An error on `record` means the cost may not have been counted. Calls made through the SDKs' OpenAI and Anthropic wrappers never use this endpoint.
+
+`runId` and `endUserId` can be up to 200 characters. A request without a `phase` works as before, for SDK 0.8.2 and older: it adds the cost only if no cap set on the project would be passed, and a refused cost is not counted.
 
 ## Check a key
 
