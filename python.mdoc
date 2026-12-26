@@ -41,7 +41,7 @@ pip install "uncoil-sdk[login]"
 uncoil login
 ```
 
-It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` or `--region us`, `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
+It opens your browser, asks you to confirm and pick or create a project, then saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` and adds that file to `.gitignore` in a git repo. The key is never printed. Options: `--no-browser` (print the address and code only, for SSH and CI shells), `--env-file <path>`, `--region eu` (the only region open today), `--host`, `--new-project <name>` and `--json`. `npx @uncoil.dev/sdk login` does the same if you have Node 18 or newer.
 
 Configure the rest on the decorator:
 
@@ -87,7 +87,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` or `--region us`, and `--host`.
+The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` (the only region open today), and `--host`.
 
 For scripts and CI, add `--json` to print the result as JSON instead: `ok`, `host`, `runId` (the test trace's run id, or `null`), and `checks`, a list where each entry has `id`, `title`, `status` (`ok`, `fail` or `skip`), `message` and `hint`. The command exits with `0` when no check failed and `1` when one did. Wrong options, such as an unknown region, exit with `2`.
 
