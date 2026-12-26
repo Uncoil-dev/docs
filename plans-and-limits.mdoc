@@ -145,7 +145,7 @@ The **Usage** tab charts the spans saved each day this month (UTC days). **Downl
 ## Alerts, Ask AI, and history
 
 - **Alerts.** Creating alert rules is part of Pro and Team. Rules that already exist on a Free project keep running. [Cost budgets](/docs/alerts#cost-budgets), which email you or post to Slack as spend nears a limit, work on every plan.
-- **Ask AI.** Every plan can type any question. A question about a run uses one [AI check](#ai-checks), or your own model connection when the project has one.
+- **Ask AI.** Every plan can type any question. A question about a run uses one [AI check](#ai-checks) once [Uncoil's AI is on](#turning-uncoils-ai-on), or your own model connection when the project has one.
 - **History.** Date ranges longer than the plan's history are not available. Free shows up to 30 days.
 
 ## When a plan drops
@@ -179,22 +179,62 @@ Kept runs stay for their own 90 days whatever the traces window says.
 
 ## AI checks
 
-AI checks are AI judge grades, AI test grades and AI explanations that run on Uncoil's model, such as asking the Assistant about a run. [Searches by meaning](/docs/observability#search-by-meaning) have their own daily limit (20 a day per project on Free, 200 on paid plans) and are not counted. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+AI checks are AI judge grades, AI test grades and AI explanations that run on Uncoil's model, such as asking the Assistant about a run. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+
+### Turning Uncoil's AI on
+
+AI on Uncoil's own key is off for a project until its owner or an admin turns it on. The switch is in the Assistant and in **Project settings → LLM Connections**, and it names the company that gets the text and where it runs. Today that is OpenAI, in the United States. It covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant.
+
+While it is off, nothing is sent to that AI and no AI checks are used. Code rules and word search don't need it. The suggested questions in Ask AI on the demo project work without it too. You can turn it off again at any time, and each change is in the audit log. If we move to another company or region, it is off again until an owner or admin agrees to the new one.
+
+A project with its own AI key doesn't need the switch. Its text goes to the company you picked and never to Uncoil's AI. When that key can't be used, AI features stop and say what to fix.
+
+### What each plan includes
 
 | Plan | Included AI checks, per project |
 | --- | --- |
-| Free | 50 a day per project |
-| Pro | 2,000 a month |
-| Team | 5,000 a month |
+| Free | Up to 50 a day |
+| Pro | Up to 2,000 a month |
+| Team | Up to 5,000 a month |
 
-Each project has its own allowance, monthly level and top-ups. On Free, checks can also pause until next month if the budget that all Free projects share runs out.
+Each project has its own allowance, monthly level and top-ups. The [monthly AI budget](#monthly-ai-budget) can pause checks before a project reaches its number: one account can use up to $1 of AI on Uncoil's key a month, counted over all its projects. An ordinary check on the default model costs well under a tenth of a cent. Dearer models, long texts and [checks that read the whole run](/docs/evaluation#catch-green-runs-that-look-wrong) cost more, so the $1 can run out first.
+
+On Free, test-set runs on costlier models or with very long rows can stop before 50 checks, because they also have a daily cost limit.
 
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
-- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. It stops automatically if the plan ends.
+- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. Cancelling the plan stops it too. If the project ends up on Free in another way, the level stops after the month you paid for, and goes on if a paid plan covers the project again before then.
 - **Top-ups (every plan).** One-time packs: 10,000 checks for $10, 30,000 for $25 or 70,000 for $50. They are used after the plan's own checks, the one that expires soonest first, and last 12 months. There is no automatic top-up.
 - **Following your use.** **Settings → Billing** shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
 - **Emails.** On Pro and Team, the project owner gets one email at 80% of the month's checks and one when everything is used. Turn them off in the same section.
+
+### When a call gives no answer
+
+A call to Uncoil's AI that gives no answer does not use a check. The check goes back to the plan or the top-up it came from. We may still pay for calls that run out of time or come back empty, so for those there is a limit of 50 a day per project. Past that limit they use a check, and **Settings → Billing** says so. After a server error on the AI service's side, the check always comes back. If you were shown any part of an answer, the check is used.
+
+If Uncoil's AI isn't answering at all, the message says that it is a problem on our side and not your limit. Monthly levels and top-ups can't be bought until it answers again.
+
+### Monthly AI budget
+
+All use of Uncoil's own model key, on every plan, draws from one budget of $5 a month shared by all accounts. That covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI, the Assistant and the chat on our website, which can use up to $0.50 of it. Before a call, Uncoil sets aside the most that call could cost. When the answer is back, only the real cost stays booked.
+
+One account can use up to $1 of this budget a month, on any plan and counted over all projects of the same owner. A teammate's project that runs on your Team plan counts toward your account. That way nobody can use it up for everyone. When an account reaches its share, only its own projects pause, with a message that says so.
+
+If the whole budget runs out, these features pause for everyone until the 1st of the next month (UTC) and say so. It is our limit, not yours, so no AI checks are used, on the plan or on top-ups. Tracing, code rules, word search and everything on your own AI key keep working.
+
+A project with a running monthly level, or with top-up checks left, is not held to either limit for its AI checks, and those checks don't use up the budget. A single check that could cost more than $0.05, such as one on a costly model in a test set, still counts toward both. The playground, experiments and general Assistant chats of that project still count.
+
+When the AI service answers with several server errors in a row, calls wait a minute before they try again.
+
+On Free, the playground and experiments also share a daily limit of $0.025 of model use per project, so one project can't use up the budget for everyone. It is counted at what each answer really costs and starts over at midnight UTC. On `gpt-5.6-luna`, the playground's default, $0.025 is roughly 40 answers of a few hundred words. Dearer models use it up faster. A run is refused if the most it could cost is more than what is left of the day, and a very long prompt on a dear model can be too large for the limit on its own. An experiment that reaches the limit stops and says how many rows it finished. Running it again starts from the first row.
+
+Test-set runs have their own daily limit of $0.05 per Free project, next to the 50 checks. On the default model 50 ordinary checks cost less than that, so the checks run out first. The playground never uses up what is left for test sets.
+
+Deleting a project and making a new one doesn't start the day over. Projects you deleted that day still count toward what your Free projects can use together.
+
+To carry on right away, add your own key in **Project settings → LLM Connections**. None of these limits apply to calls on your own key. The daily cost limits don't apply to a paid plan, and prepaid checks carry a test-set run past its limit.
+
+A model you pick in the playground, an experiment or a test set needs a known price to run on Uncoil's key. If Uncoil has no price for it, pick another model or use your own key.
 
 ## Trying a paid plan
 
