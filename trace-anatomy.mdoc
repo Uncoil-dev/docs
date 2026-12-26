@@ -27,7 +27,9 @@ A run can hit an error and still finish. When one attempt fails and a retry insi
 
 Recovered runs do not count toward the failed-run total, the project error rate or the [Failed runs alert](/docs/alerts). The error span itself stays in the trace, so you can still open the failed attempt and see what went wrong.
 
-On the Tracing page a recovered run shows a grey **recovered** status instead of a red error count, and the error rate tile lists failed and recovered runs apart. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden. A run with errors and no closing span yet counts as failed.
+On the Tracing page a recovered run shows its failed steps in yellow, for example **1 failed step**, instead of a red error count, and the error rate tile lists failed and partly failed runs apart. Click the tile to open the failed runs. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden.
+
+A run that is still going shows as **running**, with its failed steps beside it, for example **running · 1 failed step**. It is not counted as failed until it ends with an error, or until nothing arrives for five minutes. If a later step went well before it went quiet, it shows as recovered.
 
 The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, or failed without saying why, the bar names the first failed step that no retry got past.
 
@@ -62,7 +64,7 @@ The dashboard reads a single span with `GET /api/projects/<projectId>/runs/<runI
 
 Three chips above the traces list narrow it in one click, and click a chip again to clear it:
 
-- **Failed** shows runs with at least one error.
+- **Failed** shows runs that ended failed. Runs that recovered or are still running are left out; type `status:error` to list every run with an error. Picking a status turns this chip off.
 - **Slow** shows runs as slow as the slowest 5% on the page, using the p95 latency of the current results.
 - **Costly** shows runs that cost 3 times the median priced run or more.
 
