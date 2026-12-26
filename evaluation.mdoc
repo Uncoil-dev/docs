@@ -71,8 +71,14 @@ If your connection can't be used, AI features stop and tell you what to fix in P
 
 Your own coding agent (Claude Code, Codex, OpenCode or any agent that supports MCP) can grade your AI checks on the plan you already pay for. Uncoil calls no model for these grades, so nothing is billed here and they do not use your daily AI checks.
 
-1. Connect the agent once by telling it: `Connect this agent to Uncoil using uncoil.dev/connect.md`.
-2. Ask it to grade. **Project settings**, then **Providers**, has the prompt ready: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
+Open **Project settings**, then **LLM Connections**, in the project whose checks you want graded. Both steps have a prompt there, made for that project: **Open in Claude Code** types it in for you, and **Copy** gives it to you for any other agent.
+
+1. Connect your agent, once per project. It shows you a sign-in page: choose the same project there. The agent saves a key in `.uncoil` in your home folder, adds the Uncoil tools and checks that they belong to that project. Your existing keys keep working, and this does not turn on tracing.
+2. Ask it to grade. You need at least one AI judge in the project. **Open in Claude Code** starts a new session. If you copy the prompt instead, close the agent and start it again first, so it loads the tools.
+
+If you choose another project at sign-in by mistake, the agent stops. Revoke the key it just made on that project's API keys page.
+
+The prompt carries the project's id, and Uncoil refuses the checks and the grades when the agent is connected to another project.
 
 The agent reads each check's rubric with `list_ai_checks`, reads each run in one call with `read_run_to_grade`, and saves each grade with `save_ai_check_grade`. Grades show up with the others, marked "Graded by your coding agent". A step that already has a grade for that check version keeps it. See [Let your coding agent read failed runs](/docs/coding-agent-trace-tool) for the tools.
 

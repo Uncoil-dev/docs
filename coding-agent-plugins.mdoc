@@ -23,7 +23,7 @@ codex plugin add uncoil@uncoil
 
 The second command also turns the plugin on in `~/.codex/config.toml`. If you switched hooks off there, set `hooks = true` under `[features]`.
 
-Set your key, restart Codex and trust the two Uncoil hooks in `/hooks`. Nothing is sent before you trust it.
+Set your key, restart Codex and trust the two Uncoil hooks in `/hooks`. Nothing is sent before you trust them.
 
 ```bash
 export UNCOIL_API_KEY="uncoil_sk_live_..."
@@ -78,7 +78,7 @@ Codex counts cached tokens inside its input tokens. From version 0.2.2 the Codex
 codex plugin marketplace upgrade
 ```
 
-After an update, Codex asks you to trust the hooks again. Until you do, nothing is sent, also not from `codex exec`.
+After an update, Codex asks you to trust both hooks again (`UserPromptSubmit` and `Stop`). Until you do, nothing is sent, also not from `codex exec`.
 
 Codex plugins before 0.2.4 never sent the last turn of a session, so a one-off `codex exec` run did not show up at all. A turn that fails or that you interrupt is sent after the next turn in the same session. If you run `codex exec` as the main process of a container, keep the container open for a few seconds after the run, or the last turn is lost.
 

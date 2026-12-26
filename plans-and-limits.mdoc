@@ -25,6 +25,8 @@ Every plan includes tracing, the trace viewer, cost analytics, evaluations and d
 | Company sign-in (SAML) | Not included | Not included | Included |
 | Support | Community | Standard | Priority |
 
+These are the limits on our cloud. If you run Uncoil on your own servers, you can lift them with one setting: see [Limits on your own install](/docs/self-hosting#limits-on-your-own-install).
+
 Plans belong to your account, not to a project. One plan covers every project you create, and those projects share its monthly and daily spans. The All projects page shows your plan and the shared count. Only the person who created a project can pay for the plan that covers it.
 
 To upgrade, pick a plan on the pricing page. If you are not signed in, you sign up first; then Stripe opens, and after paying you land on your All projects page with the plan already on.
@@ -43,7 +45,7 @@ Pro and Team accounts get a 10% buffer above the included spans before new data 
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
 
-Inviting someone from **Settings → Members** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
+Inviting someone from **Workspace settings** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
 
 Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects and its owners sets the limit. Seven days after a failed payment the Free limit applies until the payment works. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
 
@@ -62,6 +64,18 @@ If you belong to a team workspace, the top of the sidebar has two fields: **Work
 When you sign in again, also on another computer, Uncoil opens the workspace you were last in. If you never picked one, it opens the team you joined last. A link to a run or project opens it in its own workspace if you are a member. Nobody else can open it.
 
 Two projects in the same workspace cannot share a name. Another workspace may use the same name.
+
+### Move a personal project into a workspace
+
+A project you made before you had a workspace is personal: only you can open it. To share it with your team, open the project, go to **Settings → Members** and pick a workspace where you are an owner or admin. If you don't have a workspace yet, you can create one there.
+
+Before anything moves, the page lists everyone who gets access, with their role. They will see everything in the project, including runs and notes that are already saved. People who join the workspace later get access too.
+
+Your agents keep working after the move. The API key, alerts, shared links and saved data stay the same, and the project still uses your plan and counts toward your limits. AI keys saved in the project are used for teammates too, but nobody can read them. Owners and admins of the workspace can change the project's settings, replace its API key or delete it. Developers can change prompts and alerts, and make public links to runs.
+
+You can't move a project back out of a workspace. If you leave the workspace, the project stays there. You can't open or delete it then, but it still uses your plan and counts toward your limits until an owner or admin of the workspace deletes it. If the workspace already has a project with the same name, rename yours first.
+
+A project with extra monthly AI checks can't move until you set the monthly level to **None** under **Settings → Billing**. They are charged to your card, and other admins could change them after the move.
 
 ### Let teammates join by email domain
 
@@ -97,6 +111,18 @@ A removed person cannot come back through company sign-in or their email domain.
 Emails about failed runs and AI checks in a project they created go to a workspace owner from then on. Addresses you typed in yourself, for alert rules or the weekly summary, stay on those lists until you take them off.
 
 Project API keys belong to the project and keep working. If the person had a copy of one, replace it.
+
+## Audit log
+
+**Project settings → Audit log** shows who changed what in a project, and when. It records:
+
+- people joining the workspace, leaving, being removed or getting another role
+- a project moving into a workspace
+- alert rules and quiet hours, cost budgets, the [cost cap and the stop switch](/docs/spend-guard)
+- API keys, project settings, model connections, model prices, score definitions and public share links
+- batch actions on runs, and deleting one person's data
+
+A change to the team appears in every project of the workspace. A change made with an API key shows **API key** instead of a person. **Not known** means the change to a team member was saved, but not who made it, for example because it was made outside the app. Entries describe an alert rule by what it watches and leave out its name and addresses. They also leave out the reason typed for a stop and the run or agent it was for.
 
 ## Before you reach the limit
 
@@ -176,7 +202,7 @@ If Uncoil's AI isn't answering at all, the message says that it is a problem on 
 
 All use of Uncoil's own model key, on every plan, draws from one budget of $5 a month shared by all accounts. That covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI, the Assistant and the chat on our website, which can use up to $0.50 of it. Before a call, Uncoil sets aside the most that call could cost. When the answer is back, only the real cost stays booked.
 
-One account can use up to $1 of this budget a month, on any plan and counted over all projects of the same owner. That way nobody can use it up for everyone. When an account reaches its share, only its own projects pause, with a message that says so.
+One account can use up to $1 of this budget a month, on any plan and counted over all projects of the same owner. A teammate's project that runs on your Team plan counts toward your account. That way nobody can use it up for everyone. When an account reaches its share, only its own projects pause, with a message that says so.
 
 If the whole budget runs out, these features pause for everyone until the 1st of the next month (UTC) and say so. It is our limit, not yours, so no AI checks are used, on the plan or on top-ups. Tracing, code rules, word search and everything on your own AI key keep working.
 
