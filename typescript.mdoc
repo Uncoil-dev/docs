@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+Parts marked SDK 0.9.0 or 0.9.1 are about the next version, which is not released yet. The newest version today is 0.8.2.
 
 ## Install and configure
 
@@ -78,7 +78,8 @@ It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environme
 - `Network`: the Uncoil host can be reached.
 - `Project`: the project your traces will land in, when the server reports it.
 - `Recent traces`: whether a trace arrived with this key in the last 24 hours, when the server reports it.
-- `Test trace`: one trace named "Uncoil setup check" was accepted.
+- `Test trace`: one trace named "Uncoil setup check" was accepted. This does not show that your own agent is traced.
+- `Your agent`, from SDK 0.9.1: a run from the agent in this folder arrived in the last hour. Before that version, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
 
 Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. For every option and exit code, see [CLI workflows](/docs/cli).
 
@@ -163,6 +164,24 @@ Your user gets the same status, headers and bytes, and each chunk is passed on a
 An error in the stream fails the run. When the browser tab is closed, the agent's stream is cancelled and the run ends as completed with `cancelled: true` in its metadata. A stream that nobody reads or cancels keeps its run open.
 
 A response that is not a stream ends its run at once: text, HTML, JSON, bytes, a `Blob`, a form or no body. In Bun these, apart from JSON and an empty body, end their run when the body has been read. A body passed on from `fetch` counts as a stream when its type is an event stream or JSON lines.
+
+## Agents that call other agents
+
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.9.1 or newer, which is not released yet.
+
+```ts
+const research = traceAgent(async (topic: string) => searchDocs(topic), { name: "researcher" });
+
+export const plan = traceAgent(async (question: string) => {
+  return Promise.all(topics(question).map((topic) => research(topic))); // one run, called "planner"
+}, { name: "planner", sessionId: "session-42" });
+```
+
+If the inner agent fails and the outer one carries on, the inner step shows the error and the run completes, so failed-run alerts stay quiet. An inner agent's `maxSteps` and `guard` cover its own steps. While the outer agent runs, its limits also count the steps and spend of the agents it calls; loops are looked for within each agent, so a worker may call the same agent many times.
+
+These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended.
+
+Before you upgrade from SDK 0.9.0 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
 
 ## Stop runaway loops
 

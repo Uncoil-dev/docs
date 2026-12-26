@@ -11,7 +11,7 @@ contentType: faq
 
 Most first-trace problems come down to the API key, the region, or where the run is recorded. Work through these in order.
 
-Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+Parts marked SDK 0.9.0 or 0.9.1 are about the next version, which is not released yet. The newest version today is 0.8.2.
 
 ## The run never appears
 
@@ -112,6 +112,8 @@ It checks the key, the region and host, and the network, then sends one test tra
 | Test trace | Uncoil answers 401, 403, 402, 429, a 5xx, or another 4xx. | The key or plan is the usual cause; see the table above for each code. |
 
 The project line appears only when the server can say which project the key belongs to. The Python checker (`uncoil doctor`) runs the same checks except the model libraries and project-mismatch ones.
+
+A pass means that the key and connection work. If your agent's own run is missing or split into several, see [Check your own agent's run](/docs/cli#check-your-own-agents-run) and wrap the agent as shown in [Set up Uncoil with your coding agent](/docs/agent-setup).
 
 ## Cost shows as zero
 

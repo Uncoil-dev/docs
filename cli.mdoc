@@ -33,7 +33,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 The Python SDK has the same commands, with a few option differences. See the Python section below.
 
-Parts marked SDK 0.9.0 are about the next version, which is not released yet. The newest version today is 0.8.2.
+Parts marked SDK 0.9.0 or 0.9.1 are about the next version, which is not released yet. The newest version today is 0.8.2.
 
 ## Find where tracing goes with init
 
@@ -138,8 +138,8 @@ The checks are:
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
-| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. |
-| Test trace | One trace named "Uncoil setup check" was accepted. |
+| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. From SDK 0.9.1, the `Your agent` line takes its place. |
+| Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
@@ -148,10 +148,43 @@ A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped
 | `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
 | `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. Only `eu` is open today. |
 | `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
+| `--agent <name>` | From SDK 0.9.1: look for a run with this name instead of a run made from this folder. |
 | `--no-send` | Skip the test trace. |
 | `--json` | Print the report as JSON with `ok`, `host`, `checks` and, after a sent trace, `runId`. |
 
 The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Search for the run id in your dashboard. Use `--no-send` if you do not want it to appear.
+
+## Check your own agent's run
+
+The test trace proves that the key and connection work. It does not prove that your agent is traced. In SDK 0.8.2 and older, `doctor` ends with "All good" after its own test trace. Run your agent once and confirm its run yourself: `npx @uncoil.dev/sdk runs --since 30m --json` (in Python, `uncoil runs --since 30m --json`) must list it as one run, with its model and tool calls counted in `spanCount`.
+
+From SDK 0.9.1, `doctor` ends with a `Your agent` line and looks for that run itself:
+
+```text
+✓ Your agent: Newest run: "support-agent", 2 minutes ago, 7 steps. Check that this is the run you just made.
+
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `npx @uncoil.dev/sdk doctor --agent "my-agent"`.
+```
+
+The line passes when a run from the agent in this folder ended in the last hour and arrived as one run with its tool calls. It fails when there is no such run, when the newest one is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks, test traces and other agents in the project do not count. Until the run is there, `doctor` exits with `1`, and the `Fix:` line says what to do.
+
+To know which runs came from this folder, the SDK keeps the ids of its recent runs in a small file under `~/.uncoil/runs` on your computer. `doctor` sends up to 50 of those ids to Uncoil and counts only runs made since the SDK last started in that folder. The folder and computer name are not sent. With `UNCOIL_SPOOL=off` or `spool: false` (`spool=False` in Python), no file is written.
+
+If your agent runs in a container, on a server, in another folder, without that file or on Node.js before 20.16, give `doctor` the name of its run:
+
+```bash
+npx @uncoil.dev/sdk doctor --agent "support-agent"
+```
+
+In Python: `uncoil doctor --agent "support-agent"`.
+
+The check can miss a setup that works, and it cannot see everything:
+
+- An app that makes one model call per run passes only when that call is inside `traceAgent` (`trace_agent` in Python).
+- With two agents in one folder, `doctor` looks at the one that started last. If your new agent never loads the SDK, a run that the other agent made in the last hour can still pass, so check the run name it prints.
+- In a repository with several apps, run it from the app's own folder or use `--agent`.
+- With content capture turned off, it cannot notice a tool that ran without a step.
+- If the SDK starts again after your agent's run, for example when a server restarts, run your agent once more.
 
 ## List topics with topics
 
@@ -269,7 +302,7 @@ Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-j
 
 ## Exit codes
 
-- `0`: the command succeeded. For `doctor`, no check failed.
+- `0`: the command succeeded. For `doctor`, no check failed. From SDK 0.9.1 that includes the check for a run from your own agent.
 - `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
