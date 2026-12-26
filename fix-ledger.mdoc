@@ -106,6 +106,7 @@ On the Tracing page, a resolved error group with only a few runs says what has b
 
 - "No repeat so far" means none of the runs since failed the same way. If the step failed with a different error in some of them, the answer says how many.
 - "Happened again" means some of the runs since failed the same way, but too few to say whether it happens less often.
+- "Error seen again" with runs still running means at least one run since hit the error and has not ended. It may still get past it, so check again when it has.
 - "Not tested yet" means no run since the fix reached the step that failed. Other runs of the same agent are counted, but they are no evidence for the fix.
 
 In the JSON the status is then `too_early` or `weak_baseline`, and `runsNeeded` says about how many more clean runs would show the fix worked. An error seen only once or twice in the earlier runs compared can never be shown fixed by clean runs alone, since it may be a rare one. Run the input that failed again to check it directly.

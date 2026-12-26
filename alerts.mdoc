@@ -122,7 +122,7 @@ To stop a single user's calls once they reach a daily amount, rather than be tol
 
 ## Failed run emails
 
-Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. When the error matches a common cause, such as a rate limit, a timeout or a missing key, the email also says why it failed and what to change. You get at most one an hour per project, so a burst of failures sends one email, and at most 10 a day (UTC) across all the projects you own. The rest are on the Tracing page. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. Slack, Discord, Teams and alert rules keep working either way.
+Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. When the error matches a common cause, such as a rate limit, a timeout or a missing key, the email also says why it failed and what to change. You get at most one an hour per project, so a burst of failures sends one email, and at most 10 a day (UTC) across all the projects you own. The rest are on the Tracing page. A run that hit a resolved error and got past it does not count as the error coming back, and a run that is still going counts only once it ends failed. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. Slack, Discord, Teams and alert rules keep working either way.
 
 ## Setup notices
 
