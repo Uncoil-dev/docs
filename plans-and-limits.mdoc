@@ -112,6 +112,18 @@ Emails about failed runs and AI checks in a project they created go to a workspa
 
 Project API keys belong to the project and keep working. If the person had a copy of one, replace it.
 
+## Audit log
+
+**Project settings → Audit log** shows who changed what in a project, and when. It records:
+
+- people joining the workspace, leaving, being removed or getting another role
+- a project moving into a workspace
+- alert rules and quiet hours, cost budgets, the [cost cap and the stop switch](/docs/spend-guard)
+- API keys, project settings, model connections, model prices, score definitions and public share links
+- batch actions on runs, and deleting one person's data
+
+A change to the team appears in every project of the workspace. A change made with an API key shows **API key** instead of a person. **Not known** means the change to a team member was saved, but not who made it, for example because it was made outside the app. Entries describe an alert rule by what it watches and leave out its name and addresses. They also leave out the reason typed for a stop and the run or agent it was for.
+
 ## Before you reach the limit
 
 The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month. Both count the spans of all the projects that share the limit. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
