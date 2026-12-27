@@ -91,9 +91,15 @@ steps in start order. get_span reads the input and output of one by its id:
 
 ## Start from a failed run
 
-When you open a failed run in Tracing, the red bar at the top has **Fix with Claude Code** and **Fix in Cursor** next to **Show failing step**. Each opens the app with a fix prompt already typed in: what broke, what the agent was asked, the failing step with its error and input, the steps before it with short inputs and outputs, the models and tools used, and the run's link and id. Nothing runs until you press Enter.
+When you open a failed run in Tracing, the red bar at the top has **Fix with Claude** and **Copy the text** next to **Show failing step**. **Fix with Claude** opens the Claude desktop app with the failure typed in. Pick the folder with your agent's code there; nothing runs until you press Enter. The text is copied too. If nothing opens, or you use Cursor, Codex or another coding agent, paste it there.
 
-Every value in the prompt goes through the redaction rules, error texts included, so keys, emails and phone numbers in common formats are hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step. Claude Code opens in your home folder, so tell it which project to work in.
+The text starts with what broke and what the run shows, then gives five jobs: check this is the right code, find where it went wrong, make the smallest fix with a test, check it, and tell you what changed. Below that are what the agent was asked, the failing step with its error and input, the steps before it with short inputs and outputs, the models and tools used, and the run's link and id.
+
+When the earlier steps prove the cause, the text names it, for example that a refund got no `amount` although the order step returned it. This compares the recorded steps and uses no AI. When the steps don't prove a cause, it leaves that sentence out.
+
+The text asks the agent to set `UNCOIL_DISABLED=1` for its own test runs, so a run with a stand-in does not show up in Uncoil as a real one.
+
+Every value in the text goes through the redaction rules, error texts included, so keys, emails and phone numbers in common formats are hidden. With the trace MCP connected, the agent can call `get_run` with the run id to read every failing step.
 
 Your terminal also prints a link when a run fails during development: `Uncoil: run failed at step "search_docs" -> https://…`. Open it to land on the same run. In an interactive terminal, passing runs print `Uncoil: run done -> https://…` too; set `UNCOIL_RUN_LINKS=0` to turn that off. The line for passing runs needs SDK 0.9.0 or newer.
 
