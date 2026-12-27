@@ -58,6 +58,8 @@ import { UncoilTracingProcessor } from "@uncoil.dev/sdk";
 addTraceProcessor(new UncoilTracingProcessor());
 ```
 
+Before SDK 0.9.1, which is not released yet, an Agents SDK trace inside a function wrapped with `traceAgent` shows up as a second run: the outer run has the guard stop, and the second has the model calls and their cost. From 0.9.1 on it is one run.
+
 From SDK 0.9.0, the session and user are read from the trace:
 
 ```ts
@@ -122,6 +124,8 @@ from agents import add_trace_processor
 
 add_trace_processor(uncoil.openai_agents_processor())
 ```
+
+Before SDK 0.9.1, which is not released yet, an Agents SDK trace inside a function wrapped with `@trace_agent` shows up as a second run: the outer run has the guard stop, and the second has the model calls and their cost. From 0.9.1 on it is one run.
 
 These rules decide how a run ends, from SDK 0.9.0 on:
 
