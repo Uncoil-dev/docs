@@ -31,7 +31,7 @@ On the Tracing page a recovered run shows its failed steps in yellow, for exampl
 
 A run that is still going shows as **running**, with its failed steps beside it, for example **running · 1 failed step**. It is not counted as failed until it ends with an error, or until nothing arrives for five minutes. If a later step went well before it went quiet, it shows as recovered.
 
-The red bar at the top of a failed run names the step that ended it and reads **Failed · ended the run** when other steps failed too. An error your agent caught along the way is skipped. If your agent's own code crashed, the bar names the agent. When the agent itself recorded no error, or failed without saying why, the bar names the first failed step that no retry got past.
+The strip at the top of a failed run names the step that ended it, says what went wrong, and counts the other steps that failed. An error your agent caught along the way is skipped. If your agent's own code crashed, the strip names the agent. When the agent itself recorded no error, or failed without saying why, the strip names the first failed step that no retry got past.
 
 When content capture is off, the SDKs drop the error message and stack trace but keep `errorType` and add `metadata.errorCode`: an HTTP status such as `429`, or a short system code such as `ECONNRESET`. It is sent with capture on or off and never contains message text, so a failed attempt still shows a reason.
 

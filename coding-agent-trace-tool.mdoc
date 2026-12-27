@@ -91,7 +91,9 @@ steps in start order. get_span reads the input and output of one by its id:
 
 ## Start from a failed run
 
-When you open a failed run in Tracing, the red bar at the top has **Fix with Claude** and **Copy the text** next to **Show failing step**. **Fix with Claude** opens the Claude desktop app with the failure typed in. Pick the folder with your agent's code there; nothing runs until you press Enter. The text is copied too. If nothing opens, or you use Cursor, Codex or another coding agent, paste it there.
+When you open a failed run in Tracing, the strip at the top says what broke and why, and has **Fix with Claude**. On a phone it has **Copy the text** instead. **Fix with Claude** opens the Claude desktop app with the failure typed in. Pick the folder with your agent's code there; nothing runs until you press Enter. The text is copied too. If nothing opens, or you use Cursor, Codex or another coding agent, paste it there. After you press the button, the strip shows what to do next: pick the folder, press Enter, and run your agent again.
+
+If someone else has the code, press **Not your code? Send it** and make a link to the run for them.
 
 The text starts with what broke and what the run shows, then gives five jobs: check this is the right code, find where it went wrong, make the smallest fix with a test, check it, and tell you what changed. Below that are what the agent was asked, the failing step with its error and input, the steps before it with short inputs and outputs, the models and tools used, and the run's link and id.
 
