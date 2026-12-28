@@ -101,7 +101,7 @@ The panel never invents a root cause. For a failed step, the step's fix box give
 
 ## Hand a failure to a coding agent
 
-**Fix with Claude** opens the Claude desktop app with the failure typed in, and **Copy the text** gives you the same words for any other coding agent. The text contains:
+**Copy fix** on a failed run copies the failure for any coding tool, and the arrow beside it opens Claude, Codex, Grok Build, Antigravity or VS Code with the same text typed in. [Start from a failed run](/docs/coding-agent-trace-tool#start-from-a-failed-run) has the steps. The text contains:
 
 - What the agent was asked, in the user's own words. If that was not recorded, the text says so.
 - The failed step, its error and its input.
@@ -130,5 +130,7 @@ The Share button on a run makes a public, read-only link that needs no account. 
 
 - **Expiry:** 1 day, 7 days (the default), 30 days or never. After that time the link stops working and sharing again makes a new one.
 - **Hide inputs and outputs:** the page then shows steps, timing and cost only. The text is never sent to the visitor.
+
+A link to a failed run opens on what broke and why, with **Copy fix** for the person who has the code. With inputs and outputs hidden, it only names the step that failed and has no button.
 
 Turning a link off ends access at once. **Settings → Privacy** lists up to 100 live links, and **Unshare all** turns off every one. Viewers and annotators cannot see, create or turn off public links. They can still copy the team link, which only opens for signed-in teammates.
