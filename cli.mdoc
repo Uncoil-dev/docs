@@ -278,6 +278,28 @@ These are in the TypeScript SDK only, from version 0.9.0. In a Python project yo
 | `uncoil kill --run <runId>\|--agent <name>\|--project [--reason "why"]` | Turns on the remote kill switch for one run, one agent or the whole project (Pro and Team). See [Spend Guard](/docs/spend-guard#kill-switch). |
 | `uncoil resume --run <runId>\|--agent <name>\|--project` | Clears the kill switch so new guarded runs can start. Works on every plan. |
 
+## Check a fix on your own agent with rerun
+
+These commands need SDK 0.10.0 or newer, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
+
+```bash
+npx @uncoil.dev/sdk rerun <runId> ./agent.ts:refundAgent
+npx @uncoil.dev/sdk rerun --set "Refund checks" ./agent.ts:refundAgent
+```
+
+In Python, use `uncoil rerun <runId> agent.py:refund_agent` and `uncoil rerun --set "Refund checks" agent.py:refund_agent`.
+
+The first form repeats one failed run and says whether the step that failed gets through now. When the run kept no request, it offers the newest message in its first model call. Pass another request with `--input`.
+
+The second form runs your agent once for every row of a [saved test set](/docs/datasets), one after the other:
+
+- A row added from a failed run passes when the step that failed gets through.
+- Any other row passes when no step fails, apart from an error that a retry made up for. A row whose run is no longer stored is judged this way too, and the output says so.
+- When a row has an expected answer, what your function returns has to match it. Letter case and spacing don't count. Leave the expected answer empty when a model words it freely.
+- A row with hidden or cut text is not run, and counts as not passed.
+
+An API key can't read a restricted set. Both forms exit `0` only when everything passed, so they can stop a CI job. One good run can be luck when a model decides the steps, so repeat it before you call the bug fixed.
+
 ## Bring old data in with import
 
 The `langfuse-json` and `langsmith-json` formats need SDK 0.9.0 or newer.
