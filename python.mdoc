@@ -11,7 +11,7 @@ contentType: guide
 
 Use the Python SDK for agents built with plain functions, async code, or frameworks like LangGraph. It works with sync and async functions, and concurrent runs in threads or asyncio tasks stay in separate traces.
 
-The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.9.1 are about the next version, which is not released yet.
+The newest version today is 0.10.0. If you have an older one, update the SDK first. Ask for it with `pip install -U uncoil-sdk`.
 
 ## Install and configure
 
@@ -89,7 +89,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The test trace does not show that your own agent is traced. From SDK 0.9.1 the check also looks for a run from your agent, and fails until one is there. Before that, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
+The test trace does not show that your own agent is traced. From SDK 0.10.0 the check also looks for a run from your agent, and fails until one is there. Before that, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
 
 The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` (the only region open today), and `--host`.
 
@@ -232,7 +232,7 @@ For other frameworks, decorate the generator that writes the answer.
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.9.1 or newer, which is not released yet.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer.
 
 ```python
 @uncoil.trace_agent(name="researcher")
@@ -248,7 +248,7 @@ If the inner agent fails and the outer one carries on, the inner step shows the 
 
 These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended. So is one started in a plain thread, because Python does not tell a new thread which run is current.
 
-Before you upgrade from SDK 0.9.0 or older, set `separate_run=True` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
+When you upgrade from SDK 0.9.0 or older, set `separate_run=True` on the inner agents of traced batch scripts, queue workers and background jobs in the same change. Older versions raise an error on this option. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
 
 ## Stop runaway loops
 
@@ -266,6 +266,10 @@ try:
 except uncoil.StepLimitError:
     pass
 ```
+
+## Find the step an agent is stuck in
+
+A step is sent when it ends. From SDK 0.10.0, a step that has been open and quiet for 30 seconds also sends a small note with its name and start time, never its input. If your agent hangs and is killed, the run then reads "not finished" and names that step. The note goes away when the step ends, and it does not count as a step on your plan. Nothing is sent for an agent that is killed sooner.
 
 ## Record finished calls directly
 
@@ -380,7 +384,7 @@ In SDK 0.9.0 and newer, some text is not sent unless you turn it on with `UNCOIL
 - the prompts and answers of model calls that SDK 0.8.2 and older did not record, such as calls inside a LangGraph node and the Anthropic tool runner.
 - the arguments of the tool calls in a LangChain or LlamaIndex reply, in a smolagents step that failed, and of a Claude agent that runs without hooks. The names of the tools are shown.
 
-From SDK 0.9.1, a failed step can also carry the Python stack trace of its error. It is sent only with this setting on, because file paths can hold a user name.
+From SDK 0.10.0, a failed step can also carry the Python stack trace of its error. It is sent only with this setting on, because file paths can hold a user name.
 
 Model, tokens, cost, time and status are always recorded. Prompts and answers of other model calls, tool inputs and results, and what an agent returns are sent as before. `capture_content=False` wins over this setting.
 

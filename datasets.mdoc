@@ -29,7 +29,7 @@ Open **Datasets** in the project dashboard, create a dataset with a name that is
 
 ## Add a run from the trace panel
 
-Open any run in the trace panel and press **Add to test set** next to **Score this run**. The run's input becomes a new row that keeps a link back to the trace.
+Open any run in the trace panel, open **More** and press **Add to test set**. The run's input becomes a new row that keeps a link back to the trace. If a crashed run did not record its request, Uncoil suggests the message its model got. Check it, correct it if needed and press **Add**.
 
 - With no test set yet, one press creates a set called "Test set" and adds the run to it.
 - With one test set, one press adds the run to it.
@@ -97,6 +97,8 @@ On the Experiments page, every row of a comparison is labelled a regression (the
 
 ## Restricted datasets
 
-A dataset is visible to everyone with access to the project unless its owner restricts it. A restricted dataset shows a lock and opens only for its creator and the people they chose.
+A dataset is visible to everyone with access to the project unless its owner restricts it. A restricted dataset shows a lock and opens only for its creator and the people they chose. An API key can read the other datasets of its project, never a restricted one.
+
+To run every row on your own agent, use [`uncoil rerun --set`](/docs/cli#check-a-fix-on-your-own-agent-with-rerun).
 
 Run the dataset through the [evaluation engine](/docs/evaluation), then compare quality, cost, latency, and failure rates before changing a production label.
