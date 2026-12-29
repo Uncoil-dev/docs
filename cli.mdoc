@@ -33,7 +33,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 The Python SDK has the same commands, with a few option differences. See the Python section below.
 
-The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.9.1 are about the next version, which is not released yet.
+The newest version today is 0.10.0. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install @uncoil.dev/sdk@latest`.
 
 ## Find where tracing goes with init
 
@@ -138,7 +138,7 @@ The checks are:
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
 | Network | The host can be reached. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
-| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. From SDK 0.9.1, the `Your agent` line takes its place. |
+| Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. From SDK 0.10.0, the `Your agent` line takes its place. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
@@ -148,7 +148,7 @@ A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped
 | `--key <key>` | API key. Defaults to `UNCOIL_API_KEY`. |
 | `--region <eu\|us>` | Data region. Defaults to `UNCOIL_REGION`, then the region in the key. Only `eu` is open today. |
 | `--host <url>` | Use a custom host. Defaults to `UNCOIL_HOST`. |
-| `--agent <name>` | From SDK 0.9.1: look for a run with this name instead of a run made from this folder. |
+| `--agent <name>` | From SDK 0.10.0: look for a run with this name instead of a run made from this folder. |
 | `--no-send` | Skip the test trace. |
 | `--json` | Print the report as JSON with `ok`, `host`, `checks` and, after a sent trace, `runId`. |
 
@@ -158,7 +158,7 @@ The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Sear
 
 The test trace proves that the key and connection work. It does not prove that your agent is traced. In SDK 0.8.2 and older, `doctor` ends with "All good" after its own test trace. Run your agent once and confirm its run yourself: `npx @uncoil.dev/sdk runs --since 30m --json` (in Python, `uncoil runs --since 30m --json`) must list it as one run, with its model and tool calls counted in `spanCount`.
 
-From SDK 0.9.1, `doctor` ends with a `Your agent` line and looks for that run itself:
+From SDK 0.10.0, `doctor` ends with a `Your agent` line and looks for that run itself:
 
 ```text
 ✓ Your agent: Newest run: "support-agent", 2 minutes ago, 7 steps. Check that this is the run you just made.
@@ -302,7 +302,7 @@ Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-j
 
 ## Exit codes
 
-- `0`: the command succeeded. For `doctor`, no check failed. From SDK 0.9.1 that includes the check for a run from your own agent.
+- `0`: the command succeeded. For `doctor`, no check failed. From SDK 0.10.0 that includes the check for a run from your own agent.
 - `1`: `login` did not finish, `init` or `topics` failed, a `doctor` check failed, or `status` found a missing or rejected key or an unreachable host.
 - `2`: the options were wrong, such as an unknown command or option, a missing value, or a region other than `eu` or `us`.
 
