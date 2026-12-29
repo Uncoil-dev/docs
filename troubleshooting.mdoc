@@ -68,9 +68,9 @@ From SDK 0.9.0, a wrong key, region or host does not stop your agent. The client
 | `insecure_host` | The `host` starts with `http://`, so the API key is sent unencrypted. Spans are still sent. | Use an `https://` address. Plain `http` is only safe for local development. |
 | `payload_too_large` | Uncoil did not accept a span because it was too large (413). | Shorten very large inputs or outputs, or set `captureContent: false` (`capture_content=False`) to send spans without their content. |
 | `network` | The SDK could not reach Uncoil. The spans from that moment are dropped. | Check your internet connection, firewall, proxy and the `host` setting. |
-| `plan_limit_reached` | Your account used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing**. A lower `sampleRate` does not help here. |
-| `daily_limit_reached` | Your account used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing**. |
-| `plan_limit` | TypeScript only: Uncoil answered 402 because the plan's limit was reached. | Check usage in **Settings → Billing** and upgrade the plan, or wait for the limit to reset. |
+| `plan_limit_reached` | Your account used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing and usage**. A lower `sampleRate` does not help here. |
+| `daily_limit_reached` | Your account used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing and usage**. |
+| `plan_limit` | TypeScript only: Uncoil answered 402 because the plan's limit was reached. | Check usage in **Settings → Billing and usage** and upgrade the plan, or wait for the limit to reset. |
 | `key_paused` | TypeScript only: the Free key was paused because it kept sending far more than the plan allows (403). Python reports this as `forbidden`. See [when a Free key is paused](/docs/plans-and-limits#when-a-free-key-is-paused). | Look for a loop or lower the volume with `sampleRate`, then turn the key back on from the API keys page. |
 | `queue_full` | Too many spans are waiting to be sent, so new ones are dropped. | Check your network and the `host` setting, or lower the volume with `sampleRate` (`sample_rate`). |
 | `prompt_not_found` | TypeScript only: `getPrompt` found no version of that prompt deployed to the environment (404). Thrown. | Check the prompt name and the environment label on the Prompts page. |
@@ -119,7 +119,7 @@ A pass means that the key and connection work. If your agent's own run is missin
 
 When a step arrives with token counts and no cost, Uncoil prices it from your project's own prices, then from public list prices. A cost still shows as zero when:
 
-- The model is not on the list, for example a new model, a fine-tune or a self-hosted model. Add its price under **Model Definitions** in the project settings, or pass `calculateCost` (`calculate_cost` in Python). See [Track model cost and latency](/docs/costs).
+- The model is not on the list, for example a new model, a fine-tune or a self-hosted model. Add its price under **Model prices** in the project settings, or pass `calculateCost` (`calculate_cost` in Python). See [Track model cost and latency](/docs/costs).
 - The step has no token counts. For manual spans, pass `inputTokens` and `outputTokens`, or `costUsd` yourself.
 - Your code sent a zero and marked it as known (`costKnown: true`), which Uncoil (AI agent tracing for developers) keeps.
 

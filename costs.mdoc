@@ -56,7 +56,7 @@ with uncoil.span("chat", type="llm", input=question) as step:
 
 ## Project model prices
 
-You can also let Uncoil price steps for you. Open the project's settings, go to **Model Definitions** and add a row for each model: the start of the model name and its input and output price per million tokens. Cache read, cache write and long cache write prices are optional. **Start from common prices** fills in list prices you can edit, cache prices included. For a model already in your list, it only fills in blank cache prices, and only when your input and output prices equal the common ones. Nothing changes until you save. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
+You can also let Uncoil price steps for you. Open the project's settings, go to **Model prices** and add a row for each model: the start of the model name and its input and output price per million tokens. Cache read, cache write and long cache write prices are optional. **Start from common prices** fills in list prices you can edit, cache prices included. For a model already in your list, it only fills in blank cache prices, and only when your input and output prices equal the common ones. Nothing changes until you save. They cover current OpenAI (GPT-6 and GPT-5), Anthropic (Claude 5 and 4) and Google (Gemini 4 and 3) models at the providers' standard list prices, last checked on 8 December 2026. Providers change prices often, so check yours before you save.
 
 When a step arrives with token counts but no cost (or a cost of zero), Uncoil works out the cost in this order:
 
@@ -73,7 +73,7 @@ Claude calls in fast mode cost twice the list price, cached tokens included, as 
 
 ### Amazon Bedrock prices
 
-Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Models that are not on the list, such as Claude 3.5 Sonnet, get no price. GovCloud has its own rates, so add your own price under **Model Definitions** for calls you make there.
+Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Models that are not on the list, such as Claude 3.5 Sonnet, get no price. GovCloud has its own rates, so add your own price under **Model prices** for calls you make there.
 
 On Claude models with a published fast mode price, such as Claude Opus 5.6, a fast call costs twice the list price, cached tokens included. On other Claude models a fast call shows **cost unknown** unless you send its cost or save your own price. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
 

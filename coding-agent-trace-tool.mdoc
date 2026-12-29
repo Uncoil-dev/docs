@@ -84,7 +84,7 @@ steps in start order. get_span reads the input and output of one by its id:
 ## Keys and safety
 
 - **Reads, plus one write.** The only tool that saves anything is `save_ai_check_grade`, and it needs a full-access key. Nothing can be changed or deleted.
-- **One project.** The key decides which project the agent sees. It cannot read other projects. The two AI check tools also need the `projectId` you mean, and refuse when the key belongs to another project. The id is in the grading prompt under **Project settings**, then **LLM Connections**.
+- **One project.** The key decides which project the agent sees. It cannot read other projects. The two AI check tools also need the `projectId` you mean, and refuse when the key belongs to another project. The id is in the grading prompt under **Project settings**, then **AI and model keys**.
 - **Redacted.** Error text passes through your [redaction](/docs/redaction) rules before it is returned, and obvious secrets are removed.
 - **Small answers.** `get_span` cuts the input and the output of a step at 8 KB each, and no answer is longer than about 20 KB. Open the run in the dashboard when you need the whole trace.
 - **Keep the key out of git.** Put it in your user-level settings or an environment variable, not in a committed config file. Revoke it on the API keys page if it leaks.
