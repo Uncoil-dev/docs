@@ -11,7 +11,7 @@ contentType: guide
 
 Use the Python SDK for agents built with plain functions, async code, or frameworks like LangGraph. It works with sync and async functions, and concurrent runs in threads or asyncio tasks stay in separate traces.
 
-The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.10.0 are about the next version, which is not released yet.
+The newest version today is 0.10.0. If you have an older one, update the SDK first. Ask for it with `pip install -U uncoil-sdk`.
 
 ## Install and configure
 
@@ -232,7 +232,7 @@ For other frameworks, decorate the generator that writes the answer.
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer, which is not released yet.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer.
 
 ```python
 @uncoil.trace_agent(name="researcher")

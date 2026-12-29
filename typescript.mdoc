@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.10.0 are about the next version, which is not released yet.
+The newest version today is 0.10.0. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install @uncoil.dev/sdk@latest`.
 
 ## Install and configure
 
@@ -167,7 +167,7 @@ A response that is not a stream ends its run at once: text, HTML, JSON, bytes, a
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer, which is not released yet.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer.
 
 ```ts
 const research = traceAgent(async (topic: string) => searchDocs(topic), { name: "researcher" });
