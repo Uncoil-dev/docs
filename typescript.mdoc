@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.9.1 are about the next version, which is not released yet.
+The newest version today is 0.9.0. If you have an older one, update the SDK first. Parts marked SDK 0.10.0 are about the next version, which is not released yet.
 
 ## Install and configure
 
@@ -79,7 +79,7 @@ It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environme
 - `Project`: the project your traces will land in, when the server reports it.
 - `Recent traces`: whether a trace arrived with this key in the last 24 hours, when the server reports it.
 - `Test trace`: one trace named "Uncoil setup check" was accepted. This does not show that your own agent is traced.
-- `Your agent`, from SDK 0.9.1: a run from the agent in this folder arrived in the last hour. Before that version, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
+- `Your agent`, from SDK 0.10.0: a run from the agent in this folder arrived in the last hour. Before that version, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
 
 Each line starts with `✓` for a pass, `!` for a warning, `✗` for a failure, or `-` for a skipped check. Warnings and failures print a `Fix:` line under them. A failed check stops the run; a warning does not. Add `--no-send` to skip the test trace. For every option and exit code, see [CLI workflows](/docs/cli).
 
@@ -167,7 +167,7 @@ A response that is not a stream ends its run at once: text, HTML, JSON, bytes, a
 
 ## Agents that call other agents
 
-A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.9.1 or newer, which is not released yet.
+A traced agent called inside another one is a step of that agent's run, with its own steps below it. The run has the name, session, user and environment of the outer agent. Its cost is the total of both, counted once in costs, budgets and alerts. This needs SDK 0.10.0 or newer, which is not released yet.
 
 ```ts
 const research = traceAgent(async (topic: string) => searchDocs(topic), { name: "researcher" });
@@ -181,7 +181,7 @@ If the inner agent fails and the outer one carries on, the inner step shows the 
 
 These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended.
 
-Before you upgrade from SDK 0.9.0 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
+When you upgrade from SDK 0.9.0 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs in the same change. Older versions do not know this option, and TypeScript reports it as an error. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
 
 ## Stop runaway loops
 
@@ -200,6 +200,10 @@ try {
   if (!(error instanceof StepLimitError)) throw error;
 }
 ```
+
+## Find the step an agent is stuck in
+
+A step is sent when it ends. From SDK 0.10.0, a step that has been open and quiet for 30 seconds also sends a small note with its name and start time, never its input. If your agent hangs and is killed, the run then reads "not finished" and names that step. The note goes away when the step ends, and it does not count as a step on your plan. Nothing is sent for an agent that is killed sooner, or while a busy loop blocks Node.js.
 
 ## Record finished calls directly
 
