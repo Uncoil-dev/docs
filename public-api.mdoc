@@ -41,6 +41,7 @@ A key can expire after 30 days, 90 days or 1 year, or never. The API keys page s
 | `GET` | `/api/v1` | List the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 description of the `/api/v1` endpoints. No key needed. |
 | `GET` | `/api/v1/projects/me` | Show the id and name of the key's project. |
+| `GET` | `/api/v1/datasets?name=<name>` | Read the rows of one test set, 50 or fewer at a time. Pass `next_cursor` as `cursor` for the next page. Restricted sets answer `404`. |
 | `GET` | `/api/v1/runs` | List recent runs for the key's project. |
 | `GET` | `/api/v1/runs/{runId}` | Read one run's summary and, if it failed, its first failing step. |
 | `GET` | `/api/v1/runs/{runId}/spans` | List the spans of one run. |
