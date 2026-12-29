@@ -280,7 +280,7 @@ These are in the TypeScript SDK only, from version 0.9.0. In a Python project yo
 
 ## Check a fix on your own agent with rerun
 
-These commands need SDK 0.9.1 or newer, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
+These commands need SDK 0.10.0 or newer, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
 
 ```bash
 npx @uncoil.dev/sdk rerun <runId> ./agent.ts:refundAgent
