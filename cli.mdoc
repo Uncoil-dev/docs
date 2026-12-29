@@ -280,7 +280,7 @@ These are in the TypeScript SDK only, from version 0.9.0. In a Python project yo
 
 ## Check a fix on your own agent with rerun
 
-These commands need SDK 0.10.0 or newer, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
+Use SDK 0.10.1 or newer for these commands, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
 
 ```bash
 npx @uncoil.dev/sdk rerun <runId> ./agent.ts:refundAgent
@@ -289,14 +289,25 @@ npx @uncoil.dev/sdk rerun --set "Refund checks" ./agent.ts:refundAgent
 
 In Python, use `uncoil rerun <runId> agent.py:refund_agent` and `uncoil rerun --set "Refund checks" agent.py:refund_agent`.
 
-The first form repeats one failed run and says whether the step that failed gets through now. When the run kept no request, it offers the newest message in its first model call. Pass another request with `--input`.
+The first form repeats one failed run and says whether the call that failed gets through now. When the run kept no request, it offers the newest message in its first model call. Pass another request with `--input`.
 
 The second form runs your agent once for every row of a [saved test set](/docs/datasets), one after the other:
 
-- A row added from a failed run passes when the step that failed gets through.
-- Any other row passes when no step fails, apart from an error that a retry made up for. A row whose run is no longer stored is judged this way too, and the output says so.
+- A row added from a failed run passes when the step that failed gets through with the same input.
+- Any other row passes when no step fails, apart from an error that a retry made up for.
+- A row whose run is no longer stored can't be compared with the step that failed. It passes only when it has an expected answer and your function returns it.
 - When a row has an expected answer, what your function returns has to match it. Letter case and spacing don't count. Leave the expected answer empty when a model words it freely.
 - A row with hidden or cut text is not run, and counts as not passed.
+
+A passing result for a failed run means that a call of the same step went through with the same input as the call that failed. The command says "Not proven" and exits `1` when:
+
+- the step went through with another input. A fix may change the input on purpose, so the command prints both for you to compare.
+- the input was not recorded, or part of it was hidden or cut, in either run.
+- the run never got to the step.
+
+A step that is a model call is compared by name only, because a fix may change the prompt. The command reads the steps your agent recorded. It does not check what your tools changed in other systems.
+
+Version 0.10.0 compares only the name of the step. It can say "Passed" when your agent refunded another order than the one that failed, and when the original run is no longer stored. Don't use it to stop a CI job. Update to 0.10.1 first.
 
 An API key can't read a restricted set. Both forms exit `0` only when everything passed, so they can stop a CI job. One good run can be luck when a model decides the steps, so repeat it before you call the bug fixed.
 
