@@ -63,7 +63,7 @@ A short burst never pauses a key. Calls over the per-minute limit are refused, a
 
 A Free key is paused only when a project keeps flooding Uncoil: more than 300 refused calls in a minute, for 10 separate minutes within 15. While it is paused, calls get a `403` with code `key_paused` and new data is not saved. Agents that use the SDK keep running, but model calls sent through the [AI gateway](/docs/ai-gateway) are refused too and never reach the provider. The account owner gets one email per pause.
 
-To get it back, open **Settings → API Keys** and press **Turn it back on**. The key stays the same, so your agents need no change, and it works again within half a minute. Only a project admin can do this. If the traffic was not yours, make a new key instead. Pro and Team keys are never paused.
+To get it back, open **Settings → API keys** and press **Turn it back on**. The key stays the same, so your agents need no change, and it works again within half a minute. Only a project admin can do this. If the traffic was not yours, make a new key instead. Pro and Team keys are never paused.
 
 ### Switch or create a workspace
 
@@ -83,7 +83,7 @@ Your agents keep working after the move. The API key, alerts, shared links and s
 
 You can't move a project back out of a workspace. If you leave the workspace, the project stays there. You can't open or delete it then, but unless the workspace's plan covers it, it still uses your plan and counts toward your limits until an owner or admin of the workspace deletes it. If the workspace already has a project with the same name, rename yours first.
 
-A project with extra monthly AI checks can't move until you set the monthly level to **None** under **Settings → Billing**. They are charged to your card, and other admins could change them after the move.
+A project with extra monthly AI checks can't move until you set the monthly level to **None** under **Settings → Billing and usage**. They are charged to your card, and other admins could change them after the move.
 
 ### Let teammates join by email domain
 
@@ -136,11 +136,11 @@ A change to the team appears in every project of the workspace. A change made wi
 
 The dashboard shows a notice when your account has used 80% of its monthly spans. The account owner also gets one email at 80% and one at 100%, each at most once a month. Both count the spans of all the projects that share the limit. On Free, the second email says new data is paused. On Pro and Team, new data keeps saving through a 10% buffer past the included spans, and the 100% email says where it would pause.
 
-Your plan and usage live in the project's **Settings**, under **Plan**: **Billing** (plan, AI checks, the billing portal), **Usage** (spans this month, the daily chart, the ingest rate) and **Spend alerts**.
+Your plan and usage are on one page: **Settings → Billing and usage**. It has your plan, spans this month with a daily chart, AI checks, the ingest rate and your invoices. Spend alerts are under **Alerts**, as cost budgets.
 
 On Free, the same notice appears when your account has used 80% of its daily spans, and again when the daily limit stops new data. It says when the count resets, in UTC and in your own time, and links to the upgrade. The **Usage** tab shows today's count next to the monthly one while the notice is up. The account owner also gets an email when the daily limit turns data away, at most once a month. It says what is not saved and when saving starts again. Turning off **Setup help** under **Account → Email** stops it. A large OpenTelemetry batch is refused whole when it does not fit in what is left of the day, so the notice can say that data was not saved a little before the count reaches 10,000.
 
-The **Usage** tab charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
+**Billing and usage** charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
 ## Alerts, Ask AI, and history
 
@@ -154,17 +154,17 @@ A project's plan can drop because you cancel, because a payment stays unpaid, or
 
 During those 30 days the dashboard's lists and charts leave the older runs out, and a line at the top of the project names the last day they are kept. If the project is back on a paid plan by then, they all show again. If not, they are deleted and cannot be brought back, except [the ones you kept](#keeping-a-run-longer). After a failed payment the 30 days start when the plan stops, 7 days after the payment first failed.
 
-A shorter window you chose yourself still applies during this time, and so do requests to delete data. To delete the older runs sooner, set a lower number of days in **Project settings → Privacy**.
+A shorter window you chose yourself still applies during this time, and so do requests to delete data. To delete the older runs sooner, set a lower number of days in **Project settings → Data and privacy**.
 
 ## Keeping a run longer
 
 Some runs are worth holding on to, such as a failure you are still fixing or a run you want to show a teammate. Open the run and press **Keep run**. A kept run stays for 90 days from that moment on every plan, even after your plan's history window has passed: it stays in the runs list, and its steps, scores and trace still open. The button then shows the date it is kept until; press it again to let the run go.
 
-Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. **Settings → Billing** shows how many runs the project keeps.
+Pressing **Keep run** on a run that is already kept moves its date to 90 days from now. Each plan keeps a set number of runs at once (see the table above). When you reach it, the button says so; let a kept run go to make room. **Settings → Billing and usage** shows how many runs the project keeps.
 
 ## Choosing how long a project keeps data
 
-Project admins can shorten what a project keeps in **Project settings → Privacy**. There are two windows:
+Project admins can shorten what a project keeps in **Project settings → Data and privacy**. There are two windows:
 
 - **Traces.** Runs, their steps and scores, and sessions. This starts at the plan's history and can be set to any number of days up to it. After a drop to a plan with shorter history, older runs are [kept for 30 more days](#when-a-plan-drops).
 - **Experiments.** Experiments and their results. Left empty, experiments are kept, as they always were. Set a number of days, up to the plan's history, to delete older ones. A suite that compared against a deleted experiment then has no baseline.
@@ -179,11 +179,11 @@ Kept runs stay for their own 90 days whatever the traces window says.
 
 ## AI checks
 
-AI checks are AI judge grades, AI test grades and AI explanations that run on Uncoil's model, such as asking the Assistant about a run. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → LLM Connections**) are unlimited and free from Uncoil.
+AI checks are AI judge grades, AI test grades and AI explanations that run on Uncoil's model, such as asking the Assistant about a run. Rule-based (code) checks are not counted, and checks that run on your own AI key (**Project settings → AI and model keys**) are unlimited and free from Uncoil.
 
 ### Turning Uncoil's AI on
 
-AI on Uncoil's own key is off for a project until its owner or an admin turns it on. The switch is in the Assistant and in **Project settings → LLM Connections**, and it names the company that gets the text and where it runs. Today that is Mistral, in the EU. Mistral doesn't train on the text, and can keep it for up to 30 days to check for abuse. It covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant. AI judges, test sets, experiments and the playground can't run on Uncoil's AI right now. They run on your own AI key, and your coding agent can grade for AI judges.
+AI on Uncoil's own key is off for a project until its owner or an admin turns it on. The switch is in the Assistant and in **Project settings → AI and model keys**, and it names the company that gets the text and where it runs. Today that is Mistral, in the EU. Mistral doesn't train on the text, and can keep it for up to 30 days to check for abuse. It covers AI judges, test sets, experiments, the prompt playground, "Explain with AI", searches in plain words, Ask AI and the Assistant. AI judges, test sets, experiments and the playground can't run on Uncoil's AI right now. They run on your own AI key, and your coding agent can grade for AI judges.
 
 While it is off, nothing is sent to that AI and no AI checks are used. Code rules and word search don't need it. The suggested questions in Ask AI on the demo project work without it too. You can turn it off again at any time, and each change is in the audit log. If we move to another company or region, it is off again until an owner or admin agrees to the new one.
 
@@ -203,14 +203,14 @@ On Free, test-set runs on costlier models or with very long rows can stop before
 
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
-- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. Cancelling the plan stops it too. If the project ends up on Free in another way, the level stops after the month you paid for, and goes on if a paid plan covers the project again before then.
+- **Monthly level (Pro and Team).** Adds checks every month: 5,000 for $5, 20,000 for $15 or 60,000 for $39. Pick it in the AI checks section of **Settings → Billing and usage**. A higher level is charged in full and starts a new month once it is paid. A lower level applies right away, with no refund for the current month. Choosing "None" cancels it. Cancelling the plan stops it too. If the project ends up on Free in another way, the level stops after the month you paid for, and goes on if a paid plan covers the project again before then.
 - **Top-ups (every plan).** One-time packs: 10,000 checks for $10, 30,000 for $25 or 70,000 for $50. They are used after the plan's own checks, the one that expires soonest first, and last 12 months. There is no automatic top-up.
-- **Following your use.** **Settings → Billing** shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
+- **Following your use.** **Settings → Billing and usage** shows checks used against what is included, what is left, a 30-day chart split into AI judges and test runs, and every top-up with what is left and when it expires.
 - **Emails.** On Pro and Team, the project owner gets one email at 80% of the month's checks and one when everything is used. Turn them off in the same section.
 
 ### When a call gives no answer
 
-A call to Uncoil's AI that gives no answer does not use a check. The check goes back to the plan or the top-up it came from. We may still pay for calls that run out of time or come back empty, so for those there is a limit of 50 a day per project. Past that limit they use a check, and **Settings → Billing** says so. After a server error on the AI service's side, the check always comes back. If you were shown any part of an answer, the check is used.
+A call to Uncoil's AI that gives no answer does not use a check. The check goes back to the plan or the top-up it came from. We may still pay for calls that run out of time or come back empty, so for those there is a limit of 50 a day per project. Past that limit they use a check, and **Settings → Billing and usage** says so. After a server error on the AI service's side, the check always comes back. If you were shown any part of an answer, the check is used.
 
 If Uncoil's AI isn't answering at all, the dashboard hides Ask AI, the Assistant and the other places that need it. Buttons that start an AI judge are hidden or switched off, and Evaluators says why. They come back by themselves once it answers again. Your own AI key, code rules and grading by your coding agent keep working. Monthly levels and top-ups can't be bought until then.
 
@@ -232,7 +232,7 @@ Test-set runs have their own daily limit of $0.05 per Free project, next to the 
 
 Deleting a project and making a new one doesn't start the day over. Projects you deleted that day still count toward what your Free projects can use together.
 
-To carry on right away, add your own key in **Project settings → LLM Connections**. None of these limits apply to calls on your own key. The daily cost limits don't apply to a paid plan, and prepaid checks carry a test-set run past its limit.
+To carry on right away, add your own key in **Project settings → AI and model keys**. None of these limits apply to calls on your own key. The daily cost limits don't apply to a paid plan, and prepaid checks carry a test-set run past its limit.
 
 A model you pick in the playground, an experiment or a test set needs a known price to run on Uncoil's key. If Uncoil has no price for it, pick another model or use your own key.
 
