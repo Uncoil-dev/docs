@@ -39,7 +39,7 @@ Add the Uncoil SDK or an OpenTelemetry exporter to your agent code. If you use H
 
 ## Bring old traces with you
 
-For an export file, use `npx @uncoil.dev/sdk import` with `--format gateway-json` (gateway request logs), `portkey-json` (Portkey logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
+For an export file, use `npx "@uncoil.dev/sdk" import` with `--format gateway-json` (gateway request logs), `portkey-json` (Portkey logs), `usage-csv` (provider usage exports) or `otlp-json` (OpenTelemetry traces as JSON). Start with `--dry-run` to count what would be imported. See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import).
 
 The same command reads [Langfuse](/docs/migrate-from-langfuse) exports with `langfuse-json` and [LangSmith](/docs/migrate-from-langsmith) exports with `langsmith-json`. Both need SDK 0.9.0 or newer.
 

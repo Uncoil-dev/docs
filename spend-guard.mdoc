@@ -154,8 +154,8 @@ With `remoteKillSwitch: true`, guarded runs also obey the switch on your Uncoil 
 From a terminal, the TypeScript SDK's CLI flips it for you. It reads `UNCOIL_API_KEY` and accepts `--key`, `--region` and `--host`:
 
 ```bash
-npx @uncoil.dev/sdk kill --agent planner --reason "runaway planner"   # or --run <runId>, or --project
-npx @uncoil.dev/sdk resume --agent planner
+npx "@uncoil.dev/sdk" kill --agent planner --reason "runaway planner"   # or --run <runId>, or --project
+npx "@uncoil.dev/sdk" resume --agent planner
 ```
 
 `kill` and `resume` exit `0` when the change was saved, `1` when the key, plan or host refused it, and `2` when the options are wrong (pass exactly one of `--run`, `--agent` or `--project`). Both commands need SDK 0.9.0 or newer. Over HTTP, use your project API key as the bearer token:
@@ -189,8 +189,8 @@ Turning the switch or a cap on is part of Pro and Team. Lifting a halt or removi
 A project cost cap is one dollar limit per run for the guarded runs in the project that have `remoteKillSwitch` on, set once from the CLI or the API instead of in each agent's code. It is part of Pro and Team; on Free, setting it returns a `402` with an `upgradeUrl`. Removing a cap works on every plan.
 
 ```bash
-npx @uncoil.dev/sdk guard set-cap 5      # cap those runs at $5
-npx @uncoil.dev/sdk guard set-cap off    # remove the cap
+npx "@uncoil.dev/sdk" guard set-cap 5      # cap those runs at $5
+npx "@uncoil.dev/sdk" guard set-cap off    # remove the cap
 
 # The same call over the API
 curl -X PUT https://eu.cloud.uncoil.dev/api/guard/cap \
@@ -213,7 +213,7 @@ These need SDK 0.8.1 or newer.
 
 - **Dry run.** Set `dryRun: true` (`dry_run=True` in Python) to try limits on production traffic. The guard never throws or aborts: the first time a limit would have stopped a run, it adds one `guard_stop` step marked `dry_run: true`, calls `onStop` and logs one line, and the run carries on.
 - **Per-user and per-session caps.** `maxCostPerUserUsd` (over a rolling `userWindowMs`, 24 hours by default) and `maxCostPerSessionUsd` (`max_cost_per_user_usd`, `user_window_ms` and `max_cost_per_session_usd` in Python) stop new steps once the client's `endUserId` or `sessionId` has spent that much across runs in the same process. The reason is `user_cap` or `session_cap`. Runs without that id are not limited, and tracking is in memory, so it resets on restart.
-- **Simulate.** `npx @uncoil.dev/sdk guard simulate --max-cost 2 --max-steps 50` replays your most recent runs (100 by default, up to 500 with `--last`) against a cost cap and a step limit and prints how many runs the guard would have stopped and the estimated spend avoided. It only reads runs and changes nothing. Run summaries hold totals, so the estimate assumes spend grows evenly across a run's steps.
+- **Simulate.** `npx "@uncoil.dev/sdk" guard simulate --max-cost 2 --max-steps 50` replays your most recent runs (100 by default, up to 500 with `--last`) against a cost cap and a step limit and prints how many runs the guard would have stopped and the estimated spend avoided. It only reads runs and changes nothing. Run summaries hold totals, so the estimate assumes spend grows evenly across a run's steps.
 
 ## The stop receipt
 

@@ -18,7 +18,7 @@ Parts marked SDK 0.9.0 need that version or newer. If you have an older one, upd
 Install the SDK and Mastra's observability package, and set your key:
 
 ```bash
-npm install @uncoil.dev/sdk @mastra/core @mastra/observability
+npm install "@uncoil.dev/sdk" @mastra/core @mastra/observability
 export UNCOIL_API_KEY=uncoil_sk_live_...
 ```
 
@@ -65,4 +65,4 @@ The exporter takes the same options as the other integrations: `captureInput`, `
 
 The exporter alone cannot stop an agent. From SDK 0.9.0, set `defaultOptions: mastraGuard` on the agent, so a [Spend Guard](/docs/spend-guard#mastra) limit ends the run.
 
-If a trace does not appear, run `npx @uncoil.dev/sdk doctor`. See [Troubleshooting](/docs/troubleshooting).
+If a trace does not appear, run `npx "@uncoil.dev/sdk" doctor`. See [Troubleshooting](/docs/troubleshooting).

@@ -13,10 +13,10 @@ The TypeScript SDK ships a command line tool with `init`, `login`, `doctor`, `to
 Run them with `npx`:
 
 ```bash
-npx @uncoil.dev/sdk init
-npx @uncoil.dev/sdk login
-npx @uncoil.dev/sdk doctor
-npx @uncoil.dev/sdk topics
+npx "@uncoil.dev/sdk" init
+npx "@uncoil.dev/sdk" login
+npx "@uncoil.dev/sdk" doctor
+npx "@uncoil.dev/sdk" topics
 ```
 
 After you install the package, the same tool is available as `uncoil` (also as `uncoil-doctor` and `sdk`). If you give no command, `doctor` runs. Use `-h` or `--help` to print the usage text, and `-v` or `--version` to print the SDK version.
@@ -33,14 +33,14 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 The Python SDK has the same commands, with a few option differences. See the Python section below.
 
-The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install @uncoil.dev/sdk@latest`.
+The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 ## Find where tracing goes with init
 
 `init` reads `package.json` and a few well-known files in the current folder and prints one line. It sends nothing, and without `--write` it changes no files.
 
 ```bash
-npx @uncoil.dev/sdk init
+npx "@uncoil.dev/sdk" init
 ```
 
 ```text
@@ -54,7 +54,7 @@ With `--json`, the output is one object with `ok` and the same details. If there
 Add `--write` to prepare the project as well:
 
 ```bash
-npx @uncoil.dev/sdk init --write
+npx "@uncoil.dev/sdk" init --write
 ```
 
 It adds an empty `UNCOIL_API_KEY=` line to `.env.local` and creates a starter file named `uncoil.ts` (or `uncoil.js`) next to the file where tracing starts. The starter file creates the client and turns on tracing for OpenAI and Anthropic calls. Both steps only happen where nothing is there yet: an existing key line or starter file is left as it was, so running it twice is safe. When it writes `.env.local` in a git repository, it also adds the file to `.gitignore`. The output lists what it wrote and what it left, then the next steps: install the package, run `login` to fill in the key, and run `doctor`. Import the starter file once where tracing starts.
@@ -66,7 +66,7 @@ With `--write` and `--json`, the object also has `written`, `skipped` and `next`
 `login` opens a page in your browser, waits for you to confirm, and then writes the key to an env file. The key is never printed to the terminal.
 
 ```bash
-npx @uncoil.dev/sdk login
+npx "@uncoil.dev/sdk" login
 ```
 
 The command prints an address and a short code. It also tries to open the address for you. Confirm the code in the browser and the command finishes:
@@ -103,14 +103,14 @@ A project can have 10 extra keys. At the limit, `login` asks you to revoke one f
 
 A key from `login` has full access and never expires, so anyone who gets it can also read the project's runs. For a production server, it is safer to make a separate project and give it a [Send data only](/docs/public-api#key-scopes-and-expiry) key from its API keys page.
 
-To keep the two computers' runs apart, give the second computer its own project with `npx @uncoil.dev/sdk login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). Each plan has a [project limit](/docs/plans-and-limits).
+To keep the two computers' runs apart, give the second computer its own project with `npx "@uncoil.dev/sdk" login --new "My agent laptop"` (in Python, `uncoil login --new-project "My agent laptop"`). Each plan has a [project limit](/docs/plans-and-limits).
 
 ## Check your setup with doctor
 
 `doctor` runs its checks in order and stops at the first one that fails. It reads `.env.local` and `.env` in the current folder, but values already in your environment win.
 
 ```bash
-npx @uncoil.dev/sdk doctor
+npx "@uncoil.dev/sdk" doctor
 ```
 
 ```text
@@ -156,14 +156,14 @@ The test trace is named "Uncoil setup check" and is tagged `uncoil-doctor`. Sear
 
 ## Check your own agent's run
 
-The test trace proves that the key and connection work. It does not prove that your agent is traced. In SDK 0.8.2 and older, `doctor` ends with "All good" after its own test trace. Run your agent once and confirm its run yourself: `npx @uncoil.dev/sdk runs --since 30m --json` (in Python, `uncoil runs --since 30m --json`) must list it as one run, with its model and tool calls counted in `spanCount`.
+The test trace proves that the key and connection work. It does not prove that your agent is traced. In SDK 0.8.2 and older, `doctor` ends with "All good" after its own test trace. Run your agent once and confirm its run yourself: `npx "@uncoil.dev/sdk" runs --since 30m --json` (in Python, `uncoil runs --since 30m --json`) must list it as one run, with its model and tool calls counted in `spanCount`.
 
 From SDK 0.10.0, `doctor` ends with a `Your agent` line and looks for that run itself:
 
 ```text
 ✓ Your agent: Newest run: "support-agent", 2 minutes ago, 7 steps. Check that this is the run you just made.
 
-Confirmed for the run named above, and only for that run. If your agent has another name, check it with `npx @uncoil.dev/sdk doctor --agent "my-agent"`.
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `npx "@uncoil.dev/sdk" doctor --agent "my-agent"`.
 ```
 
 The line passes when a run from the agent in this folder ended in the last hour and arrived as one run with its tool calls. It fails when there is no such run, when the newest one is a single model call outside an agent run, when it holds no model call, or when a tool ran without a step. A lone call made within an hour after an agent run, such as one that writes a chat title, is ignored. Setup checks, test traces and other agents in the project do not count. Until the run is there, `doctor` exits with `1`, and the `Fix:` line says what to do.
@@ -173,7 +173,7 @@ To know which runs came from this folder, the SDK keeps the ids of its recent ru
 If your agent runs in a container, on a server, in another folder, without that file or on Node.js before 20.16, give `doctor` the name of its run:
 
 ```bash
-npx @uncoil.dev/sdk doctor --agent "support-agent"
+npx "@uncoil.dev/sdk" doctor --agent "support-agent"
 ```
 
 In Python: `uncoil doctor --agent "support-agent"`.
@@ -191,7 +191,7 @@ The check can miss a setup that works, and it cannot see everything:
 `topics` shows what your traces are about: each topic name, how many traces it has, its error rate and a few sample trace ids. It reads `.env.local` and `.env` like `doctor` does.
 
 ```bash
-npx @uncoil.dev/sdk topics
+npx "@uncoil.dev/sdk" topics
 ```
 
 ```text
@@ -235,14 +235,14 @@ uncoil --version
 `status` prints the project id (`UNCOIL_PROJECT_ID`), the start of the API key, the host and region, whether the host accepts the key, and whether traces arrived in the last 24 hours. The full key is never printed. It sends no trace.
 
 ```bash
-npx @uncoil.dev/sdk status
+npx "@uncoil.dev/sdk" status
 ```
 
 It accepts `--key`, `--region`, `--host` and `--json`.
 
 ## Watch runs with tail
 
-`npx @uncoil.dev/sdk tail` prints the runs from the last hour, then each new run as it arrives. It polls every few seconds and prints oldest first. Each line shows the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. Press Ctrl+C to stop.
+`npx "@uncoil.dev/sdk" tail` prints the runs from the last hour, then each new run as it arrives. It polls every few seconds and prints oldest first. Each line shows the start time in UTC, status, name, duration, cost and run id, with the first error under a failed run. Press Ctrl+C to stop.
 
 It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host` and `--json`, which prints one JSON object per line. It uses `GET /api/v1/runs` with `Authorization: Bearer <api key>`.
 
@@ -251,7 +251,7 @@ It reads `UNCOIL_API_KEY` like `doctor` and accepts `--key`, `--region`, `--host
 `open` opens your dashboard in the default browser, or one run in the trace viewer when you pass a run id. Add `--print` to print the address instead, which suits remote shells.
 
 ```bash
-npx @uncoil.dev/sdk open run_a1 --print
+npx "@uncoil.dev/sdk" open run_a1 --print
 ```
 
 The project comes from `UNCOIL_PROJECT_ID`, also read from `.env.local` or `.env`. It exits with `0`.
@@ -270,7 +270,7 @@ These are in both the TypeScript and Python SDKs. Each accepts `--key`, `--regio
 | `uncoil fix <runId> "what fixed it"` | Saves a note on what fixed a failed run. |
 | `uncoil report <runId> [--include-io]` | Prints a Markdown postmortem of one run to paste into an issue or pull request. |
 
-These are in the TypeScript SDK only, from version 0.9.0. In a Python project you can still run them with `npx @uncoil.dev/sdk`.
+These are in the TypeScript SDK only, from version 0.9.0. In a Python project you can still run them with `npx "@uncoil.dev/sdk"`.
 
 | Command | What it does |
 | --- | --- |
@@ -283,8 +283,8 @@ These are in the TypeScript SDK only, from version 0.9.0. In a Python project yo
 Use SDK 0.10.1 or newer for these commands, in TypeScript or Python. They call your own function with a request that failed before, so you don't write a test file. Your agent's real tools are called: the command shows the call and asks first. `--yes` skips the question, which a coding agent or CI job needs.
 
 ```bash
-npx @uncoil.dev/sdk rerun <runId> ./agent.ts:refundAgent
-npx @uncoil.dev/sdk rerun --set "Refund checks" ./agent.ts:refundAgent
+npx "@uncoil.dev/sdk" rerun <runId> ./agent.ts:refundAgent
+npx "@uncoil.dev/sdk" rerun --set "Refund checks" ./agent.ts:refundAgent
 ```
 
 In Python, use `uncoil rerun <runId> agent.py:refund_agent` and `uncoil rerun --set "Refund checks" agent.py:refund_agent`.
@@ -315,11 +315,11 @@ An API key can't read a restricted set. Both forms exit `0` only when everything
 
 The `langfuse-json` and `langsmith-json` formats need SDK 0.9.0 or newer.
 
-`npx @uncoil.dev/sdk import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
+`npx "@uncoil.dev/sdk" import <file> --format <format>` reads an export file and sends it to Uncoil. Add `--dry-run` first: it counts what would be imported, sends nothing and needs no API key.
 
 ```bash
-npx @uncoil.dev/sdk import export.json --format gateway-json --dry-run
-npx @uncoil.dev/sdk import export.json --format gateway-json
+npx "@uncoil.dev/sdk" import export.json --format gateway-json --dry-run
+npx "@uncoil.dev/sdk" import export.json --format gateway-json
 ```
 
 | Format | Reads | Result |

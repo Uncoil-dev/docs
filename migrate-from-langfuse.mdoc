@@ -20,8 +20,8 @@ Export observations, not only traces. Each observation becomes one step, so a tr
 This needs SDK 0.9.0 or newer. Older versions stop without importing anything, so update the SDK first. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
-npx @uncoil.dev/sdk import observations.jsonl --format langfuse-json --dry-run
-npx @uncoil.dev/sdk import observations.jsonl --format langfuse-json
+npx "@uncoil.dev/sdk" import observations.jsonl --format langfuse-json --dry-run
+npx "@uncoil.dev/sdk" import observations.jsonl --format langfuse-json
 ```
 
 In Python, update `uncoil-sdk` and run `uncoil import observations.jsonl --format langfuse-json`.
