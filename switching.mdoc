@@ -45,7 +45,7 @@ The same command reads [Langfuse](/docs/migrate-from-langfuse) exports with `lan
 
 For other sources, old traces can follow through the [Ingestion API](/docs/api). Send each one with its original `createdAt` and a stable `spanId` and `runId` built from the old record id, so running the import twice creates no duplicates. Runs show on their original dates.
 
-Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. A model without a known price shows "cost unknown" unless you send the cost or save your own price.
+Your plan's retention still applies: data older than the plan keeps (30 or 90 days) is removed each night, so older imports do not stay. Try about 20 runs first and check their dates in the dashboard. A model without a price shows "No price yet" unless you send the cost or save your own price.
 
 ## What does not move
 
