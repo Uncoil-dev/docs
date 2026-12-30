@@ -32,8 +32,8 @@ The output of the runs query API works too.
 This needs SDK 0.9.0 or newer. Older versions stop without importing anything, so update the SDK first. Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
-npx @uncoil.dev/sdk import runs.jsonl --format langsmith-json --dry-run
-npx @uncoil.dev/sdk import runs.jsonl --format langsmith-json
+npx "@uncoil.dev/sdk" import runs.jsonl --format langsmith-json --dry-run
+npx "@uncoil.dev/sdk" import runs.jsonl --format langsmith-json
 ```
 
 In Python, update `uncoil-sdk` and run `uncoil import runs.jsonl --format langsmith-json`.

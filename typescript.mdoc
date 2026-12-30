@@ -11,15 +11,15 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install @uncoil.dev/sdk@latest`.
+The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 ## Install and configure
 
 ```bash
-npm install @uncoil.dev/sdk
+npm install "@uncoil.dev/sdk"
 ```
 
-The fastest way to get a key is `npx @uncoil.dev/sdk login`, which opens your browser and saves `UNCOIL_API_KEY` to `.env.local`. Or set it yourself:
+The fastest way to get a key is `npx "@uncoil.dev/sdk" login`, which opens your browser and saves `UNCOIL_API_KEY` to `.env.local`. Or set it yourself:
 
 ```bash
 export UNCOIL_API_KEY=uncoil_sk_live_...
@@ -64,7 +64,7 @@ A key belongs to one region. If the key and the configured region disagree, the 
 Before you instrument anything, run the setup check from your project folder:
 
 ```bash
-npx @uncoil.dev/sdk doctor
+npx "@uncoil.dev/sdk" doctor
 ```
 
 It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environment, `.env.local` or `.env`, and prints one line per check:
@@ -356,7 +356,7 @@ A run can go over your plan's spans per minute. From SDK 0.9.0, the rest then wa
 ## List topics from the terminal
 
 ```bash
-npx @uncoil.dev/sdk topics --json
+npx "@uncoil.dev/sdk" topics --json
 ```
 
 This prints what your traces are about: topic names, counts, error rates and sample trace ids. It accepts `--key`, `--region`, `--host` and `--json`.

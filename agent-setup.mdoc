@@ -20,12 +20,14 @@ Paste the prompt below into Claude Code, Cursor or Codex, run inside your agent 
 Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast, keep the diff small, and stop to tell me if any step fails.
 
 1. Before you change any file, check that this machine can reach Uncoil.
-   JavaScript or TypeScript: `node -e "fetch('https://eu.cloud.uncoil.dev').then(r=>console.log('reached',r.status),e=>console.log('failed',e.cause?.code||e.message))"`. If it fails and HTTPS_PROXY is set, try once more with NODE_USE_ENV_PROXY=1 (Node 22.21 or later). If that works, set it for every command below that talks to Uncoil, and tell me the app needs it on this network.
+   JavaScript or TypeScript: `node -e "fetch('https://eu.cloud.uncoil.dev').then(r=>console.log('reached',r.status),e=>console.log('failed',e.cause?.code||e.message))"`. If it fails and HTTPS_PROXY is set, try once more with NODE_USE_ENV_PROXY=1 (Node 22.21 or later; with an older one, run it as npx -y -p node@24 -c "<command>"). If that works, do the same for every command below that talks to Uncoil, and tell me the app needs it on this network.
    Python: `curl -sSI https://eu.cloud.uncoil.dev` (curl.exe in PowerShell).
-   Any answer from the site itself is fine, also a redirect. No answer, or a proxy that refuses (such as "CONNECT tunnel failed, response 403"), means this network or sandbox blocks it.
-   Then tell me at once, before you edit anything, that eu.cloud.uncoil.dev is blocked here and has to be allowed. Do not look for a way around the block. Still do steps 2, 4 and 5, so the code is ready, and check it with the project's own type check or tests. Skip steps 3, 6 and 7, and end as step 8 says for a blocked network.
-2. Install the Uncoil SDK as a dependency of this project: `npm install @uncoil.dev/sdk` for JavaScript or TypeScript, `pip install "uncoil-sdk[login]"` for Python. Use the project's own package manager. For Python, install into its virtual environment and add `uncoil-sdk` to requirements.txt or pyproject.toml.
-3. Run `npx @uncoil.dev/sdk login` (JavaScript or TypeScript) or `uncoil login` (Python) so I can sign in or sign up in the browser and pick a project.
+   Any answer from the site itself is fine, also a redirect. No answer, or a proxy that refuses (such as "CONNECT tunnel failed, response 403"), means this app or network blocks it. Do not work around a block. Let me lift it, before you edit anything:
+   - If you can ask me to approve network access for a command, or to run it outside the sandbox, ask that now. Do the same for every command below that talks to Uncoil, and go on.
+   - If you cannot, write only this and wait for my answer: this app blocks Uncoil. Allow eu.cloud.uncoil.dev in its network settings (in the Claude app: Settings > Capabilities > Allowed websites > Manage > Add a website), then say "done" and I do the rest. When I answer, check again and go on.
+   - Only if it is still blocked, or I say I cannot allow it: do steps 2, 4 and 5, check the code with the project's own type check or tests, skip steps 3, 6 and 7, and end as step 8 says for a blocked app.
+2. Install the Uncoil SDK as a dependency of this project: `npm install "@uncoil.dev/sdk"` for JavaScript or TypeScript, `pip install "uncoil-sdk[login]"` for Python. Use the project's own package manager. For Python, install into its virtual environment and add `uncoil-sdk` to requirements.txt or pyproject.toml.
+3. Run `npx "@uncoil.dev/sdk" login` (JavaScript or TypeScript) or `uncoil login` (Python) so I can sign in or sign up in the browser and pick a project.
    It waits for me for up to 10 minutes, so run it in the background (for Python with PYTHONUNBUFFERED=1 set, or the address does not show up in a log) and show me the address and code it prints.
    It saves the key to .env.local and keeps that file out of git. The SDK reads that file by itself when the app starts from this folder. Never ask me to paste a key in this chat.
 4. Call init() once at startup, before the first model call (skip this step for the Vercel AI SDK, the Claude Agent SDK and calls made with plain fetch or requests, which it does not see): `import { init } from "@uncoil.dev/sdk"; init();` or `import uncoil; uncoil.init()`.
@@ -44,11 +46,12 @@ Add Uncoil tracing to this project so I can see why my AI agent fails. Work fast
    - LangGraph, OpenAI Agents SDK or another library: follow https://www.uncoil.dev/docs/provider-integrations, and remove init() if you add a callback or trace processor.
    Then read the function you wrapped. Uncoil marks a run as failed only when an error leaves that function. If it catches its own errors and returns something like { status: "failed" }, a failed run shows as completed. Move the body of its try into a function of its own, wrap that one instead, and call it inside the try. The catch stays outside, so callers get the same answer as before. If the body also returns a failure without an error, throw there and let the catch return it. Errors the agent recovers from stay as they are.
 6. Run my agent once for real, on a task that uses a tool. Ask me first if that could send a message, spend money or change live data.
-7. Run `npx @uncoil.dev/sdk doctor` or `uncoil doctor` and fix any line marked ✗. Ignore a hint to install a model library this project does not use. Its test trace is not my agent, so a pass is not the finish.
-   Then run `npx @uncoil.dev/sdk runs --since 30m --json` or `uncoil runs --since 30m --json`.
-   Setup is done only when the run from step 6 is there as one run (check its start time, older runs are listed too) and its spanCount covers its model and tool calls, plus one for the agent itself. If not, go back to step 5, or tell me plainly that setup is not finished.
-8. Tell me which files you changed, and that I have to set UNCOIL_API_KEY where this app is hosted too, because .env.local stays on this computer. My editor does not load that file either: to let you read my runs with the Uncoil trace tools, I start the editor with UNCOIL_API_KEY set. End with this link: https://www.uncoil.dev/dashboard
-   If step 1 was blocked, start with that: setup is not finished, and which host to allow. Then give me the exact commands to run on my own machine, in one block and in this order: install this project's dependencies, sign in (step 3), run my agent, and the two checks from step 7. If your changes are not on my machine yet, say how I get them there.
+7. Check that the run arrived: `npx "@uncoil.dev/sdk" runs --since 30m --json` or `uncoil runs --since 30m --json`.
+   Setup is done only when the run from step 6 is there as one run (check its start time, older runs are listed too) and its spanCount covers its model and tool calls, plus one for the agent itself. It can take a few seconds. If it is split into several runs, go back to step 5.
+   If it is missing, run `npx "@uncoil.dev/sdk" doctor` or `uncoil doctor` and fix any line marked ✗. Its test trace is not my agent, so a pass is not the finish. Ignore a hint to install a model library this project does not use.
+8. End with a short answer, at most six lines and no commands for me: that setup is done, the run's name and that it is on https://www.uncoil.dev/dashboard, which files you changed, and that I have to set UNCOIL_API_KEY where this app is hosted too, because .env.local stays on this computer.
+   If step 7 did not pass, say plainly that setup is not finished and why.
+   If the app stayed blocked, say that setup is not finished and give me one line to paste in a terminal on my own computer, and nothing else to do. It goes to this folder, installs the dependencies, signs in (step 3) and runs my agent, joined with ; in PowerShell (where npm and npx are npm.cmd and npx.cmd) and && elsewhere. If your changes are not on my computer yet, say how I get them there.
 
 Do not invent an API key. Never print or commit the key.
 ```
@@ -60,10 +63,10 @@ A coding agent runs on a computer. If you sign up on your phone, the install ste
 ## What happens when you run it
 
 1. The agent reads your project and installs the Uncoil SDK.
-2. It runs `npx @uncoil.dev/sdk login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. The setup prompt copied from a project names that project. In the browser where you had its setup page open, it is already selected until it receives data. Nothing is typed into the terminal, so the agent never waits on input.
+2. It runs `npx "@uncoil.dev/sdk" login` (or `uncoil login` in Python). The terminal shows a link and a short code like `ABCD-EFGH`. Open the link, sign in or sign up, and pick the project this folder should send to. The setup prompt copied from a project names that project. In the browser where you had its setup page open, it is already selected until it receives data. Nothing is typed into the terminal, so the agent never waits on input.
 3. The command saves `UNCOIL_API_KEY` and `UNCOIL_PROJECT_ID` to `.env.local` in that folder and adds the file to `.gitignore` if needed. Each folder keeps its own project, so two repos can use two projects.
 4. The agent adds `init()` or the helper for your framework, and marks your tools and the function that runs your agent. With `init()` alone, one question can arrive as several runs without the tool calls.
-5. It runs your agent once, then `npx @uncoil.dev/sdk doctor` (or `uncoil doctor` in Python) to check the key and connection. The test trace from `doctor` does not count: setup is done when the run from your own agent is there, as one run with its steps.
+5. It runs your agent once and checks that the run arrived, as one run with its steps. If it did not, the agent runs `npx "@uncoil.dev/sdk" doctor` (or `uncoil doctor` in Python) to find out why.
 
 No account means no key, and no key means no data: Uncoil refuses traces without a valid key from a signed-in account.
 
@@ -82,17 +85,17 @@ No account means no key, and no key means no data: Uncoil refuses traces without
 
 Empty dashboard pages, such as Tracing, have a **Copy setup prompt** button that copies the same kind of prompt, made for that project.
 
-The agent may ask permission to run `npx`, install packages, and edit files. Approve those. If it asks for a key, tell it to run `npx @uncoil.dev/sdk login` instead.
+The agent may ask permission to run `npx`, install packages, and edit files. Approve those. If it asks for a key, tell it to run `npx "@uncoil.dev/sdk" login` instead.
 
 ## If something goes wrong
 
-- **The sandbox blocks Uncoil.** Some coding agents run where only listed hosts can be reached. The prompt checks this first. Allow `eu.cloud.uncoil.dev` (or `us.cloud.uncoil.dev` for a US project) in the network settings of the sandbox, or run the commands the agent gives you at the end on your own machine.
-- **No link appears.** Run `npx @uncoil.dev/sdk login --no-browser` yourself and open the printed link on any device. The code expires after 10 minutes; run the command again for a new one.
-- **Traces land in the wrong project.** Run `npx @uncoil.dev/sdk doctor`. It names the project the key belongs to. Run `npx @uncoil.dev/sdk login` in this folder to switch.
+- **The app blocks Uncoil.** Some coding agents can only reach listed hosts. The prompt checks this first, and the agent asks you for access. Claude Code, Cursor and Codex can ask you to approve a command. In the Claude app, open Settings > Capabilities > Allowed websites > Manage > Add a website, and add `eu.cloud.uncoil.dev` (or `us.cloud.uncoil.dev` for a US project). Then answer "done", and the agent does the rest. If you cannot change the setting, the agent gives you one line to paste in your own terminal.
+- **No link appears.** Run `npx "@uncoil.dev/sdk" login --no-browser` yourself and open the printed link on any device. The code expires after 10 minutes; run the command again for a new one.
+- **Traces land in the wrong project.** Run `npx "@uncoil.dev/sdk" doctor`. It names the project the key belongs to. Run `npx "@uncoil.dev/sdk" login` in this folder to switch.
 - **`No Uncoil API key was found`.** Both SDKs print this as a warning and record nothing, so your app keeps running. Both SDKs read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in, so run the agent from the folder where you ran `login`. Or set `UNCOIL_API_KEY` in the environment (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
 - **Another computer stopped recording.** Signing in on a second computer does not stop the first. Check on the API keys page that nobody replaced or revoked the key it uses. See [Use a second computer](/docs/cli#use-a-second-computer).
 - **Python project.** Python projects use `uncoil login` and `uncoil doctor` from the installed package, so Node is not needed. If you cannot sign in from the terminal, create a key on the API keys page and set `UNCOIL_API_KEY`, then run `uncoil doctor`.
-- **Windows PowerShell.** The same `npx @uncoil.dev/sdk login` and `doctor` commands work. `login` opens the browser with `start`; add `--no-browser` if it does not.
+- **Windows PowerShell.** Keep the quotes around `"@uncoil.dev/sdk"`. Without them PowerShell stops with "The splatting operator '@' cannot be used". If it says that running scripts is disabled, write `npx.cmd` and `npm.cmd`. `login` opens the browser with `start`; add `--no-browser` if it does not.
 - **Nothing shows up after a minute.** Follow [Troubleshoot your first trace](/docs/troubleshooting).
 
 Using Claude Code? The [Uncoil plugin](/docs/claude-plugin) installs these steps as skills, so you do not need to paste the prompt.

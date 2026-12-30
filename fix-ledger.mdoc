@@ -17,7 +17,7 @@ Parts marked SDK 0.9.0 need that version or newer. If you have an older one, upd
 Pass the failed run id and a short note:
 
 ```bash
-npx @uncoil.dev/sdk fix run_123 "Retry the search tool with a 30 second timeout"
+npx "@uncoil.dev/sdk" fix run_123 "Retry the search tool with a 30 second timeout"
 ```
 
 The server finds the step whose error ended the run and saves the note under that failure. An error the run got past, such as a busy server before a retry, is used only when nothing else failed. Nothing is computed on your machine. If the run did not fail, the command stops with a "not found" style error and saves nothing.
@@ -68,7 +68,7 @@ The example leaves out some fields.
 From a terminal, the TypeScript SDK (0.9.0 or newer) runs the same check:
 
 ```bash
-npx @uncoil.dev/sdk verify run_123
+npx "@uncoil.dev/sdk" verify run_123
 ```
 
 ```text

@@ -16,7 +16,7 @@ You need an Uncoil project and its API key. Projects and keys are in the EU regi
 ## 1. Install the SDK
 
 ```bash
-npm install @uncoil.dev/sdk
+npm install "@uncoil.dev/sdk"
 ```
 
 Using Python? Install `uncoil-sdk` with pip instead and follow the [Python SDK guide](/docs/python) for the matching calls.
@@ -30,7 +30,7 @@ pip install uncoil-sdk
 The quickest way is to sign in from the terminal. It opens your browser, asks you to pick a project and confirm the code shown in the terminal, then saves the key to `.env.local` in the current folder. The key is never printed. If you had a project's setup page open in the same browser and it has no data yet, that project is already selected.
 
 ```bash
-npx @uncoil.dev/sdk login
+npx "@uncoil.dev/sdk" login
 ```
 
 For Python projects without Node, the Python SDK has the same command:
@@ -117,7 +117,7 @@ Replace `searchDocs` and `callModel` (`search_docs` and `call_model` in Python) 
 First run the setup check from the folder where your agent runs. It checks your API key, region and network, then sends one test trace.
 
 ```bash
-npx @uncoil.dev/sdk doctor
+npx "@uncoil.dev/sdk" doctor
 ```
 
 In Python, run `uncoil doctor` instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.

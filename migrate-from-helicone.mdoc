@@ -38,8 +38,8 @@ Add `--region eu` if your account is in Helicone's EU region. JSONL is the bette
 See [Bring old data in with import](/docs/cli#bring-old-data-in-with-import). Count first with `--dry-run`, which sends nothing and needs no API key, then send:
 
 ```bash
-npx @uncoil.dev/sdk import output.jsonl --format gateway-json --dry-run
-npx @uncoil.dev/sdk import output.jsonl --format gateway-json
+npx "@uncoil.dev/sdk" import output.jsonl --format gateway-json --dry-run
+npx "@uncoil.dev/sdk" import output.jsonl --format gateway-json
 ```
 
 Each Helicone request becomes one run tagged `gateway-import`, on its original date:

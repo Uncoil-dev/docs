@@ -21,7 +21,7 @@ Use the API key of the project whose runs you want the agent to read. The one `l
 The quickest way is the SDK command, which writes the right file for your editor and refers to your key as `UNCOIL_API_KEY` by name, so the key is never written to disk:
 
 ```bash
-npx @uncoil.dev/sdk mcp install --client claude-code
+npx "@uncoil.dev/sdk" mcp install --client claude-code
 ```
 
 `--client` takes `claude-code` (`.mcp.json`), `cursor` (`.cursor/mcp.json`), `vscode` (`.vscode/mcp.json`), `codex` (`.codex/config.toml`) or `opencode` (`opencode.json`). The last three need SDK 0.9.0 or newer. Editors do not read `.env.local`, so set `UNCOIL_API_KEY` in the shell you start the editor from, or the server answers 401.
