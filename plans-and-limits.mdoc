@@ -53,7 +53,7 @@ Pro and Team accounts get a 10% buffer above the included spans before new data 
 
 Very large spans on the Free plan are shortened instead of refused, so a long prompt still appears in the trace, just trimmed.
 
-Inviting someone from **Workspace settings** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
+Inviting someone under **Settings → Members** emails them a link to accept; the same link is shown on the page so you can copy it too. It works for 7 days.
 
 Members are counted per workspace, and an open invitation takes a seat until it is accepted, cancelled or expires. The best plan among the workspace's projects and its owners sets the limit. Seven days after a failed payment the Free limit applies until the payment works. When the workspace is full, inviting someone else returns an error that names the limit; cancel an open invitation or upgrade to make room. The team page shows a seat counter beside the invite form, such as "2 of 3 seats used", and the upgrade dialog lists each limit next to the one it moves to, for example 50k to 200k steps a month.
 
@@ -67,7 +67,7 @@ To get it back, open **Settings → API keys** and press **Turn it back on**. Th
 
 ### Switch or create a workspace
 
-If you belong to a team workspace, the top of the sidebar has two fields: **Workspace** and **Project**. The Workspace menu lists your workspaces, **Workspace settings** and **New workspace**. Pick a workspace to switch; it takes you to that workspace's project list. If you only have your personal workspace, you see just the Project field, and you can create a workspace for a client or team under **New workspace** in your account settings.
+If you belong to a team workspace, the top of the sidebar has two fields: **Workspace** and **Project**. The Workspace menu lists your workspaces, **Members** and **New workspace**. Pick a workspace to switch; it takes you to that workspace's project list. If you only have your personal workspace, you see just the Project field, and you can create a workspace for a client or team under **New workspace** in **Settings → Members**.
 
 When you sign in again, also on another computer, Uncoil opens the workspace you were last in. If you never picked one, it opens the team you joined last. A link to a run or project opens it in its own workspace if you are a member. Nobody else can open it.
 
@@ -87,7 +87,7 @@ A project with extra monthly AI checks can't move until you set the monthly leve
 
 ### Let teammates join by email domain
 
-Workspace owners and admins can let colleagues join without an invitation. In **Workspace settings** (open the Workspace menu at the top of the sidebar), under **Join by email domain**, press **Let @yourcompany.com join**. The domain is always the one of your own confirmed email address, so you can only open a workspace to a company you belong to. It is off until you turn it on.
+Workspace owners and admins can let colleagues join without an invitation. In **Settings → Members**, under **Join by email domain**, press **Let @yourcompany.com join**. The domain is always the one of your own confirmed email address, so you can only open a workspace to a company you belong to. It is off until you turn it on.
 
 After that, anyone who signs up with a confirmed email on that domain sees a **Your team is already on Uncoil** card on the first setup step and on the **All projects** page, and can join as a member with one click. Joining follows the same seat limit as invitations: when the workspace is full, the card says there are no free seats and nobody is added until an admin makes room.
 
@@ -95,7 +95,7 @@ Public email providers such as gmail.com, outlook.com or proton.me can never be 
 
 ### Company sign-in (SAML)
 
-On **Team** and **Enterprise**, people with your company email can sign in through your identity provider: Okta, Microsoft Entra, Google Workspace or any SAML 2.0 provider. Only workspace owners can set it up, in **Organization settings** under **Company sign-in (SAML)**. It covers the domain of your own confirmed company email.
+On **Team** and **Enterprise**, people with your company email can sign in through your identity provider: Okta, Microsoft Entra, Google Workspace or any SAML 2.0 provider. Only workspace owners can set it up, in **Settings → Members** under **Company sign-in (SAML)**. It covers the domain of your own confirmed company email.
 
 1. In your identity provider, create a SAML app. Give it the **Single sign-on URL (ACS)** and the **Audience / entity ID** shown in the panel. Send the email as an attribute named `email`, or as the name ID.
 2. Paste the provider's **Sign-in URL**, **Issuer (entity ID)** and **Signing certificate** into the panel and press **Save**.
@@ -104,7 +104,7 @@ On **Team** and **Enterprise**, people with your company email can sign in throu
 
 People then type their work email on the sign-in page and press **SSO / SAML** next to GitHub and Google. To let people start from your provider's app dashboard too (Okta dashboard, Microsoft My Apps), copy the **Default relay state** the panel shows after you save and set it as the app's default relay state in your provider. In Microsoft Entra, also leave **Sign on URL** empty, or the tile sends people to the Uncoil sign-in page instead. Someone new gets an account and a member seat on their first sign-in, as long as the workspace has a free seat. An open invitation to them uses its own seat.
 
-Someone who already has an Uncoil account with that email links it once. They sign in the usual way, open **Organization settings** and press **Link company sign-in**. Uncoil never links an existing account on its own, so a misconfigured provider cannot take over an account.
+Someone who already has an Uncoil account with that email links it once. They sign in the usual way, open **Settings → Members** and press **Link company sign-in**. Uncoil never links an existing account on its own, so a misconfigured provider cannot take over an account.
 
 Company sign-in stops working if the workspace moves below Team. **Turn off** or **Remove** stops new sign-ins; people keep their accounts and can still sign in the other ways they set up. OIDC and SCIM provisioning are not built yet.
 
@@ -138,7 +138,7 @@ The dashboard shows a notice when your account has used 80% of its monthly spans
 
 Your plan and usage are on one page: **Settings → Billing and usage**. It has your plan, spans this month with a daily chart, AI checks, the ingest rate and your invoices. Spend alerts are under **Alerts**, as cost budgets.
 
-On Free, the same notice appears when your account has used 80% of its daily spans, and again when the daily limit stops new data. It says when the count resets, in UTC and in your own time, and links to the upgrade. The **Usage** tab shows today's count next to the monthly one while the notice is up. The account owner also gets an email when the daily limit turns data away, at most once a month. It says what is not saved and when saving starts again. Turning off **Setup help** under **Account → Email** stops it. A large OpenTelemetry batch is refused whole when it does not fit in what is left of the day, so the notice can say that data was not saved a little before the count reaches 10,000.
+On Free, the same notice appears when your account has used 80% of its daily spans, and again when the daily limit stops new data. It says when the count resets, in UTC and in your own time, and links to the upgrade. The **Billing and usage** page shows today's count next to the monthly one while the notice is up. The account owner also gets an email when the daily limit turns data away, at most once a month. It says what is not saved and when saving starts again. Turning off **Setup help** under **Account → Email** stops it. A large OpenTelemetry batch is refused whole when it does not fit in what is left of the day, so the notice can say that data was not saved a little before the count reaches 10,000.
 
 **Billing and usage** charts the spans saved each day this month (UTC days). **Download CSV** saves the same numbers (date, runs and spans) as a spreadsheet.
 
@@ -200,6 +200,8 @@ A project with its own AI key doesn't need the switch. Its text goes to the comp
 Each project has its own allowance, monthly level and top-ups. The [monthly AI budget](#monthly-ai-budget) can pause checks before a project reaches its number: one account can use up to $1 of AI on Uncoil's key a month, counted over all its projects. An ordinary check on the default model costs well under a tenth of a cent. Dearer models, long texts and [checks that read the whole run](/docs/evaluation#catch-green-runs-that-look-wrong) cost more, so the $1 can run out first.
 
 On Free, test-set runs on costlier models or with very long rows can stop before 50 checks, because they also have a daily cost limit.
+
+Extra AI checks aren't for sale right now, because AI judges and test grades can't run on Uncoil's AI. Your plan's checks still cover questions about a run and AI explanations. This is how the monthly level and top-ups work when they are for sale, and for any you already have.
 
 Everything you buy is paid up front. Nothing is ever billed after use: when the plan's checks and all top-ups are used, AI checks pause until they reset.
 
