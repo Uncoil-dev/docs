@@ -31,7 +31,7 @@ The newest version today is 0.11.0. If you have an older one, update the SDK fir
 
 SDK versions after 0.11.0 keep unsent steps in memory (up to 1,000) and try again for up to 10 minutes, so the missing steps show up once the connection is back. Your agent does not wait for this. Older versions try once more and then drop the step, so an outage of more than a few seconds leaves holes in a run.
 
-A program that ends before the connection is back loses the steps it could not send, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. After a minute without a connection, `flush()` returns `false` (`False` in Python) at once, whatever its timeout.
+A program that ends before the connection is back loses the steps it could not send, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. During an outage, `flush()` with its default timeout waits only for the requests under way and then returns `false` (`False` in Python). To wait for the next try, pass a timeout of more than 10 seconds. After a minute without a connection it returns at once.
 
 ## A run over the per-minute limit
 
