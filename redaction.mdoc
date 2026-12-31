@@ -72,7 +72,7 @@ Always on, whatever you configure:
 
 - Common secret shapes are masked: bearer tokens, provider-style secret keys, and three-part JSON web tokens (TypeScript SDK).
 - Values after fields named `api_key`, `password`, `secret`, or `token` are masked when written as `name: value` or `name=value` (TypeScript SDK).
-- Inputs and outputs are capped at 10,000 characters. A longer text keeps its start and its end, with a note in between that says how much was left out. Secrets are masked before the cut. With `patterns` or `fn` of your own, a longer text keeps only its start, so no value can escape your rule at a cut.
+- Inputs and outputs are capped at 10,000 characters. From SDK 0.12.0, a longer text keeps its start and its end, with a note in between that says how much was left out. Secrets are masked before the cut. With `patterns` or `fn` of your own, a longer text keeps only its start, so no value can escape your rule at a cut. Older versions never sent the end, so if your long prompts can end with secrets of a shape we don't mask, add a pattern for them before you upgrade.
 
 On by default, and switched off with `pii: false`:
 

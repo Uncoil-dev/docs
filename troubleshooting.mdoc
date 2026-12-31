@@ -11,7 +11,7 @@ contentType: faq
 
 Most first-trace problems come down to the API key, the region, or where the run is recorded. Work through these in order.
 
-The newest version today is 0.11.0. If you have an older one, update the SDK first. npm does not move you from 0.10 to 0.11 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.12.0. If you have an older one, update the SDK first. npm does not move you from 0.11 to 0.12 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 ## The run never appears
 
@@ -29,7 +29,7 @@ The newest version today is 0.11.0. If you have an older one, update the SDK fir
 
 ## Uncoil cannot be reached for a while
 
-SDK versions after 0.11.0 keep unsent steps in memory (up to 1,000) and try again for up to 10 minutes, so the missing steps show up once the connection is back. Your agent does not wait for this. Older versions try once more and then drop the step, so an outage of more than a few seconds leaves holes in a run.
+From SDK 0.12.0, both SDKs keep unsent steps in memory (up to 1,000) and try again for up to 10 minutes, so the missing steps show up once the connection is back. Your agent does not wait for this. Older versions try once more and then drop the step, so an outage of more than a few seconds leaves holes in a run.
 
 A program that ends before the connection is back loses the steps it could not send, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. During an outage, `flush()` with its default timeout waits only for the requests under way and then returns `false` (`False` in Python). To wait for the next try, pass a timeout of more than 10 seconds. After a minute without a connection it returns at once.
 
@@ -73,7 +73,7 @@ With a missing key, or a wrong region or host, the client warns once, records no
 | `bad_host` | The `host` is not a valid web address. Nothing is recorded. | Use a full address such as `https://eu.cloud.uncoil.dev`, or drop `host` and set `region` to `eu` or `us`. |
 | `insecure_host` | The `host` starts with `http://`, so the API key is sent unencrypted. Spans are still sent. | Use an `https://` address. Plain `http` is only safe for local development. |
 | `payload_too_large` | Uncoil did not accept a span because it was too large (413). | Shorten very large inputs or outputs, or set `captureContent: false` (`capture_content=False`) to send spans without their content. |
-| `network` | The SDK could not reach Uncoil. The spans from that moment are dropped, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. | Check your internet connection, firewall, proxy and the `host` setting. |
+| `network` | The SDK could not reach Uncoil. From SDK 0.12.0 the spans are kept in memory and tried again for up to 10 minutes; older versions drop them. `UNCOIL_SPOOL=on` keeps them on disk for the next start. | Check your internet connection, firewall, proxy and the `host` setting. |
 | `plan_limit_reached` | Your account used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing and usage**. A lower `sampleRate` does not help here. |
 | `daily_limit_reached` | Your account used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing and usage**. |
 | `plan_limit` | Uncoil answered 402 because the plan's limit was reached. | Check usage in **Settings → Billing and usage** and upgrade the plan, or wait for the limit to reset. |
@@ -139,7 +139,7 @@ You are recording the same call through two paths, usually a wrapped provider cl
 
 ## Inputs or outputs look cut off or redacted
 
-Inputs and outputs are capped at 10,000 characters, and obvious secrets such as bearer tokens, API keys, JWTs and `password=` values are replaced with a redaction marker before they leave your process. This is intentional. A longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. If you need less in the trace, set `captureInput` or `captureOutput` to `false` on a provider wrapper, or call `observe` with `captureInput: false`.
+Inputs and outputs are capped at 10,000 characters, and obvious secrets such as bearer tokens, API keys, JWTs and `password=` values are replaced with a redaction marker before they leave your process. This is intentional. From SDK 0.12.0, a longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. If you need less in the trace, set `captureInput` or `captureOutput` to `false` on a provider wrapper, or call `observe` with `captureInput: false`.
 
 ## Still stuck
 

@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.11.0. If you have an older one, update the SDK first. npm does not move you from 0.10 to 0.11 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.12.0. If you have an older one, update the SDK first. npm does not move you from 0.11 to 0.12 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 If you come from SDK 0.10 or older, check the names of your settings before you upgrade. From 0.11.0 the SDK reads only names that start with `UNCOIL_`, such as `UNCOIL_API_KEY` and `UNCOIL_HOST`. An app that uses an older name keeps running but records nothing, and warns once with `missing_key`. A key that does not start with `uncoil_sk_` still sends, but it gives a warning and `doctor` fails on it: run `npx "@uncoil.dev/sdk" login` to get a new one.
 
@@ -258,7 +258,7 @@ For Mastra, add the exporter described in [Mastra](/docs/mastra).
 
 ## What the SDK sends
 
-Inputs and outputs are serialized, have obvious secrets removed (bearer tokens, API keys, JWTs and `password=` style values), and are capped at 10,000 characters. A longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. This is a safety net, not a guarantee: do not record anything you would not want stored. Telemetry is sent in the background, and a failed request logs a warning instead of throwing into your agent.
+Inputs and outputs are serialized, have obvious secrets removed (bearer tokens, API keys, JWTs and `password=` style values), and are capped at 10,000 characters. From SDK 0.12.0, a longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. Older versions keep only the start. This is a safety net, not a guarantee: do not record anything you would not want stored. Telemetry is sent in the background, and a failed request logs a warning instead of throwing into your agent.
 
 ## Feedback, scores and prompts
 
