@@ -33,7 +33,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 
 The Python SDK has the same commands, with a few option differences. See the Python section below.
 
-The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.11.0. If you have an older one, update the SDK first. npm does not move you from 0.10 to 0.11 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 ## Find where tracing goes with init
 
@@ -139,7 +139,7 @@ The checks are:
 | API key | A key was found and starts with `uncoil_sk_`. |
 | Region and host | The key's region matches the host. A warning when `UNCOIL_REGION` is not `eu` or `us`. |
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
-| Network | The host can be reached. |
+| Network | The host can be reached. From SDK 0.11.0, it names a proxy or sandbox that refuses the host. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
 | Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. From SDK 0.10.0, the `Your agent` line takes its place. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |

@@ -11,11 +11,11 @@ contentType: faq
 
 Most first-trace problems come down to the API key, the region, or where the run is recorded. Work through these in order.
 
-The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.11.0. If you have an older one, update the SDK first. npm does not move you from 0.10 to 0.11 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 ## The run never appears
 
-- **The key is missing.** Both SDKs warn once with `No Uncoil API key was found, so nothing will be recorded.` (`missing_key`), record nothing, and keep your app running: traced functions still run and return as usual. Set `UNCOIL_API_KEY` in the environment where the agent actually runs, not just in your shell. Both SDKs also read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in. If you started it from another folder, the file is not found. Run `npx "@uncoil.dev/sdk" login` in the right folder, or set the variable (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
+- **The key is missing.** From SDK 0.11.0 only setting names that start with `UNCOIL_` are read, so rename older ones when you upgrade. Both SDKs warn once with `No Uncoil API key was found, so nothing will be recorded.` (`missing_key`), record nothing, and keep your app running: traced functions still run and return as usual. Set `UNCOIL_API_KEY` in the environment where the agent actually runs, not just in your shell. Both SDKs also read `UNCOIL_*` lines from `.env.local`, then `.env`, in the folder the process starts in. If you started it from another folder, the file is not found. Run `npx "@uncoil.dev/sdk" login` in the right folder, or set the variable (PowerShell: `$env:UNCOIL_API_KEY="uncoil_sk_live_..."`).
 - **The key and region disagree.** A key belongs to one region, and only the EU is open today. If the configured region does not match, the client refuses to start with `Uncoil API key region mismatch`. Run `npx "@uncoil.dev/sdk" doctor`: its region line names the key's region and gives the exact fix, such as `UNCOIL_REGION=eu`. Set `region` (or the `UNCOIL_REGION` variable) to the region your project lives in. Keys without a region marker are treated as EU.
 - **Nothing ran inside a traced function.** `traceAgent` (or `@trace_agent`) creates the run. Calls made outside one are recorded as separate standalone roots, so look for many one-step traces instead of one run.
 - **A request failed quietly.** Telemetry never throws into your agent, so failures show up as an `Uncoil Warning:` line in your logs. See [SDK warning codes](#sdk-warning-codes) below. Check the log output of the process that runs the agent.
@@ -67,12 +67,12 @@ From SDK 0.9.0, a wrong key, region or host does not stop your agent. The client
 | `bad_host` | The `host` is not a valid web address. Thrown. | Use a full address such as `https://eu.cloud.uncoil.dev`, or drop `host` and set `region` to `eu` or `us`. |
 | `insecure_host` | The `host` starts with `http://`, so the API key is sent unencrypted. Spans are still sent. | Use an `https://` address. Plain `http` is only safe for local development. |
 | `payload_too_large` | Uncoil did not accept a span because it was too large (413). | Shorten very large inputs or outputs, or set `captureContent: false` (`capture_content=False`) to send spans without their content. |
-| `network` | The SDK could not reach Uncoil. The spans from that moment are dropped. | Check your internet connection, firewall, proxy and the `host` setting. |
+| `network` | The SDK could not reach Uncoil. The spans from that moment are dropped, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. | Check your internet connection, firewall, proxy and the `host` setting. |
 | `plan_limit_reached` | Your account used all spans in its monthly plan limit (429). New spans are not saved until the limit resets. | The warning says when data is saved again. To keep recording now, upgrade the plan in **Settings → Billing and usage**. A lower `sampleRate` does not help here. |
 | `daily_limit_reached` | Your account used all spans in its daily limit (429). New spans are not saved until the day resets. | Wait for the reset time in the warning, or upgrade the plan in **Settings → Billing and usage**. |
 | `plan_limit` | TypeScript only: Uncoil answered 402 because the plan's limit was reached. | Check usage in **Settings → Billing and usage** and upgrade the plan, or wait for the limit to reset. |
 | `key_paused` | TypeScript only: the Free key was paused because it kept sending far more than the plan allows (403). Python reports this as `forbidden`. See [when a Free key is paused](/docs/plans-and-limits#when-a-free-key-is-paused). | Look for a loop or lower the volume with `sampleRate`, then turn the key back on from the API keys page. |
-| `queue_full` | Too many spans are waiting to be sent, so new ones are dropped. | Check your network and the `host` setting, or lower the volume with `sampleRate` (`sample_rate`). |
+| `queue_full` | Too many spans are waiting to be sent, so new ones are dropped, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. | Check your network and the `host` setting, or lower the volume with `sampleRate` (`sample_rate`). |
 | `prompt_not_found` | TypeScript only: `getPrompt` found no version of that prompt deployed to the environment (404). Thrown. | Check the prompt name and the environment label on the Prompts page. |
 | `prompt_failed` | TypeScript only: `getPrompt` could not load the prompt for another reason. Thrown. | Try again shortly. If it keeps happening, check the status page. |
 | `server_error` | Uncoil had a problem on its side (5xx). Data from that moment may be missing. | Your app is not affected. Check the status page if it keeps happening. |
@@ -83,6 +83,8 @@ From SDK 0.9.0, a wrong key, region or host does not stop your agent. The client
 | `bad_number` | A cost, token count or timing was not a finite number of at least 0. The step is sent without a bad cost, and the trace shows **No price yet** unless Uncoil has a price for the model. | Check the cost function or the usage numbers you pass. |
 | `bad_sample_rate` | `sampleRate` (`sample_rate`) is not a number from 0 to 1. Thrown. | Use 1 to record every run, or 0.1 to record about one in ten. |
 | `bad_region` | The region is not `eu` or `us`. Thrown. | Set `region` or `UNCOIL_REGION` to `eu` or `us`. |
+| `bad_failed_when` | From SDK 0.11.0. Your `failedWhen` (`failed_when`) function raised an error or is async. The run is recorded as completed. | Pass a function that is not async and returns true, a reason or an error for a failed result. |
+| `failed_when_stream` | From SDK 0.11.0. The agent streams its answer, which `failedWhen` (`failed_when`) does not check. | Raise an error in the stream to record the run as failed. |
 | `unsent_at_exit` | From SDK 0.9.0, Python only: the program ended while spans were still waiting to be sent. | Call `uncoil.flush(timeout=None)` at the end of the script. The waiting spans are lost, unless `UNCOIL_SPOOL=on` keeps them for the next start. |
 
 ## Verify ingestion
