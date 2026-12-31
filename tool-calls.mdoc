@@ -90,6 +90,8 @@ def lookup_order(order_id: str) -> str:
     return orders.find(order_id)
 ```
 
+Skip `observe` when you register `uncoil.openai_agents_processor()`: it already records each tool call, so you would see every call twice.
+
 `observe` records every argument, including a context object the framework passes in. Add `capture_input=False` if that object holds anything private.
 
 Once tool calls are recorded, open a failed call and compare its arguments with the response to find the cause.

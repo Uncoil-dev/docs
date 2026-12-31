@@ -42,7 +42,7 @@ def answer(question: str):
 answer("Where is order A-1001?")
 ```
 
-Each call of `answer` is one trace. Wrap each tool function in `uncoil.span(..., type="tool")` to see its arguments and result as a step.
+Each call of `answer` is one trace. Put `@uncoil.observe(type="tool")` on the line under `@agent.tool_plain` (or `@agent.tool`) to see each tool's arguments and result as a step.
 
 ## What is recorded
 

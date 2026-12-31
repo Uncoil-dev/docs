@@ -61,7 +61,7 @@ A key belongs to one region. If the key and the configured region disagree, the 
 
 ## Check your setup
 
-Before you instrument anything, run the setup check from your project folder:
+Trace your agent and run it once, then run the setup check from your project folder:
 
 ```bash
 npx "@uncoil.dev/sdk" doctor
@@ -77,7 +77,7 @@ It reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from your environme
 - `OpenTelemetry exporter`: only when `OTEL_EXPORTER_OTLP_*` variables would not reach Uncoil.
 - `Network`: the Uncoil host can be reached.
 - `Project`: the project your traces will land in, when the server reports it.
-- `Recent traces`: whether a trace arrived with this key in the last 24 hours, when the server reports it.
+- `Recent traces`, before SDK 0.10.0: whether a trace arrived with this key in the last 24 hours, when the server reports it.
 - `Test trace`: one trace named "Uncoil setup check" was accepted. This does not show that your own agent is traced.
 - `Your agent`, from SDK 0.10.0: a run from the agent in this folder arrived in the last hour. Before that version, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
 
@@ -330,8 +330,6 @@ Model, tokens, cost, time and status are always recorded. Prompts and answers of
 Images in prompts are not sent unless you turn it on, and the trace shows a short note where the image was. Set `UNCOIL_CAPTURE_IMAGES=true` or `captureImages: true` to see them in the trace viewer. This needs SDK 0.9.0 or newer. Inline images in OpenAI, Anthropic and Gemini `inlineData` message parts are then sent as attachments (up to 4 per step, 150 KB each); larger ones are left out and only their size is recorded, and web addresses are kept as links and never loaded by the viewer. Text redaction cannot clean pixels. With content capture off no images are sent.
 
 When a run wrapped in `traceAgent` ends in an interactive terminal, the SDK prints a link to it: `Uncoil: run done -> https://…`, or `Uncoil: run failed at step "..." -> https://…` on failure. Both are off in production; set `failureLinks: true` or `false` to choose, or `UNCOIL_RUN_LINKS=0` to silence only the passing-run line. The passing-run line needs SDK 0.9.0 or newer.
-
-When a run wrapped in `traceAgent` fails, the SDK prints a link to it: `Uncoil: run failed at step "..." -> https://…`. This is off in production; set `failureLinks: true` or `false` to choose.
 
 ## Send spans before the process ends
 

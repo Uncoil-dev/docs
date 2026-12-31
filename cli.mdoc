@@ -25,7 +25,7 @@ After you install the package, the same tool is available as `uncoil` (also as `
 | --- | --- |
 | `init` | `--write`, `--json`, `-h` |
 | `login` | `--region`, `--new`, `--no-browser`, `--env-file`, `--host`, `--json`, `-h` |
-| `doctor` | `--key`, `--region`, `--host`, `--no-send`, `--json`, `-h` |
+| `doctor` | `--key`, `--region`, `--host`, `--agent`, `--no-send`, `--json`, `-h` |
 | `topics` | `--key`, `--region`, `--host`, `--json`, `-h` |
 | `status` | `--key`, `--region`, `--host`, `--json`, `-h` |
 | `open [runId]` | `--print`, `--region`, `--host`, `-h` |
@@ -107,7 +107,7 @@ To keep the two computers' runs apart, give the second computer its own project 
 
 ## Check your setup with doctor
 
-`doctor` runs its checks in order and stops at the first one that fails. It reads `.env.local` and `.env` in the current folder, but values already in your environment win.
+Run your agent once before `doctor`, so it can find that run. `doctor` runs its checks in order and stops at the first one that fails. It reads `.env.local` and `.env` in the current folder, but values already in your environment win.
 
 ```bash
 npx "@uncoil.dev/sdk" doctor
@@ -116,14 +116,17 @@ npx "@uncoil.dev/sdk" doctor
 ```text
 Uncoil setup check
 
-✓ Runtime: Node 22.11.0
-✓ API key: Found uncoil_sk_live_e…ab12
+✓ Runtime: Node 22.24.0
+✓ SDK: @uncoil.dev/sdk 0.10.1
+✓ Model libraries: Found openai; not found: @anthropic-ai/sdk, @langchain/core, ai.
+✓ API key: Found a key for the EU region.
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
 ✓ Project: Traces will land in: Support agent
-✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
+✓ Test trace: Accepted. Open it: https://eu.cloud.uncoil.dev/dashboard/…/runs/doctor_…
+✓ Your agent: Newest run: "support-agent", just now, 3 steps. Check that this is the run you just made.
 
-All good. Your setup is ready to send traces.
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `npx "@uncoil.dev/sdk" doctor --agent "my-agent"`.
 ```
 
 The checks are:
@@ -140,6 +143,7 @@ The checks are:
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
 | Recent traces | Whether a trace arrived with this key in the last 24 hours. A warning when none has, so a silent app shows up before the test trace. Only shows when the server reports it. From SDK 0.10.0, the `Your agent` line takes its place. |
 | Test trace | One trace named "Uncoil setup check" was accepted. This proves the key and connection, not that your agent is traced. |
+| Your agent | From SDK 0.10.0: a run from your agent arrived in the last hour. See [Check your own agent's run](#check-your-own-agents-run). |
 
 A marker shows each result: `✓` passed, `!` warning, `✗` failed, `-` skipped. Failed checks and warnings add a `Fix:` line. A failed check stops the run; a warning does not, and does not change the exit code.
 
@@ -214,7 +218,7 @@ The Python SDK installs an `uncoil` command with the same commands as the TypeSc
 
 | Command | What it does | Options |
 | --- | --- | --- |
-| `uncoil doctor` | Checks your setup and sends one test trace. | `--key`, `--region`, `--host`, `--no-send`, `--json` |
+| `uncoil doctor` | Checks your setup, sends one test trace and looks for your agent's run. | `--key`, `--region`, `--host`, `--agent`, `--no-send`, `--json` |
 | `uncoil topics` | Lists your project's topics. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil status` | Shows the project, key prefix and host in use, and whether the host accepts the key. | `--key`, `--region`, `--host`, `--json` |
 | `uncoil tail` | Prints runs from the last hour, then each new run as it arrives. Ctrl+C stops. | `--key`, `--region`, `--host`, `--json` |

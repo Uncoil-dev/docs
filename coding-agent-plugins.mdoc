@@ -47,9 +47,11 @@ curl -fsSL https://raw.githubusercontent.com/Uncoil-dev/skill/main/opencode/unco
 export UNCOIL_API_KEY="uncoil_sk_live_..."
 ```
 
-On Windows PowerShell, set the key with:
+On Windows PowerShell:
 
 ```powershell
+mkdir -Force "$HOME\.config\opencode\plugins"
+curl.exe -fsSL https://raw.githubusercontent.com/Uncoil-dev/skill/main/opencode/uncoil.js -o "$HOME\.config\opencode\plugins\uncoil.js"
 $env:UNCOIL_API_KEY="uncoil_sk_live_..."
 ```
 

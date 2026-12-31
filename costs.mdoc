@@ -72,13 +72,11 @@ From SDK 0.9.0: if your cost function returns NaN or Infinity, which often means
 
 Cached input tokens are priced at cache rates. When a step says how many input tokens were read from or written to the provider's prompt cache, list prices charge cache reads at the provider's cached-input price. Cache writes cost 1.25 times the input price on Anthropic models and on OpenAI models from GPT-5.6 on, and the normal input price elsewhere. Writes kept longer cost more when the provider's usage says how many there were: 2 times the input price for 1 hour at Anthropic, 2.5 times for 12 hours at OpenAI. The wrappers, the Claude Code plugin and OpenTelemetry spans (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_creation.input_tokens`) send these counts for you. Your project's own prices charge cached tokens at the cache prices you saved, or at your input price where you left them blank. If a step does not report cache writes, they are priced as normal input: Uncoil does not estimate them.
 
-Claude calls in fast mode cost twice the list price, cached tokens included, as Anthropic charges. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
+On Claude models with a published fast mode price, such as Claude Opus 5.6, a fast call costs twice the list price, cached tokens included. On other Claude models a fast call shows **No price yet** unless you send its cost or save your own price. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
 
 ### Amazon Bedrock prices
 
 Amazon Bedrock model ids that start with `global.` are priced at the provider's list price. Ids for one region or a group of regions (such as `eu.` or `us.`) cost 10% more for OpenAI models and for Claude 4.5 and newer, as AWS lists them. Other Bedrock ids, such as `eu.amazon.nova-pro-v1:0` and the GovCloud ids, get the price the LiteLLM list has for that exact id. Without one they get no price, so add your own under **Model prices**.
-
-On Claude models with a published fast mode price, such as Claude Opus 5.6, a fast call costs twice the list price, cached tokens included. On other Claude models a fast call shows **No price yet** unless you send its cost or save your own price. Uncoil knows a call was fast when the step holds Anthropic's usage object, which the Anthropic wrappers, the Claude Code plugin and the gateway read. OpenTelemetry spans and the Vercel AI SDK integration do not carry it, so fast calls from there keep the normal rate.
 
 ### See the token split and cache hits
 
