@@ -16,9 +16,9 @@ Parts marked SDK 0.9.0 need that version or newer. If you have an older one, upd
 
 ## Compare the tries of a step
 
-To see what each try of a check costs, record the check as a step with `observe` or `span` and make its model calls inside it. On the run page, each try then shows the cost of everything inside it and its share of the run, such as `$0.0016 inside · 28%`. A `+` after the amount means that a call inside has no price.
+To see what each try of a check costs, record the check as a step with `observe` or `span` and make its model calls inside it. On the run page, each try then shows the cost of everything inside it and its share of the run, such as `$0.00160 inside · 28%`. A `+` after the amount means that a call inside has no price.
 
-The Costs page counts model calls under the model's name, so a step like this shows $0 in its Tool list.
+On the Costs page, open the Tool list to see what a check costs over all its tries and runs, such as `$0.0240 inside`. The total already has that money through the model calls, so don't add the two together.
 
 ## Group cost by a metadata key
 
