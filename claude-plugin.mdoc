@@ -31,9 +31,7 @@ The plugin also registers the trace server. It reads the project key from `UNCOI
 
 ## Install in Cursor
 
-Open **Customize** in the Cursor sidebar, find the Uncoil plugin and select **Install**. On a Teams or Enterprise plan, an admin can instead import `Uncoil-dev/skill` as a team marketplace under **Dashboard, Plugins & MCPs, Import from Repo**.
-
-To try it locally, clone the repository, bundle the plugin into Cursor's local plugin folder and reload the window:
+The plugin is not in Cursor's public marketplace yet, so searching for it in Cursor finds nothing. Install it from our repository instead. Clone it, bundle the plugin into Cursor's local plugin folder and reload the window:
 
 ```bash
 git clone https://github.com/Uncoil-dev/skill
@@ -41,6 +39,8 @@ node skill/scripts/bundle.mjs ~/.cursor/plugins/local/uncoil
 ```
 
 Then run **Developer: Reload Window** and check that the skills and the `uncoil-docs` server show up in **Customize**.
+
+On a Teams or Enterprise plan, an admin can import `Uncoil-dev/skill` for everyone as a team marketplace under **Dashboard, Plugins & MCPs, Import from Repo**.
 
 ## Install in Antigravity
 
