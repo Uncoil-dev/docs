@@ -106,6 +106,12 @@ What stays:
 - Backups, until the oldest copy is deleted after 14 days.
 - Downloads you made earlier, and emails, Slack messages and webhooks already sent. Delete those where they arrived.
 
+## Delete one run
+
+Project admins can delete a single run from its own page. Open the run, select **More**, then **Delete run**. The box shows how many steps will go. Type `DELETE` to confirm.
+
+The run goes from the same places as in the list above, and the same copies stay: dataset and experiment rows, downloads, messages already sent, and backups for up to 14 days. If the deletion does not finish, the box says so: confirm again to delete the rest. It cannot be undone.
+
 ## Handle exported files carefully
 
 Exports contain the same inputs, outputs, and metadata the dashboard shows, with whatever [redaction](/docs/redaction) was applied at ingestion. Store them with the same access rules as live trace data, and record the export date so later copies can be compared.
