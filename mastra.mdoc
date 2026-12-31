@@ -38,7 +38,7 @@ export const mastra = new Mastra({
   agents: { support }, // your own agents
   observability: new Observability({
     configs: {
-      default: { serviceName: "my-app", exporters: [new UncoilMastraExporter() as never] },
+      default: { serviceName: "my-app", exporters: [new UncoilMastraExporter({ name: "my-app" }) as never] },
     },
   }),
 });
