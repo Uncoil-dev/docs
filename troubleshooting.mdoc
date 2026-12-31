@@ -27,6 +27,12 @@ The newest version today is 0.11.0. If you have an older one, update the SDK fir
   - Python: `uncoil.flush()` waits up to 10 seconds by default for every client (`client.flush()` waits for one) and returns `False` if spans were still waiting. Spans still queued when the program exits get up to two seconds to send. From SDK 0.9.0 they get up to 5 seconds, or until Uncoil accepts nothing for two seconds. A script with many hundreds of quick steps can still run out of time. It then prints how many were left (`unsent_at_exit`), and those are lost, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. To wait for all of them, end the script with `uncoil.flush(timeout=None)`. Up to 1,000 spans can wait at once; past that, new spans are dropped and reported once with the code `queue_full`.
 - **The run was sampled out.** See the next section.
 
+## Uncoil cannot be reached for a while
+
+SDK versions after 0.11.0 keep unsent steps in memory (up to 1,000) and try again for up to 10 minutes, so the missing steps show up once the connection is back. Your agent does not wait for this. Older versions try once more and then drop the step, so an outage of more than a few seconds leaves holes in a run.
+
+A program that ends before the connection is back loses the steps it could not send, unless `UNCOIL_SPOOL=on` keeps them on disk for the next start. After a minute without a connection, `flush()` returns `false` (`False` in Python) at once, whatever its timeout.
+
 ## A run over the per-minute limit
 
 Free projects can send 300 spans a minute and paid projects 6,000. When a run records more than that, SDK 0.9.0 and newer keep the rest (up to 1,000) and send them when the minute is over, so the last steps can show up a minute or two late. Update the SDK if steps go missing instead: older versions dropped them.
