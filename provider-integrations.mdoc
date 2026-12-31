@@ -164,6 +164,14 @@ Supported calls:
 - LangGraph graph, node, tool and model callbacks, with parent relationships preserved.
 - OpenAI Agents SDK agent, function tool, handoff, generation and response spans, with token usage.
 
+### When a call is retried
+
+A retry in your own code is a new call, so each try is its own step with its own tokens and cost.
+
+The OpenAI and Anthropic libraries also retry by themselves after a timeout, a rate limit or a server error, twice unless you change it. Those tries are one step: its time covers all of them, and its tokens and cost are those of the reply you got. A provider may still bill a try that timed out, and Uncoil cannot see that.
+
+To get a step for every try, turn the library's own retries off with `max_retries=0` in Python or `maxRetries: 0` in TypeScript, and retry in your code. A failed try then shows its error, without a cost.
+
 ## How runs and parents are decided
 
 Calls made inside `traceAgent` or `span` (TypeScript), or `trace_agent` or `span` (Python), join that run under the current step. A standalone call outside any run gets its own completed root, so unrelated requests never share one run.
