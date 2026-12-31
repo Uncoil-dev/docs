@@ -131,7 +131,7 @@ You are recording the same call through two paths, usually a wrapped provider cl
 
 ## Inputs or outputs look cut off or redacted
 
-Inputs and outputs are capped at 10,000 characters, and obvious secrets such as bearer tokens, API keys, JWTs and `password=` values are replaced with a redaction marker before they leave your process. This is intentional. If you need less in the trace, set `captureInput` or `captureOutput` to `false` on a provider wrapper, or call `observe` with `captureInput: false`.
+Inputs and outputs are capped at 10,000 characters, and obvious secrets such as bearer tokens, API keys, JWTs and `password=` values are replaced with a redaction marker before they leave your process. This is intentional. A longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. If you need less in the trace, set `captureInput` or `captureOutput` to `false` on a provider wrapper, or call `observe` with `captureInput: false`.
 
 ## Still stuck
 
