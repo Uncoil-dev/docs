@@ -99,12 +99,14 @@ import uncoil
 
 @uncoil.trace_agent(name="support-agent", environment="development", release="quickstart")
 def answer(question: str):
-    with uncoil.span("search-docs", type="tool", input=question):
+    with uncoil.span("search-docs", type="tool", input=question) as step:
         docs = search_docs(question)
+        step.set_output(docs)
 
     with uncoil.span("chat", type="llm", input=question) as step:
         reply = call_model(question, docs)
         step.set(model="your-model-id", input_tokens=reply.usage.input, output_tokens=reply.usage.output)
+        step.set_output(reply.text)
     return reply.text
 
 answer("Where is my order?")
@@ -114,15 +116,15 @@ Replace `searchDocs` and `callModel` (`search_docs` and `call_model` in Python) 
 
 ## 4. Verify the result
 
-First run the setup check from the folder where your agent runs. It checks your API key, region and network, then sends one test trace.
+Run your agent once. Then run the setup check from the same folder. It checks your API key, region and network, sends one test trace, and looks for the run your agent just made.
 
 ```bash
 npx "@uncoil.dev/sdk" doctor
 ```
 
-In Python, run `uncoil doctor` instead. A passing check marks each line with ✓ and ends with `All good. Your setup is ready to send traces.` If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
+In Python, run `uncoil doctor` instead. A passing check marks each line with ✓, and the `Your agent` line names your run. If you run it before your agent, that line shows ✗. If a check fails, it stops there and prints a `Fix:` line. See [CLI workflows](/docs/cli) for every check and option.
 
-Then run your agent once, open the project dashboard and select the newest run. The test trace is there too, named "Uncoil setup check". It is not from your agent. From SDK 0.10.0, run your agent before the setup check: it then also looks for the run your agent made, and passes only when it is there. A healthy first trace has:
+Now open the project dashboard and select your agent's run. The test trace is there too, named "Uncoil setup check". It is not from your agent. A healthy first trace has:
 
 - a root run named after your agent,
 - one child span per `span` you recorded, in the order they ran,

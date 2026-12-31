@@ -61,26 +61,27 @@ Each call of the decorated function is one trace. A key belongs to one region (o
 
 ## Check your setup
 
-The package installs a setup check. Run it in the environment where your agent runs:
+The package installs a setup check. Run your agent once, then run the check in the same folder:
 
 ```bash
 uncoil doctor
 ```
 
-`python -m uncoil doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`. It stops at the first check that fails.
+`python -m uncoil doctor` does the same. It checks the Python runtime and SDK version, the API key, the region and host, and the network, shows which project the key sends to, then sends one test trace named "Uncoil setup check", tagged `uncoil-doctor`, and looks for a run from your agent. It stops at the first check that fails.
 
 ```text
 Uncoil setup check
 
 ✓ Runtime: Python 3.12.4
-✓ SDK: uncoil-sdk 0.7.0
-✓ API key: Found uncoil_sk_live_e…a1b2
+✓ SDK: uncoil-sdk 0.10.1
+✓ API key: Found a key for the EU region.
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).
 ✓ Project: Traces will land in: support-bot
-✓ Test trace: Accepted. Look for "Uncoil setup check" (run doctor_…) in your dashboard.
+✓ Test trace: Accepted. Open it: https://eu.cloud.uncoil.dev/dashboard/…/runs/doctor_…
+✓ Your agent: Newest run: "support-agent", just now, 3 steps. Check that this is the run you just made.
 
-All good. Your setup is ready to send traces.
+Confirmed for the run named above, and only for that run. If your agent has another name, check it with `uncoil doctor --agent "my-agent"`.
 ```
 
 Each line starts with a mark:
@@ -89,7 +90,7 @@ Each line starts with a mark:
 - `✗`: the check failed. A `Fix:` line below it says what to change, and the output ends with `Something needs fixing; see the Fix lines above.`
 - `-`: the check was skipped, for example the test trace with `--no-send`.
 
-The test trace does not show that your own agent is traced. From SDK 0.10.0 the check also looks for a run from your agent, and fails until one is there. Before that, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
+The test trace does not show that your own agent is traced. The `Your agent` line does, from SDK 0.10.0, and it fails until a run from your agent is there. In an older SDK, confirm the run yourself. See [Check your own agent's run](/docs/cli#check-your-own-agents-run).
 
 The check reads `UNCOIL_API_KEY`, `UNCOIL_REGION` and `UNCOIL_HOST` from the environment. When `UNCOIL_API_KEY` is unset, it also reads `UNCOIL_*` lines from `.env.local`, then `.env`, in the current folder; values already in the environment win. `uncoil-doctor` and `python -m uncoil doctor` run the same check. Override the defaults with `--key`, `--region eu` (the only region open today), and `--host`.
 

@@ -29,8 +29,7 @@ npx "@uncoil.dev/sdk" mcp install --client claude-code
 To set it up by hand in Claude Code, add the server once:
 
 ```bash
-claude mcp add --transport http uncoil-traces https://www.uncoil.dev/api/mcp \
-  --header "Authorization: Bearer uncoil_sk_live_..."
+claude mcp add --transport http uncoil-traces https://www.uncoil.dev/api/mcp --header "Authorization: Bearer uncoil_sk_live_..."
 ```
 
 In Cursor, add it to `.cursor/mcp.json`:

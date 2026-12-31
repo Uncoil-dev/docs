@@ -54,10 +54,10 @@ This setup was tested with LiveKit Agents 1.9.6 for Python.
 
 ## Set it up in Node
 
-Add the two OpenTelemetry packages:
+Add the two OpenTelemetry packages. These versions fit LiveKit Agents 1.12.1 for Node; newer ones can stop with an `ERESOLVE` error:
 
 ```bash
-npm install @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-proto
+npm install "@opentelemetry/sdk-trace-node@^2.8.0" "@opentelemetry/exporter-trace-otlp-proto@^0.220.0"
 ```
 
 Then set the tracer at the start of your entry function:
