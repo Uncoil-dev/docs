@@ -258,7 +258,7 @@ For Mastra, add the exporter described in [Mastra](/docs/mastra).
 
 ## What the SDK sends
 
-Inputs and outputs are serialized, have obvious secrets removed (bearer tokens, API keys, JWTs and `password=` style values), and are capped at 10,000 characters. This is a safety net, not a guarantee: do not record anything you would not want stored. Telemetry is sent in the background, and a failed request logs a warning instead of throwing into your agent.
+Inputs and outputs are serialized, have obvious secrets removed (bearer tokens, API keys, JWTs and `password=` style values), and are capped at 10,000 characters. A longer text keeps its start and its end, with a note in between that says how much was left out. A long prompt keeps its first message, the newest question and the last messages that fit. This is a safety net, not a guarantee: do not record anything you would not want stored. Telemetry is sent in the background, and a failed request logs a warning instead of throwing into your agent.
 
 ## Feedback, scores and prompts
 
