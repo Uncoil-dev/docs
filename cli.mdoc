@@ -117,7 +117,7 @@ npx "@uncoil.dev/sdk" doctor
 Uncoil setup check
 
 ✓ Runtime: Node 22.24.0
-✓ SDK: @uncoil.dev/sdk 0.10.1
+✓ SDK: @uncoil.dev/sdk 0.11.0
 ✓ Model libraries: Found openai; not found: @anthropic-ai/sdk, @langchain/core, ai.
 ✓ API key: Found a key for the EU region.
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
@@ -137,7 +137,7 @@ The checks are:
 | SDK | The installed `@uncoil.dev/sdk` version. |
 | Model libraries | Which of `openai`, `@anthropic-ai/sdk`, `@langchain/core` and `ai` the project has installed. A warning when none are found. |
 | API key | A key was found and starts with `uncoil_sk_`. |
-| Region and host | The key's region matches the host. A warning when `UNCOIL_REGION` is not `eu` or `us`. |
+| Region and host | The key's region matches the host. Fails when `UNCOIL_REGION` is not `eu` or `us`, because the SDK then records nothing. |
 | OpenTelemetry exporter | Only shows when `OTEL_EXPORTER_OTLP_*` variables are set in a way that would not reach Uncoil. Always a warning. |
 | Network | The host can be reached. From SDK 0.11.0, it names a proxy or sandbox that refuses the host. |
 | Project | The project your traces will land in. Only shows when the server can say which project the key belongs to. |
@@ -346,7 +346,7 @@ Importing the same `gateway-json`, `portkey-json`, `langfuse-json`, `langsmith-j
 ## Common errors
 
 - **No API key was found.** Set `UNCOIL_API_KEY`, pass `--key`, or run `login`.
-- **The key does not look like an Uncoil key.** Keys start with `uncoil_sk_`. Copy the key again from the API keys page.
+- **The key does not look like an Uncoil key.** Keys start with `uncoil_sk_`. Check that another service's key was not pasted by mistake. If yours is an older Uncoil key, run `login` to save a new one: the API keys page shows saved keys shortened, so they can't be copied from there.
 - **The host is not a valid web address.** Use a full address with `https://`, or drop `--host` and use `--region`.
 - **The key belongs to one region, but the host points at another.** Only the EU region is open today, so pass `--region eu`, and unset `UNCOIL_HOST` if it points somewhere else.
 - **Could not reach the host.** Check your connection, firewall and `--host`. Node's `fetch` does not use `HTTPS_PROXY` on its own, so a proxy may block the request.
