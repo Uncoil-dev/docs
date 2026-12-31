@@ -41,10 +41,10 @@ for await (const event of stream) {
 }
 ```
 
-For LangGraph, pass one reusable handler in the invocation config:
+For LangGraph, and for `createAgent` from LangChain, pass one reusable handler in the invocation config. `name` is the name of the run:
 
 ```ts
-await graph.invoke(input, { callbacks: [new UncoilLangGraphHandler()] });
+await graph.invoke(input, { callbacks: [new UncoilLangGraphHandler({ name: "my-agent" })] });
 ```
 
 The LangGraph handler records the whole run on its own. Do not also call `init()` or wrap the model client, or each model call is recorded twice.
@@ -113,8 +113,10 @@ with anthropic.messages.stream(
     for text in stream.text_stream:
         print(text, end="")
 
-graph.invoke(inputs, config={"callbacks": [uncoil.langgraph_callback()]})
+graph.invoke(inputs, config={"callbacks": [uncoil.langgraph_callback(name="my-agent")]})
 ```
+
+The same callback records an agent made with `create_agent` from LangChain. If `ChatOpenAI` streams and has a custom `base_url`, LangChain leaves the token counts out and the run has no cost. Add `stream_usage=True` to `ChatOpenAI` to get them.
 
 For the OpenAI Agents SDK, install `uncoil-sdk[openai-agents]` and register one tracing processor at startup. Each Agents SDK trace becomes one run, with its agents, function tools, handoffs and model calls as steps:
 
