@@ -18,7 +18,7 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 
 | Type | What it means | How it's decided |
 |---|---|---|
-| Stopped by a limit | The [Spend Guard](/docs/spend-guard) stopped the run at its cost cap, or the kill switch stopped it. | The run's `guard_stop` step |
+| Stopped by a limit | The [Spend Guard](/docs/spend-guard) stopped the run at its cost cap, the kill switch stopped it, or the agent reached the step limit you set. | The run's `guard_stop` step, or a `StepLimitError` |
 | Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls (5 in a run that raised no error, since reading the same thing a few times can be on purpose). Calls whose results change (polling, paging) don't count. |
 | Timed out | A step or the run ran out of time. | A timed-out step, or an error that says timeout or deadline |
 | Model call failed | The request to the model failed: rate limit, overload, context too long, bad key or a server error. | The first failing step is a model call |
