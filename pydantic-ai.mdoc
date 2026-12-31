@@ -42,7 +42,9 @@ def answer(question: str):
 answer("Where is order A-1001?")
 ```
 
-Each call of `answer` is one trace. Put `@uncoil.observe(type="tool")` on the line under `@agent.tool_plain` (or `@agent.tool`) to see each tool's arguments and result as a step.
+Each call of `answer` is one trace. To see a tool's arguments and result as a step, put `@uncoil.observe(type="tool")` on the line under `@agent.tool_plain`.
+
+Under `@agent.tool`, use `@uncoil.observe(type="tool", capture_input=False)`. Those tools get a `RunContext` as their first argument, and `observe` would record all of it, including your `deps` object and the user's prompt. With `capture_input=False` the step shows the result but no arguments.
 
 ## What is recorded
 
