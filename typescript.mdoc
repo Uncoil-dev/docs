@@ -11,7 +11,9 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.10.1. If you have an older one, update the SDK first. npm does not move you from 0.9 to 0.10 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.11.0. If you have an older one, update the SDK first. npm does not move you from 0.10 to 0.11 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+
+If you come from SDK 0.10 or older, check the names of your settings before you upgrade. From 0.11.0 the SDK reads only names that start with `UNCOIL_`, such as `UNCOIL_API_KEY` and `UNCOIL_HOST`. An app that uses an older name keeps running but records nothing, and warns once with `missing_key`. A key that does not start with `uncoil_sk_` still sends, but it gives a warning and `doctor` fails on it: run `npx "@uncoil.dev/sdk" login` to get a new one.
 
 ## Install and configure
 
@@ -125,7 +127,7 @@ export const answer = traceAgent(async (question: string) => {
 
 `type` is one of `agent`, `llm`, `tool`, `retrieval` or `span`. A step ends when its function settles. Its return value becomes the output unless you call `step.setOutput(value)` first. If the function throws, the error type and message are recorded and the error is rethrown unchanged.
 
-`step.set` records what the step measured: `model`, `inputTokens`, `outputTokens` and `costUsd`. Any other key you pass is stored as metadata on the span.
+`step.set` records what the step measured: `model`, `inputTokens`, `outputTokens` and `costUsd`. Any other key you pass is stored as metadata on the span. From SDK 0.11.0 you can also pass them together, as `metadata: { index: "docs" }`. Older versions store that one level too deep, under `metadata.metadata`.
 
 ## Trace an agent that streams
 
@@ -182,6 +184,18 @@ If the inner agent fails and the outer one carries on, the inner step shows the 
 These calls stay runs of their own: an inner agent that names a session or user that is not the run's, one that uses another API key, and one that starts after the outer agent has ended.
 
 When you upgrade from SDK 0.9.0 or older, set `separateRun: true` on the inner agents of traced batch scripts, queue workers and background jobs in the same change. Older versions do not know this option, and TypeScript reports it as an error. Without it, a whole batch is one run, a worker that never returns never completes its run, and a job still going when the outer agent returns adds its steps to a finished run. Expect fewer runs, and the outer agent's name in views by agent.
+
+## Mark a returned failure as failed
+
+A run counts as failed when an error leaves the traced function. If your agent catches its errors and returns them, the run looks fine. From SDK 0.11.0, say what a failed result looks like with `failedWhen`:
+
+```ts
+const agent = traceAgent(refundOrder, {
+  failedWhen: (result) => result.status === "failed" && (result.error || true),
+});
+```
+
+Return `true`, a reason or an `Error` for a failure, and anything falsy for a good result. An empty reason counts as good, which is why the example ends with `|| true`. Your caller gets the same result as before, and the run shows the reason. Streamed answers are not checked: throw in the stream instead.
 
 ## Stop runaway loops
 
