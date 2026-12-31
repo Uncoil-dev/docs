@@ -72,6 +72,8 @@ Slow and Costly are greyed out when the current results have no latency or price
 
 ## Reading a trace in the dashboard
 
+The **Asked** line under the run's numbers shows what the agent was asked. It uses the run's own input when that was sent. If not, it shows the newest user message in the first model step, and says so. The link beside it opens the step the text comes from. A run sent without its text says that instead.
+
 1. Start at the root and confirm the session, user, environment and release.
 2. Follow the waterfall to the slowest or failed child span. In the Timeline view, the Critical path toggle underlines the steps that set the run's duration and dims the rest, so you can see which step is worth speeding up.
 3. Open the input and output at the step where behavior changed.
