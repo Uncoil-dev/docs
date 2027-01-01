@@ -89,7 +89,7 @@ export const answer = traceAgent(
   { name: "support-agent", environment: "development", release: "quickstart" },
 );
 
-await answer("Where is my order?");
+answer("Where is my order?").then(console.log);
 ```
 
 In Python, the same run looks like this:
