@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.12.1. If you have an older one, update the SDK first. npm does not move you from 0.11 to 0.12 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.13.0. If you have an older one, update the SDK first. npm does not move you from 0.12 to 0.13 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 If you come from SDK 0.10 or older, check the names of your settings before you upgrade. From 0.11.0 the SDK reads only names that start with `UNCOIL_`, such as `UNCOIL_API_KEY` and `UNCOIL_HOST`. An app that uses an older name keeps running but records nothing, and warns once with `missing_key`. A key that does not start with `uncoil_sk_` still sends, but it gives a warning and `doctor` fails on it: run `npx "@uncoil.dev/sdk" login` to get a new one.
 
