@@ -34,7 +34,7 @@ Web servers such as FastAPI, Express and Next.js trace every request. A request 
 
 When the exporter leaves out prompts and results, the trace view shows "Content not recorded" for that text. Model, tokens and cost are still shown.
 
-A framework and the model client under it can both report the same call, for example Pydantic AI together with the OpenAI instrumentation. Two spans from different instrumentations in one trace count as one call when they have the same token counts and the same `gen_ai.response.id`. If an id is missing, they count as one when one sits directly inside the other, or when they sit side by side for the same model and one ran within the time of the other. The spans can arrive in one export or up to an hour apart. The second report shows no tokens or cost, and is left out when it has no text and no other step inside it. Spans with different token counts are counted as two calls.
+A framework and the model client under it can both report the same call, for example Pydantic AI together with the OpenAI instrumentation. Two spans from different instrumentations in one trace count as one call when they have the same `gen_ai.response.id`. If an id is missing, they count as one when their token counts match and one sits directly inside the other, or they sit side by side for the same model and one ran within the time of the other. The spans can arrive in one export or up to an hour apart. The second report shows no tokens or cost, and is left out when it has no text and no other step inside it. Without a shared id, spans with different token counts are counted as two calls.
 
 The `anthropic` Python library has tracing of its own. If you also use OpenLLMetry, set `ANTHROPIC_OPEN_TELEMETRY=false` so each Claude call is reported once.
 
@@ -80,9 +80,9 @@ The rest comes from the span itself:
 - **Run:** spans with the same trace id form one run, unless `ai.run.id` is set.
 - **Parent:** `parentSpanId` nests spans, and the span name becomes the trace name when no trace name attribute is set.
 - **Timing:** the start time is the span time, and end minus start is the latency.
-- **Errors:** a span with status `ERROR` is recorded with the error type `otel_error`, and its status message becomes the error message and, when no output attribute is set, the output.
+- **Errors:** a span with status `ERROR` is recorded with the type from its exception event or `error.type`, or else `otel_error`. Its status message becomes the error message. Without one, the exception message is used, then the error type and the HTTP status. The same text becomes the output when no output attribute is set.
 - **Span type:** when none of the span type attributes is set, a `CLIENT` span is recorded as `llm_call`, and other kinds keep their kind name, such as `internal`. Set `ai.span.type` to `llm_call` or `tool_call` to be explicit.
-- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model, except on a failed step that is not a model call. In a [LiveKit](/docs/livekit) or [Pipecat](/docs/pipecat) voice call only model requests get one.
+- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. A step that names no model shows none. Only a failed model call without a model name shows `service.name` in its place.
 
 ## Voice platforms
 
