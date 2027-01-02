@@ -46,7 +46,7 @@ export const mastra = new Mastra({
 
 The current SDK types do not match Mastra's exporter type, so TypeScript needs the `as never`. Leave it out in plain JavaScript.
 
-Call the agent through the `mastra` object, for example `mastra.getAgent("support").generate("Hello")`. An agent you call on its own does not go through the exporter. Leave out `traceAgent` and `traceTools` for the same agent, or its steps are recorded twice.
+Call the agent through the `mastra` object, for example `mastra.getAgent("support").generate("Hello")`. An agent you call on its own does not go through the exporter. Leave out `traceTools` for the same agent, or its tool calls are recorded twice. You only need `traceAgent` around the call to set a [Spend Guard](/docs/spend-guard#mastra) limit: the exporter's steps then join that run.
 
 The exporter reads `UNCOIL_API_KEY` like the rest of the SDK. Pass `{ client }` to use a custom `UncoilClient`.
 
