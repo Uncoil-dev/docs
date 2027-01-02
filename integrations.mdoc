@@ -23,12 +23,14 @@ Send traces to `/api/otel` on the host of your key's region: `https://eu.cloud.u
 
 A span with no input, no output and no error status is skipped, with these exceptions:
 
-- The first span of a trace is always kept, because it closes the run.
+- The first span of a trace is kept, because it closes the run. Traces with only web server spans are the exception, see below.
 - Model calls are kept when the span names its model and has a token count.
 - Tool calls and agents are kept when `gen_ai.operation.name` is `execute_tool` or `invoke_agent`.
 - Every step of a session sent with `jas export` from jas-agent is kept, with or without `--content`.
 
 For anything else you want to see, set an input or output attribute.
+
+Web servers such as FastAPI, Express and Next.js trace every request. A request without an agent, model or tool step makes no run and does not count toward your plan, unless it failed or called another service. When an agent goes on after the response was sent, its steps are joined to the request if they arrive within an hour. A run inside a request is named after its agent when the agent has a name. Set `uncoil.trace.name` on the request's span to choose the name yourself.
 
 When the exporter leaves out prompts and results, the trace view shows "Content not recorded" for that text. Model, tokens and cost are still shown.
 
@@ -78,7 +80,7 @@ The rest comes from the span itself:
 - **Timing:** the start time is the span time, and end minus start is the latency.
 - **Errors:** a span with status `ERROR` is recorded with the error type `otel_error`, and its status message becomes the error message and, when no output attribute is set, the output.
 - **Span type:** when none of the span type attributes is set, a `CLIENT` span is recorded as `llm_call`, and other kinds keep their kind name, such as `internal`. Set `ai.span.type` to `llm_call` or `tool_call` to be explicit.
-- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model. In a [LiveKit](/docs/livekit) or [Pipecat](/docs/pipecat) voice call only model requests get one.
+- **Resource:** `session.id`, `enduser.id`, `deployment.environment.name` and `service.version` on the resource apply to every span that does not set its own. When no model attribute is set, `service.name` is used as the model, except on a failed step that is not a model call. In a [LiveKit](/docs/livekit) or [Pipecat](/docs/pipecat) voice call only model requests get one.
 
 ## Voice platforms
 
