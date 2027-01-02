@@ -25,6 +25,8 @@ A run can hit an error and still finish. When one attempt fails and a retry insi
 - A `run_end` followed by a later `error` ends the run **failed**.
 - Spans that arrive out of order do not undo a later outcome, and a cancelled run stays cancelled.
 
+Some OpenTelemetry tracers mark a failed agent or model call but send the outermost span without a status. Uncoil shows such a run as **failed** when every model call in it failed, or when its agent failed and no later model call, tool or agent took over. A run that a retry or a backup model saved stays completed.
+
 Recovered runs do not count toward the failed-run total, the project error rate or the [Failed runs alert](/docs/alerts). The error span itself stays in the trace, so you can still open the failed attempt and see what went wrong.
 
 On the Tracing page a recovered run shows its failed steps in yellow, for example **1 failed step**, instead of a red error count, and the error rate tile lists failed and partly failed runs apart. Click the tile to open the failed runs. The errors filter (`status:error`) still lists both, so a failed tool step inside a run that recovered is never hidden.
