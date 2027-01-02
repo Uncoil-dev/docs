@@ -48,8 +48,8 @@ We ran this with `honeyhive` 1.11.0 and `openinference-instrumentation-openai`. 
 A few things do not carry over by themselves:
 
 - **Sessions.** HoneyHive's own session id arrives as the metadata key `honeyhive.session_id`. To group runs by conversation in Uncoil, wrap the work in OpenInference's `using_session(session_id)`, which sets `session.id`.
-- **Users.** Uncoil reads the end user from `enduser.id`. Set it on the span yourself; OpenInference's `using_user` writes `user.id`, which Uncoil keeps as plain metadata.
-- **Cost.** Instrumentor spans carry tokens but no cost. Uncoil prices them from the model prices in your project settings. See [Track model cost and latency](/docs/costs).
+- **Users.** Uncoil reads the end user from `enduser.id` or `user.id`. OpenInference's `using_user(user_id)` sets the second one for you.
+- **Cost.** Instrumentor spans carry tokens but no cost. Uncoil prices them from public list prices, or from the model prices in your project settings when you have saved your own. See [Track model cost and latency](/docs/costs).
 
 ## Option B: switch to the Uncoil SDK
 

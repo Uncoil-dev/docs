@@ -15,13 +15,13 @@ For the general idea of moving from a logging proxy to tracing, see [Migrate fro
 
 ## Why teams are moving
 
-As of 9 December 2026:
+As of 2 January 2027:
 
 - Helicone joined Mintlify on 3 March 2026 and moved into maintenance mode: security updates, new models and bug fixes only.
-- Helicone's sign-in page says it is no longer part of Mintlify and that new sign-ups are disabled.
-- Its site banner says Helicone is now part of Experiential Labs, with details to come.
+- Experiential Labs bought Helicone in December 2026. It says it will keep the platform running for existing customers and move the Helicone addresses to its own gateway, one at a time, over the next couple of months.
+- The sign-in page in Helicone's repository says that new sign-ups are disabled.
 
-Existing accounts keep working, so there is no need to rush. The order below keeps your history safe first.
+Existing addresses, keys and headers keep working, and no end date has been announced, so there is no need to rush. The order below keeps your history safe first.
 
 ## Step 1: export your history before anything else
 
@@ -110,11 +110,34 @@ export function supportAgent(user: { id: string }, conversationId: string) {
 
 In Python, call `uncoil.init()` once at startup and put `end_user_id` and `session_id` on `@trace_agent`. Use the Helicone base URL your app already has; the wrapper records the call whichever address it goes to.
 
+### If you use the Vercel AI SDK
+
+`createOpenAI`, `createAnthropic` and `createGoogleGenerativeAI` are not provider clients, so `wrapOpenAI` cannot wrap them. Put the middleware on the model where you create it. The Helicone base URL and headers stay as they are:
+
+```ts
+import { createOpenAI } from "@ai-sdk/openai";
+import { wrapLanguageModel } from "ai";
+import { uncoilMiddleware } from "@uncoil.dev/sdk";
+
+const provider = createOpenAI({
+  baseURL: "https://oai.helicone.ai/v1",
+  headers: { "Helicone-Auth": `Bearer ${process.env.HELICONE_API_KEY}` },
+});
+
+export const aiModel = (id: string) => wrapLanguageModel({ model: provider(id), middleware: uncoilMiddleware() });
+```
+
+`Helicone-Property-*` headers set on a single `generateText` or `streamText` call are not copied, because request headers are never recorded. Move them to `traceAgent` around the function that makes the call, as `tags` or a `name`.
+
+### If you send Gemini calls through Helicone
+
+Helicone's general gateway (`https://gateway.helicone.ai`) needs a `Helicone-Target-URL` header that names the real provider. When you switch Helicone off, remove that header together with the base URL.
+
 ## Step 5: replace what Helicone did for you
 
 Helicone did a few jobs that are not logging. Decide on each before you switch it off.
 
-- **Cost.** Helicone priced every request. In Uncoil a call's cost comes from your code, through `calculateCost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
+- **Cost.** Helicone priced every request. Uncoil prices each call from public list prices, or from the model prices in your project settings when you have saved your own. Exact rates can also come from your code, through `calculateCost`. A model without a known price shows its tokens and no cost. See [Track model cost and latency](/docs/costs).
 - **Gateway routing and fallbacks.** Uncoil is not a gateway. If you rely on Helicone's routing, fallbacks or caching, keep a gateway for that job, or call providers directly. Uncoil records the calls either way.
 - **Credits.** If you paid for model calls with Helicone credits, Helicone held the provider keys. Create your own provider keys and point your client at the provider before you turn Helicone off.
 - **Alerts and reports.** Recreate alerts in [Alerts](/docs/alerts). They are on Uncoil's paid plans.
@@ -122,7 +145,7 @@ Helicone did a few jobs that are not logging. Decide on each before you switch i
 ## Step 6: run both for a week, then switch Helicone off
 
 1. Compare request counts in Helicone with model call counts in Uncoil for a few days.
-2. Compare token totals per model, then cost once your prices are set.
+2. Compare token totals per model, then cost.
 3. Filter by end user and session in both, and check the same runs come back.
 4. Change the base URL to the provider's own address, or to the gateway you kept, and remove the `Helicone-*` headers.
 
@@ -132,8 +155,10 @@ Prompts, datasets, evaluators, alert rules and rate limit policies have no impor
 
 ## Sources
 
-Helicone facts on this page were read on 9 December 2026:
+Ownership facts on this page were read on 2 January 2027, the other Helicone facts on 9 December 2026:
 
+- [Observability on Experiential, and we've acquired Helicone](https://www.experientiallabs.ai/blog/observability-and-helicone)
+- [Helicone's sign-in page source](https://github.com/Helicone/helicone/blob/main/web/pages/signin.tsx)
 - [Helicone joins Mintlify](https://www.helicone.ai/blog/joining-mintlify) (3 March 2026)
 - [Helicone export docs](https://docs.helicone.ai/tools/export) and the [export tool source](https://github.com/Helicone/helicone/tree/main/examples/export/typescript)
 - [Helicone header directory](https://docs.helicone.ai/helicone-headers/header-directory)

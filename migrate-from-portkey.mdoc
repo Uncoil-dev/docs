@@ -107,14 +107,14 @@ Uncoil records what your agent did. It does not route calls. Go through each gat
 - **Caching and guardrails.** Uncoil does neither. Keep the gateway if you need them.
 - **Budgets.** Portkey set budgets on keys. Uncoil's [Spend guard](/docs/spend-guard) stops a run when it passes a cost cap, and [Alerts](/docs/alerts), on the paid plans, can warn you about spend.
 
-## Step 6: set your prices
+## Step 6: check your prices
 
-Portkey priced each call for you. In Uncoil a call's cost comes from your code, through `calculateCost` (`calculate_cost` in Python), or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
+Portkey priced each call for you. Uncoil prices each call from public list prices, or from the model prices in your project settings when you have saved your own. Exact rates can also come from your code, through `calculateCost` (`calculate_cost` in Python). A model without a known price shows its tokens and no cost. See [Track model cost and latency](/docs/costs).
 
 ## Step 7: run both for a week, then switch Portkey off
 
 1. Compare Portkey's request count with the model calls in Uncoil for a few days.
-2. Compare token totals per model, then cost once your prices are set. Portkey shows cost in cents and Uncoil in dollars.
+2. Compare token totals per model, then cost. Portkey shows cost in cents and Uncoil in dollars.
 3. Filter both by user and check the same people come back.
 4. Point your client at the provider, or at the gateway you kept, and remove the Portkey key and headers.
 

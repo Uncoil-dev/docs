@@ -42,6 +42,19 @@ Steps started inside another step become its children, so the tree in the trace 
 
 AgentOps' `@session` decorator was already deprecated in favour of `@trace`. Treat it like `@trace`.
 
+### Older AgentOps code
+
+Code written for AgentOps before 0.4 uses other names. Some still run on 0.4.21 but record nothing, and some are gone:
+
+| Older AgentOps | On 0.4.21 | Uncoil (Python) |
+| --- | --- | --- |
+| `start_session(tags=[...])` and `end_session("Success")` | Deprecated, still works | `@uncoil.trace_agent(name=..., tags=[...])` on the function between the two calls |
+| `@track_agent`, `@track_tool` | Does nothing | `@uncoil.observe(type="agent")`, `@uncoil.observe(type="tool")` |
+| `record(ActionEvent(...))`, `ToolEvent`, `LLMEvent`, `ErrorEvent` | Records nothing | `@uncoil.observe(type="tool")`, or `with uncoil.span("name") as step:` |
+| `@record_function("name")`, `@record_tool("name")` | Removed, so the decorator line raises an error when your app starts | `@uncoil.observe(name="name", type="span")` or `type="tool"` |
+
+Delete the `end_session` call as well. A function that returns early or raises between `start_session` and `end_session` left the old session open. With `trace_agent` the run ends either way.
+
 ## Step 3: run both SDKs side by side
 
 Add Uncoil next to AgentOps and leave AgentOps in place for now:
@@ -83,15 +96,15 @@ AgentOps instruments CrewAI, AutoGen and the OpenAI Agents SDK when you call `ag
 
 Your agent code does not change. Only the start-up lines and the decorators do.
 
-## Step 5: set your prices
+## Step 5: check your prices
 
-AgentOps showed a cost per trace. In Uncoil a call's cost comes from your code, through `calculate_cost`, or from the model prices in your project settings. [Track model cost and latency](/docs/costs) explains how a cost is worked out and when it stays at zero.
+AgentOps showed a cost per trace. Uncoil prices each call from public list prices, or from the model prices in your project settings when you have saved your own. Exact rates can also come from your code, through `calculate_cost`. A model without a known price shows its tokens and no cost. See [Track model cost and latency](/docs/costs).
 
 ## Step 6: compare for a week, then remove AgentOps
 
 1. Compare the number of traces in AgentOps with the runs in Uncoil for a few days.
 2. Open a few failed runs in both and check that the failing step and its error show in Uncoil.
-3. Compare token totals per model, then cost once your prices are set.
+3. Compare token totals per model, then cost.
 4. Remove `agentops.init()`, the `agentops` decorators and the package.
 
 ## What you gain
