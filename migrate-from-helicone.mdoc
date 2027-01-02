@@ -112,7 +112,7 @@ In Python, call `uncoil.init()` once at startup and put `end_user_id` and `sessi
 
 ### If you use the Vercel AI SDK
 
-`createOpenAI`, `createAnthropic` and `createGoogleGenerativeAI` are not provider clients, so `wrapOpenAI` cannot wrap them. Put the middleware on the model where you create it. The Helicone base URL and headers stay as they are:
+`createOpenAI`, `createAnthropic` and `createGoogleGenerativeAI` are not provider clients, so `wrapOpenAI` cannot wrap them. Put the middleware on the model where you create it. The Helicone base URL and headers stay as they are. The middleware is built for AI SDK 5, 6 and 7. We have not tested it on version 4:
 
 ```ts
 import { createOpenAI } from "@ai-sdk/openai";
