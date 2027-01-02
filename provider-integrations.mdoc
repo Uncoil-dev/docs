@@ -69,9 +69,9 @@ const runner = new Runner({ groupId: "chat-42", traceMetadata: { user_id: "user-
 await runner.run(agent, "Where is my order?");
 ```
 
-From SDK 0.9.0, a failed step shows the SDK's message and the cause, for example `Error running tool: Error: order missing`. With `traceIncludeSensitiveData: false` the cause is left out (use version 0.14.3 or later of the Agents SDK for this). Two things depend on the Agents SDK:
+From SDK 0.9.0, a failed step shows the SDK's message, such as `Error in agent run` or `Error running tool (non-fatal)`. The cause after it is sent only with `UNCOIL_CAPTURE_ALL_TEXT=true`, for example `Error running tool (non-fatal): Error: order missing`. Without that setting, a model call that is not streamed still shows the provider's error on its own step. With `traceIncludeSensitiveData: false` the cause is left out (use version 0.14.3 or later of the Agents SDK for this). Two things depend on the Agents SDK:
 
-- Newer versions hide the reason when a tool fails and you use their default error handler. Pass your own `errorFunction` to `tool()` to keep it.
+- Newer versions hide the reason when a tool fails and you use their default error handler. Pass your own `errorFunction` to `tool()` to keep it. The text it returns is the step's output, which you see without the setting.
 - Before version 0.23, a run that throws is never closed by the Agents SDK, so its failed steps arrive without a final step. Streamed runs are not affected.
 
 Do not combine it with `init()` or a provider wrapper for the same calls, or each model call is recorded twice.
@@ -103,10 +103,13 @@ openai = uncoil.wrap_openai(OpenAI())
 anthropic = uncoil.wrap_anthropic(Anthropic())
 async_openai = uncoil.wrap_openai(AsyncOpenAI())
 
-reply = openai.responses.create(model=MODEL, input="Hello")
+OPENAI_MODEL = "gpt-6-luna"
+ANTHROPIC_MODEL = "claude-sonnet-5-6"
+
+reply = openai.responses.create(model=OPENAI_MODEL, input="Hello")
 
 with anthropic.messages.stream(
-    model=MODEL,
+    model=ANTHROPIC_MODEL,
     max_tokens=100,
     messages=[{"role": "user", "content": "Hello"}],
 ) as stream:
@@ -131,10 +134,12 @@ Before SDK 0.10.0, an Agents SDK trace inside a function wrapped with `@trace_ag
 
 These rules decide how a run ends, from SDK 0.9.0 on:
 
-- A run that raises an error is a failed run with the reason. So is one that hits its turn limit when no error handler answers it, and one stopped by a timeout.
+- A run that raises an error is a failed run. So is one that hits its turn limit when no error handler answers it, and one stopped by a timeout.
 - A run that recovers from a failure is completed, for example after a retry that worked.
 - A streamed run you cancel is completed, with `cancelled: true` in its metadata.
 - With `trace_include_sensitive_data=False`, error texts that can hold private data are left out. The run then shows the kind of error only.
+
+By default a failed run says `Error in agent run`, its model step `Error getting response` and a failed tool `Error running tool (non-fatal)`. Set `UNCOIL_CAPTURE_ALL_TEXT=true` to send the reason. The Agents SDK also hides why a tool failed unless you pass `failure_error_function` to `@function_tool`. The text that function returns is the step's output, which you see without the setting.
 
 Do not combine it with `uncoil.init()` or a provider wrapper for the same calls, or each model call is recorded twice.
 
@@ -152,7 +157,7 @@ reply = client.models.generate_content(model="gemini-3.8-flash", contents="Hello
 
 Each call records the model, input and output, latency, token usage, time to first token for streams, and provider errors. Provider usage is stored exactly as returned, including cache breakdowns in metadata. For the OpenAI Agents SDK, most prompts and tool inputs are not recorded, so the input of those steps can be empty.
 
-For the OpenAI Agents SDK and for calls that SDK 0.8.2 and older did not record, SDK 0.9.0 sends the numbers but not all of the text unless you set `UNCOIL_CAPTURE_ALL_TEXT=true`. See the [Python](/docs/python) and [TypeScript](/docs/typescript) pages for the list.
+For the OpenAI Agents SDK and for calls that SDK 0.8.2 and older did not record, SDK 0.9.0 sends the numbers but not all of the text unless you set `UNCOIL_CAPTURE_ALL_TEXT=true`. See the [Python](/docs/python) and [TypeScript](/docs/typescript) pages for the list. On a wrapped client it includes Anthropic's `messages.parse`, every call through `with_options()` or `copy()` (`withOptions()` in TypeScript) and, in Python, OpenAI's `.stream()` helpers. With `init()` it includes `messages.parse` in Python, and `chat.completions.parse`, `responses.parse`, `responses.stream()` and a streamed tool runner in TypeScript.
 
 Supported calls:
 

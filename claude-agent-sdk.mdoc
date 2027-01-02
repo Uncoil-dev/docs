@@ -1,7 +1,7 @@
 ---
 slug: claude-agent-sdk
 title: Claude Agent SDK
-description: Trace Claude Agent SDK runs from Python with tool hooks and the message stream.
+description: Trace Claude Agent SDK runs from Python or TypeScript with tool hooks and the message stream.
 section: Instrument
 order: 5
 contentType: guide
@@ -44,6 +44,29 @@ uncoil.flush()
 ```
 
 Create one tracer per run.
+
+## TypeScript
+
+The TypeScript SDK has the same tracer, `UncoilClaudeAgent`. Install both packages:
+
+```bash
+npm pkg set type=module
+npm install "@uncoil.dev/sdk" @anthropic-ai/claude-agent-sdk
+```
+
+Add the hooks and wrap the message stream, with one instance for each query:
+
+```ts
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import { UncoilClaudeAgent } from "@uncoil.dev/sdk";
+
+const claudeAgent = new UncoilClaudeAgent({ name: "my-agent" });
+for await (const message of claudeAgent.watch(query({ prompt: "Hello", options: { hooks: claudeAgent.hooks() } }), "Hello")) {
+  // your existing handling
+}
+```
+
+Save it as `agent.ts` and run it with `npx tsx agent.ts`. In TypeScript the options are `captureInput` and `captureOutput`.
 
 ## What is recorded
 
