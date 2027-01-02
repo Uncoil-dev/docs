@@ -337,6 +337,8 @@ index = VectorStoreIndex.from_documents(documents)
 response = index.as_query_engine().query("What changed in the refund policy?")
 ```
 
+With SDK 0.12.0 and older, do not use `as_query_engine(streaming=True)` together with this instrumentation: the answer comes back empty and its errors are lost.
+
 LlamaIndex agents stream their model calls by default, and streamed calls differ in two ways:
 
 - An agent's question and the text of streamed model steps are sent only with `UNCOIL_CAPTURE_ALL_TEXT=true`.
@@ -403,7 +405,7 @@ In SDK 0.9.0 and newer, some text is not sent unless you turn it on with `UNCOIL
 - the arguments of a function wrapped with `trace_agent`.
 - the text of an agent that is a normal generator, and of a stream that a wrapped function returns, such as a `StreamingResponse`. The trace shows `[stream, 12 parts]` or the type and size instead, and only the type of an error that breaks the stream. Async generator agents and `observe` generators are recorded as before.
 - the prompts, tool inputs, error causes, session and user ids that the OpenAI Agents SDK adds after a step has started.
-- the prompts and answers of model calls that SDK 0.8.2 and older did not record, such as calls inside a LangGraph node and the Anthropic tool runner. On a wrapped client these are also OpenAI's `.stream()` helpers, Anthropic's `messages.parse` and every call through a client made with `with_options()` or `copy()`. With `uncoil.init()`, `messages.parse` is one.
+- the prompts and answers of model calls that SDK 0.8.2 and older did not record, such as calls inside a LangGraph node and the Anthropic tool runner. On a wrapped client these are also OpenAI's `.stream()` helpers, Anthropic's `messages.parse` and every call through a client made with `with_options()` or `copy()`. With `uncoil.init()`, `messages.parse` is also one of them.
 - the arguments of the tool calls in a LangChain or LlamaIndex reply, in a smolagents step that failed, and of a Claude agent that runs without hooks. The names of the tools are shown.
 
 From SDK 0.10.0, a failed step can also carry the Python stack trace of its error. It is sent only with this setting on, because file paths can hold a user name.

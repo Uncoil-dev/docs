@@ -34,7 +34,7 @@ When the exporter leaves out prompts and results, the trace view shows "Content 
 
 A framework and the model client under it can both report the same call, for example Pydantic AI together with the OpenAI instrumentation. Two spans from different instrumentations in one trace count as one call when they have the same token counts and the same `gen_ai.response.id`. If an id is missing, they count as one when one sits directly inside the other, or when they sit side by side for the same model and one ran within the time of the other. The spans can arrive in one export or up to an hour apart. The second report shows no tokens or cost, and is left out when it has no text and no other step inside it. Spans with different token counts are counted as two calls.
 
-The `anthropic` Python library has tracing of its own. Next to OpenLLMetry, each streamed Claude call is then counted twice, because the two report different token counts. Set `ANTHROPIC_OPEN_TELEMETRY=false` to turn the library's tracing off.
+The `anthropic` Python library has tracing of its own. If you also use OpenLLMetry, set `ANTHROPIC_OPEN_TELEMETRY=false` so each Claude call is reported once.
 
 An agent span often repeats the tokens and cost of the model calls inside it, so Uncoil takes off what those calls already count.
 
