@@ -13,6 +13,21 @@ If your agent already calls OpenAI or Anthropic, you do not need to write spans 
 
 Parts marked SDK 0.9.0 need that version or newer. If you have an older one, update the SDK first.
 
+## Other libraries
+
+This page covers OpenAI, Anthropic, Google Gen AI, LangGraph and the OpenAI Agents SDK. For the rest:
+
+| Library | What to use |
+| --- | --- |
+| Claude Agent SDK | [Claude Agent SDK](/docs/claude-agent-sdk) |
+| Mastra | [Mastra](/docs/mastra) |
+| Pydantic AI | [Pydantic AI](/docs/pydantic-ai) |
+| CrewAI | [CrewAI setup](https://www.uncoil.dev/integrations/crewai) |
+| LlamaIndex | [Trace LlamaIndex](/docs/python#trace-llamaindex) |
+| smolagents | Pass `step_callbacks=uncoil.smolagents_callback().step_callbacks` to the agent, and do not call `init()` |
+| LiteLLM, plain `fetch` or `requests` | Your own [spans](/docs/python#record-steps-with-span-and-observe) with type `llm` |
+| Go, Java and other languages | [OpenTelemetry](/docs/integrations) |
+
 ## TypeScript
 
 Provider packages are optional. Install the ones you use, then wrap the client:
@@ -126,6 +141,8 @@ from agents import add_trace_processor
 
 add_trace_processor(uncoil.openai_agents_processor())
 ```
+
+`add_trace_processor` leaves the Agents SDK's own export to OpenAI on. To send traces to Uncoil only, use `set_trace_processors([uncoil.openai_agents_processor()])`. Do not set `OPENAI_AGENTS_DISABLE_TRACING=1` for that: it turns off every processor, so Uncoil gets nothing either.
 
 Before SDK 0.10.0, an Agents SDK trace inside a function wrapped with `@trace_agent` shows up as a second run: the outer run has the guard stop, and the second has the model calls and their cost. From 0.10.0 on it is one run.
 
