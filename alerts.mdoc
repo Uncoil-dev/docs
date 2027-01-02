@@ -124,9 +124,9 @@ The `event` is `alert.fired`, `alert.resolved`, or `alert.test`. Requests time o
 
 - **Enable or disable.** Disabling a rule stops checks and resets it to normal.
 - **Snooze.** Mute a rule for up to 7 days. It keeps checking and recording alerts but sends nothing. Wake it early at any time.
-- **Quiet hours.** One daily window per project, with a start time, end time, and time zone. Alerts are still recorded, but nothing is sent during the window.
+- **Quiet hours.** One daily window per project, with a start time, end time, and time zone. Alerts are still recorded, but nothing is sent during the window. When it ends, a rule that is still over its limit sends its alert. Failed runs from the quiet hours come as one message: the newest one, with the number of others.
 - **Tags.** Up to 8 short labels per rule, lowercase, up to 24 characters each, for grouping and filtering.
-- **History.** Every alert is listed with its rule, message, time, and whether it is active or resolved. Alerts held back by a snooze or quiet hours are marked as such.
+- **History.** Every alert is listed with its rule, message, time, and whether it is active or resolved. Alerts held back by a snooze or quiet hours are marked as such, and so is an alert whose email could not be sent. Uncoil tries such an email again for up to nine hours.
 
 ## Cost budgets
 
@@ -142,7 +142,7 @@ To stop a single user's calls once they reach a daily amount, rather than be tol
 
 ## Failed run emails
 
-Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. When the error matches a common cause, such as a rate limit, a timeout or a missing key, the email also says why it failed and what to change. You get at most one an hour per project, so a burst of failures sends one email, and at most 10 a day (UTC) across all the projects you own. The rest are on the Tracing page. A run that hit a resolved error and got past it does not count as the error coming back, and a run that is still going counts only once it ends failed. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. Slack, Discord, Teams and alert rules keep working either way.
+Without any setup, the project owner gets an email when a run fails or when an error you marked resolved comes back. It shows the error and links straight to the run. When the error matches a common cause, such as a rate limit, a timeout or a missing key, the email also says why it failed and what to change. You get at most one an hour per project, so a burst of failures sends one email, and at most 10 a day (UTC) across all the projects you own. The rest are on the Tracing page. A run that hit a resolved error and got past it does not count as the error coming back, and a run that is still going counts only once it ends failed. A failed run waits a short moment first, so a run that recovers on retry sends nothing. Every email has a **Stop failure emails** link that turns them off for all your projects. To turn them back on, open your account settings and switch on **Failed-run emails**. Slack, Discord, Teams and alert rules keep working either way.
 
 ## Setup notices
 
