@@ -336,7 +336,7 @@ In SDK 0.9.0 and newer, some text is not sent unless you turn it on with `UNCOIL
 
 - the arguments of a function wrapped with `traceAgent`, and the text a wrapped function streams. The trace shows `[stream, 12 parts]` or the type and size instead, and only the type of an error that breaks the stream.
 - the prompts, tool inputs, error causes, session and user ids that the OpenAI Agents SDK adds after a step has started.
-- the prompts and answers of model calls that SDK 0.8.2 and older did not record, such as `chat.completions.runTools`, the Anthropic tool runner, and a stream that you read with `tee()` or `toReadableStream()`.
+- the prompts and answers of model calls that SDK 0.8.2 and older did not record, such as `chat.completions.runTools`, the Anthropic tool runner, and a stream that you read with `tee()` or `toReadableStream()`. On a wrapped client these are also Anthropic's `messages.parse` and every call through a client made with `withOptions()`. With `init()`, they are also `chat.completions.parse`, `responses.parse`, `responses.stream()` and a streamed tool runner.
 - the arguments of the tool calls in a streamed reply of the OpenAI Responses API. The names of the tools are shown.
 
 Model, tokens, cost, time and status are always recorded. Prompts and answers of other model calls, tool inputs and results, and what an agent returns are sent as before. `captureContent: false` wins over this setting.

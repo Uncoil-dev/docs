@@ -34,6 +34,8 @@ When the exporter leaves out prompts and results, the trace view shows "Content 
 
 A framework and the model client under it can both report the same call, for example Pydantic AI together with the OpenAI instrumentation. Two spans from different instrumentations in one trace count as one call when they have the same token counts and the same `gen_ai.response.id`. If an id is missing, they count as one when one sits directly inside the other, or when they sit side by side for the same model and one ran within the time of the other. The spans can arrive in one export or up to an hour apart. The second report shows no tokens or cost, and is left out when it has no text and no other step inside it. Spans with different token counts are counted as two calls.
 
+The `anthropic` Python library has tracing of its own. Next to OpenLLMetry, each streamed Claude call is then counted twice, because the two report different token counts. Set `ANTHROPIC_OPEN_TELEMETRY=false` to turn the library's tracing off.
+
 An agent span often repeats the tokens and cost of the model calls inside it, so Uncoil takes off what those calls already count.
 
 ## Attribute mapping
@@ -108,8 +110,10 @@ Health checks on `/health/liveliness`, `/health/liveness` and `/health/readiness
 The standard HTTP exporter sends JSON, so it works as is. Install these versions, which work together:
 
 ```bash
-npm install @opentelemetry/sdk-trace-node@2.12.2 @opentelemetry/exporter-trace-otlp-http@0.223.3 @opentelemetry/resources@2.12.2
+npm install @opentelemetry/api@1.9.1 @opentelemetry/sdk-trace-node@2.12.2 @opentelemetry/exporter-trace-otlp-http@0.223.3 @opentelemetry/resources@2.12.2
 ```
+
+These trace and resources packages need `@opentelemetry/api` below 1.10.0, so the line installs 1.9.1. Keep the other versions too: version 3 of the trace packages has a different setup, and this code is not written for it.
 
 ```ts
 import { NodeTracerProvider, BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
@@ -190,6 +194,7 @@ class UncoilJsonExporter(SpanExporter):
                 "endTimeUnixNano": str(s.end_time),
                 "attributes": _attrs(s.attributes),
                 "status": {"code": s.status.status_code.value, "message": s.status.description or ""},
+                "events": [{"name": e.name, "timeUnixNano": str(e.timestamp), "attributes": _attrs(e.attributes)} for e in s.events],
             } for s in spans]}],
         }]
         response = requests.post(

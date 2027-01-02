@@ -50,7 +50,7 @@ async def entrypoint(ctx: JobContext):
 
 The shutdown callback matters: LiveKit stops the job's process when the call ends, and the last steps would be lost without it.
 
-This setup was tested with LiveKit Agents 1.9.6 for Python.
+This setup was tested with LiveKit Agents 1.9.6 for Python. When a tool raises, LiveKit reports "An internal error occurred" in place of your error text. To show your text, raise `ToolError("...")` from `livekit.agents`. The model reads it too.
 
 ## Set it up in Node
 
@@ -89,6 +89,8 @@ export default defineAgent({
 Keep `provider.register()`. Without it the steps don't know which call they belong to, and one call arrives as many separate runs.
 
 This setup was tested with LiveKit Agents 1.12.1 for Node. The Node version doesn't report the text that was sent to be spoken, so read the reply on `agent_turn`. When a tool raises, it reports "An internal error occurred" in place of your error text.
+
+LiveKit may print a warning that starts "unable to install LiveKit PII redaction on the custom tracer provider". With this setup it is expected: the exporter receives the text of the call, which is what Uncoil shows.
 
 ## What a call looks like
 
