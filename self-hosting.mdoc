@@ -8,16 +8,38 @@ order: 9
 
 # Self-hosting
 
-Clone the repository and install dependencies in the environment that will build the web application:
+You need Node 22.12 or newer and four services: Convex, ClickHouse, Inngest and Redis. Do the steps in this order, because the build reads the settings and fails without them.
 
-```bash
-git clone https://github.com/Uncoil-dev/Uncoil
-cd Uncoil
-npm ci
-npm run build
-```
+1. Clone the repository with its two content folders and install the packages:
 
-Uncoil runs on four services. Set each one up and put its settings in server-side environment variables:
+   ```bash
+   git clone --recurse-submodules https://github.com/Uncoil-dev/Uncoil
+   cd Uncoil
+   npm ci
+   cp .env.local.example .env.local
+   ```
+
+2. Fill in the settings below. App settings go in `.env.local`. Convex settings are set with `npx convex env set NAME value`, plus `--prod` when you use Convex's cloud. For your own Convex server, set `CONVEX_SELF_HOSTED_URL` and `CONVEX_SELF_HOSTED_ADMIN_KEY` in the shell first.
+3. Create the ClickHouse database and its tables, with the host, user and password options your server needs. The app uses a database named `uncoil`, or the one in `CLICKHOUSE_DATABASE`:
+
+   ```bash
+   clickhouse client -q "CREATE DATABASE IF NOT EXISTS uncoil"
+   for f in clickhouse/*.sql; do clickhouse client -d uncoil --multiquery < "$f"; done
+   ```
+
+4. Send the backend functions to your Convex deployment, then build and start the app:
+
+   ```bash
+   npx convex deploy
+   npm run build
+   npm start
+   ```
+
+5. Open `/api/health/region` on your address. It reports `ok` for each service once the app can reach it.
+
+## Settings
+
+Each service has its own settings:
 
 | Service | What it stores or does | Settings |
 | --- | --- | --- |
@@ -40,6 +62,7 @@ The app also needs these settings:
 | `UNCOIL_SELF_HOSTED` | App and Convex | Set it to `true`. The app needs it to start on your own address, and it lifts the plan limits. See [Limits on your own install](#limits-on-your-own-install). |
 | `BETTER_AUTH_SECRET` | Convex | Signs sign-in sessions. |
 | `SITE_URL` | Convex | Public address used for sign-in redirects. |
+| `UNCOIL_CONNECTION_KEY` | App | Optional. 32 random bytes as base64 (`openssl rand -base64 32`). Needed to save a project's own model key. |
 
 People need a confirmed email to create their first project, and so does an admin. Set up a mail provider, or sign-in with Google or GitHub, before anyone signs up.
 
