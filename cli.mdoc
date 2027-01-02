@@ -293,7 +293,7 @@ npx "@uncoil.dev/sdk" rerun --set "Refund checks" ./agent.ts:refundAgent
 
 In Python, use `uncoil rerun <runId> agent.py:refund_agent` and `uncoil rerun --set "Refund checks" agent.py:refund_agent`.
 
-The first form repeats one failed run and says whether the call that failed gets through now. When the run kept no request, it offers the newest message in its first model call. Pass another request with `--input`.
+The first form repeats one failed run and says whether the call that failed gets through now. When the run kept no request, it offers the newest message in its first model call. Pass another request with `--input`. In versions after 0.12.0, `--newest-message` takes that message without asking, so this works in one go for a coding agent: `uncoil rerun <runId> agent.py:refund_agent --newest-message --yes`.
 
 The second form runs your agent once for every row of a [saved test set](/docs/datasets), one after the other:
 
@@ -308,6 +308,9 @@ A passing result for a failed run means that a call of the same step went throug
 - the step went through with another input. A fix may change the input on purpose, so the command prints both for you to compare.
 - the input was not recorded, or part of it was hidden or cut, in either run.
 - the run never got to the step.
+- what the step answered still holds the error of the failed run (versions after 0.12.0). The error was caught, not solved. That can be right when the cause is outside your code.
+
+"Passed" shows that the error is gone, not that the result is right. A fix that puts a made-up value in place of the error passes too. Versions after 0.12.0 print what the step and your agent answered, as far as your settings let Uncoil record it. Read both, or save the run to a test set with the right answer as its expected answer.
 
 A step that is a model call is compared by name only, because a fix may change the prompt. The command reads the steps your agent recorded. It does not check what your tools changed in other systems.
 
