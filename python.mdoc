@@ -11,7 +11,7 @@ contentType: guide
 
 Use the Python SDK for agents built with plain functions, async code, or frameworks like LangGraph. It works with sync and async functions, and concurrent runs in threads or asyncio tasks stay in separate traces.
 
-The newest version today is 0.12.0. If you have an older one, update the SDK first. Ask for it with `pip install -U uncoil-sdk`.
+The newest version today is 0.12.1. If you have an older one, update the SDK first. Ask for it with `pip install -U uncoil-sdk`.
 
 If you come from SDK 0.10 or older, check the names of your settings before you upgrade. From 0.11.0 the SDK reads only names that start with `UNCOIL_`, such as `UNCOIL_API_KEY` and `UNCOIL_HOST`. An app that uses an older name keeps running but records nothing, and warns once with `missing_key`. A key that does not start with `uncoil_sk_` still sends, but it gives a warning and `doctor` fails on it: run `uncoil login` to get a new one.
 
@@ -75,7 +75,7 @@ uncoil doctor
 Uncoil setup check
 
 ✓ Runtime: Python 3.12.4
-✓ SDK: uncoil-sdk 0.12.0
+✓ SDK: uncoil-sdk 0.12.1
 ✓ API key: Found a key for the EU region.
 ✓ Region and host: EU · https://eu.cloud.uncoil.dev
 ✓ Network: Reached https://eu.cloud.uncoil.dev (HTTP 200).

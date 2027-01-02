@@ -11,7 +11,7 @@ contentType: guide
 
 Use the TypeScript SDK when your agent runs in Node.js, a Next.js route handler, or a worker. Instrument the boundary of a request once, and every step recorded inside it stays connected. Node.js is required, because the SDK uses async context propagation to keep concurrent runs in separate traces.
 
-The newest version today is 0.12.0. If you have an older one, update the SDK first. npm does not move you from 0.11 to 0.12 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
+The newest version today is 0.12.1. If you have an older one, update the SDK first. npm does not move you from 0.11 to 0.12 by itself, so ask for it: `npm install "@uncoil.dev/sdk@latest"`.
 
 If you come from SDK 0.10 or older, check the names of your settings before you upgrade. From 0.11.0 the SDK reads only names that start with `UNCOIL_`, such as `UNCOIL_API_KEY` and `UNCOIL_HOST`. An app that uses an older name keeps running but records nothing, and warns once with `missing_key`. A key that does not start with `uncoil_sk_` still sends, but it gives a warning and `doctor` fails on it: run `npx "@uncoil.dev/sdk" login` to get a new one.
 
@@ -331,6 +331,8 @@ const client = new UncoilClient({
 ```
 
 Spans that report an error are kept even when their run was not sampled; pass `keepErrors: false` to turn that off. Set `UNCOIL_CAPTURE_CONTENT=false` (also `0`, `no` or `off`) to get the same effect as `captureContent: false` without a code change. The option wins over the variable. The line also works in a `.env` or `.env.local` file from version 0.8.2. Version 0.8.1 follows it there only when the API key comes from those files too: update, set it in the shell or on your hosting platform, or pass the option. A failed step still keeps a short reason in `metadata.errorCode`, with capture on or off: the HTTP status (such as `429`) or a Node-style code (such as `ECONNRESET`), never the message. For the redaction options, see [Redact sensitive data](/docs/redaction).
+
+From SDK 0.12.1, `init({ captureContent: false })` keeps the text out of everything the SDK sends in this process, also for `traceAgent` and for clients of your own. It stays off until `init({ captureContent: true })`. Older versions ignore the option in `init()` and send the text: update, or set the variable.
 
 In SDK 0.9.0 and newer, some text is not sent unless you turn it on with `UNCOIL_CAPTURE_ALL_TEXT=true` (or `captureAllText: true`):
 
