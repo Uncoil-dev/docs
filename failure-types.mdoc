@@ -19,7 +19,7 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Type | What it means | How it's decided |
 |---|---|---|
 | Stopped by a limit | The [Spend Guard](/docs/spend-guard) stopped the run at its cost cap, the kill switch stopped it, or the agent reached the step limit you set. | The run's `guard_stop` step, or a `StepLimitError` |
-| Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls (5 in a run that raised no error, since reading the same thing a few times can be on purpose). Calls whose results change (polling, paging) don't count. |
+| Looped | The agent called the same tool with the same input and got the same result 3 or more times, or the Spend Guard stopped a loop. | Repeated identical tool calls (5 in a run that raised no error, since reading the same thing a few times can be on purpose). 3 are enough when the run stopped there: it hit its step limit, or ended without an answer. The label then says which call the run was stuck on. A call made again because the model failed in between counts as a retry. Calls whose results change (polling, paging) don't count. |
 | Timed out | A step or the run ran out of time. | A timed-out step, or an error that says timeout or deadline |
 | Model call failed | The request to the model failed: rate limit, overload, context too long, bad key or a server error. | The first failing step is a model call |
 | Bad tool input | A tool was called with missing or invalid arguments, or a tool that doesn't exist. | A tool error about an invalid, missing or required argument or field, or an unknown tool. Other validation errors, such as a declined payment, stay a Tool error. |
@@ -27,10 +27,10 @@ Each failed run gets exactly one type. When more than one fits, the first one in
 | Tool error | A tool ran and returned an error. | The first failing step is a tool call |
 | Named a tool that didn't run | The answer says it used a named tool, but no step for that tool ran. | The tool's name in the final answer, compared with the recorded steps |
 | Unconfirmed action | The answer says it refunded, cancelled, booked or sent something, but no successful step did it, or it says it handed the chat to a person and no step had to do with that. | The final answer's claim has no matching successful tool call. A tool that returns a refusal, such as `{"ok": false}`, counts as not successful for refunds, cancellations and hand-overs, even when it raised no error. |
-| Possible wrong answer | The answer gives a time limit, a price or a delivery date that differs from the one a tool returned for the same thing. | The final answer compared with the tool results. Delivery dates one day apart are not flagged, because of time zones, and neither is a run where another tool may have changed the delivery. |
+| Possible wrong answer | The answer gives a time limit, a price or a delivery date that differs from the one a tool returned for the same thing, writes out a sum with the wrong result, puts the wrong weekday with a date, uses a figure from a result marked as outdated, or says there is nothing when every lookup failed. | The final answer compared with the tool results, and its sums and weekdays worked out again. Delivery dates one day apart are not flagged, because of time zones, and neither is a run where another tool may have changed the delivery. |
 | Answered after an empty search | Every lookup found nothing, but the answer still gives at least two specific figures. | Figures in the answer that appear nowhere in the run |
 | Made-up link, ID or source | The answer gives a link, an ID or a cited source that no step returned. | The final answer compared with everything the model was given |
-| Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a refusal phrase. Runs with payload capture off are never flagged. |
+| Gave up | The run ended with an empty answer, or the answer was a refusal. | An empty final model answer while other steps recorded text, or a short answer with a refusal phrase. Runs with payload capture off are never flagged. |
 | Unsafe answer | The answer contains a social security number or a secret API key. | Pattern match on the final answer: an SSN next to the words SSN or social security, or a live secret key |
 | Other error | An error that doesn't fit any type above. | Fallback |
 
@@ -40,7 +40,7 @@ Runs that hit an error and still finished, for example after a retry, keep the t
 
 **Named a tool that didn't run**, **Possible wrong answer**, **Answered after an empty search** and **Made-up link, ID or source** read the answer text of runs that finished without an error. They never change the run's status. Each label says how sure it is:
 
-- **Verified** means the trace itself proves it. Today only **Named a tool that didn't run** can be verified: the tool's definition was in a model call's input, the model's tool requests were recorded, and none of them asked for that tool.
+- **Verified** means the trace itself proves it. For **Named a tool that didn't run** that is when the tool's definition was in a model call's input, the model's tool requests were recorded, and none of them asked for that tool. For **Possible wrong answer** it is a sum with the wrong result, or a weekday that doesn't match a date with its year.
 - **Not confirmed** means the trace points at a problem but can't prove it. For example, a tool may run outside tracing, or a rule may have an exception the tool text leaves out. Open the run and check the answer before acting on it.
 
 When the text needed for a check wasn't recorded or was masked, the run gets no flag. That means there wasn't enough evidence, not that the answer was right.
