@@ -55,6 +55,36 @@ Code written for AgentOps before 0.4 uses other names. Some still run on 0.4.21 
 
 Delete the `end_session` call as well. A function that returns early or raises between `start_session` and `end_session` left the old session open. With `trace_agent` the run ends either way.
 
+On a FastAPI route, put `@uncoil.trace_agent(...)` under the route decorator, directly above the function.
+
+### Groq and Ollama
+
+`uncoil.init()` does not record calls made with the `groq` or `ollama` packages. Your run then shows its steps without any model call.
+
+Wrap the Groq client. Its calls have the same shape as OpenAI's:
+
+```python
+import uncoil
+from groq import Groq
+
+client = uncoil.wrap_openai(Groq())  # AsyncGroq works too
+```
+
+For Ollama, put a step around the call:
+
+```python
+import ollama
+import uncoil
+
+def describe(question: str) -> str:
+    with uncoil.span("describe", type="llm_call", input=question) as step:
+        reply = ollama.chat(model="your-model-id", messages=[{"role": "user", "content": question}])
+        answer = reply["message"]["content"]
+        step.set_output(answer)
+        step.set(model="your-model-id", input_tokens=reply["prompt_eval_count"], output_tokens=reply["eval_count"])
+        return answer
+```
+
 ## Step 3: run both SDKs side by side
 
 Add Uncoil next to AgentOps and leave AgentOps in place for now:
